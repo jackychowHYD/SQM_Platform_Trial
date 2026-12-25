@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HYD Manufacturing Company | Quality Communication</title>
+  <title>4. Quality Communication | HYD Manufacturing Company</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -34,96 +34,4 @@
         <form onsubmit="addComm(event)" class="space-y-3.5 text-xs">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Supplier 供應商</label>
-            <select id="cmSupplier" class="w-full border border-slate-300 rounded-xl p-2.5 bg-slate-50 focus:bg-white focus:border-purple-500 outline-none"></select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Channel 溝通方式</label>
-            <select id="cmChannel" class="w-full border border-slate-300 rounded-xl p-2.5 bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
-              <option value="Video Conference (Teams)">Video Conference 視訊會議</option>
-              <option value="Phone Call">Phone Call 電話追蹤</option>
-              <option value="On-Site Review">On-Site Meeting 現場檢討會</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Topic & Linked SCAR/RTV 主題與單號</label>
-            <input id="cmTopic" type="text" required placeholder="e.g., SCAR-002 D4 Root Cause Review" class="w-full border border-slate-300 rounded-xl p-2.5 focus:border-purple-500 outline-none" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Agreed Decisions & Next Steps 決議事項</label>
-            <textarea id="cmSummary" rows="4" required placeholder="Vendor agreed to 100% sorting before shipment; updated PFMEA due Friday." class="w-full border border-slate-300 rounded-xl p-2.5 focus:border-purple-500 outline-none"></textarea>
-          </div>
-          <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-sm transition">
-            Save Meeting Record 儲存溝通紀錄
-          </button>
-        </form>
-      </div>
-
-      <!-- FEED -->
-      <div class="lg:col-span-2 card p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
-          <div>
-            <h2 class="text-sm font-extrabold text-slate-900">Supplier Quality Communication Timeline | 供應商品質溝通歷程</h2>
-            <p class="text-[11px] text-slate-500">Official HYD Manufacturing quality review & escalation log</p>
-          </div>
-          <a href="https://teams.microsoft.com" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition">
-            Launch Video Call 啟動視訊 →
-          </a>
-        </div>
-        <div id="commsFeed" class="space-y-3.5 text-xs"></div>
-      </div>
-    </main>
-  </div>
-
-  <script src="sqm-core.js"></script>
-  <script>
-    mountCorporateChrome("comms.html", "4. Supplier Quality Communication & Escalation Log | 視訊會議與品質溝通紀錄", render);
-
-    function initComms() {
-      const db = getDB();
-      document.getElementById("cmSupplier").innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
-      render();
-    }
-
-    function render() {
-      const db = getDB();
-      const filterSup = db.role === "SQR" ? "SUP-001" : null;
-      const list = filterSup ? db.comms.filter(c => c.supplier === filterSup) : db.comms;
-      document.getElementById("commsFeed").innerHTML = list.slice().reverse().map(c => `
-        <div class="p-4 bg-slate-50/90 border border-slate-200 rounded-xl hover:border-purple-300 transition">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
-            <span class="font-extrabold text-slate-900">${c.supplier} — ${c.topic}</span>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">${c.channel}</span>
-          </div>
-          <div class="text-[11px] text-slate-400 font-medium mb-2">${c.date}</div>
-          <p class="text-slate-700 leading-relaxed">${c.summary}</p>
-        </div>
-      `).join("");
-    }
-
-    function addComm(e) {
-      e.preventDefault();
-      const db = getDB();
-      const now = new Date();
-      const timestamp = now.getFullYear() + "-" +
-        String(now.getMonth() + 1).padStart(2, "0") + "-" +
-        String(now.getDate()).padStart(2, "0") + " " +
-        String(now.getHours()).padStart(2, "0") + ":" +
-        String(now.getMinutes()).padStart(2, "0");
-
-      db.comms.push({
-        date: timestamp,
-        supplier: document.getElementById("cmSupplier").value,
-        channel: document.getElementById("cmChannel").value,
-        topic: document.getElementById("cmTopic").value.trim(),
-        summary: document.getElementById("cmSummary").value.trim()
-      });
-      saveDB(db);
-      document.getElementById("cmTopic").value = "";
-      document.getElementById("cmSummary").value = "";
-      render();
-    }
-
-    initComms();
-  </script>
-</body>
-</html>
+            <select id="cmSupplier" class="w-full border border-slate-3

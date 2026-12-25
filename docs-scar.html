@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HYD Manufacturing Company | Docs, RTV & SCAR</title>
+  <title>3. Docs, RTV & SCAR | HYD Manufacturing Company</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -23,10 +23,13 @@
       <div class="card overflow-hidden">
         <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-sm font-extrabold">Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 追蹤表</h2>
+            <h2 class="text-sm font-extrabold">3. Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 追蹤表</h2>
             <p class="text-[11px] text-slate-400">Visual 8D Milestone Tracking · 24h D3 Containment · 7-Day Closure SLA</p>
           </div>
-          <a href="intake.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition">+ Issue New SCAR</a>
+          <div class="flex gap-2">
+            <a href="intake.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition">+ Issue New SCAR</a>
+            <a href="dashboard.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">KPI Dashboard</a>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -62,179 +65,3 @@
                   <th class="py-3 px-3">Part / Qty</th>
                   <th class="py-3 px-3">RMA Status</th>
                   <th class="py-3 px-5 text-center">Action & Print</th>
-                </tr>
-              </thead>
-              <tbody id="rtvBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card p-6">
-          <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Controlled Specs & Drawings | 受控圖面與規範庫</h3>
-              <p class="text-[11px] text-slate-500">HYD Manufacturing revision-controlled engineering documents</p>
-            </div>
-            <button onclick="openDocModal()" class="bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition">+ Add Doc</button>
-          </div>
-          <ul id="docList" class="space-y-2.5 text-xs"></ul>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- MODAL -->
-  <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-      <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 mb-1">Update</h3>
-      <p id="modalDesc" class="text-xs text-slate-500 mb-4"></p>
-      <input id="modalField1" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs mb-3" />
-      <input id="modalField2" type="text" class="hidden w-full border border-slate-300 rounded-xl p-2.5 text-xs mb-3" />
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold text-slate-600">Cancel</button>
-        <button id="modalSubmitBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="sqm-core.js"></script>
-  <script>
-    mountCorporateChrome("docs-scar.html", "3. Controlled Documents, RTV & 8D SCAR Hub | 文件分享、退貨與矯正追蹤", render);
-
-    function render() {
-      const db = getDB();
-      const filterSup = db.role === "SQR" ? "SUP-001" : null;
-      const scars = filterSup ? db.scars.filter(s => s.supplier === filterSup) : db.scars;
-
-      document.getElementById("scarBody").innerHTML = scars.slice().reverse().map(sc => {
-        const stage = sc.status === "Closed-OnTime" ? 8 : (sc.stage || 2);
-        const pct = Math.round((stage / 8) * 100);
-        const cls = sc.status === "Closed-OnTime"
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-          : (sc.status === "Overdue" ? "bg-rose-50 text-rose-700 border-rose-200 font-bold" : "bg-amber-50 text-amber-700 border-amber-200");
-        const approveBtn = sc.status !== "Closed-OnTime"
-          ? `<button onclick="approveScar('${sc.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Approve</button>`
-          : "";
-        return `<tr class="hover:bg-slate-50/90">
-          <td class="py-3.5 px-5"><div class="font-extrabold text-slate-900">${sc.id}</div><div class="text-[10px] text-slate-400">${sc.linked}</div></td>
-          <td class="py-3.5 px-3 font-bold text-blue-900">${sc.supplier}</td>
-          <td class="py-3.5 px-3 text-[11px]"><div>Issued: ${sc.issueDate}</div><div class="text-slate-500">Due: ${sc.dueDate}</div></td>
-          <td class="py-3.5 px-3">
-            <div class="text-[10px] font-bold text-slate-700 mb-1">D${stage} / D8 (${pct}%)</div>
-            <div class="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:${pct}%"></div></div>
-          </td>
-          <td class="py-3.5 px-3 max-w-xs text-slate-600">${sc.response}</td>
-          <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full border text-[11px] ${cls}">${sc.status}</span></td>
-          <td class="py-3.5 px-5 text-center space-x-1 whitespace-nowrap">
-            <button onclick="open8DModal('${sc.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">8D Reply</button>
-            ${approveBtn}
-            <a href="print-scar-rtv.html?type=SCAR&id=${sc.id}" class="inline-block bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Print A4</a>
-          </td>
-        </tr>`;
-      }).join("");
-
-      const rtvs = filterSup ? db.rtvs.filter(r => r.supplier === filterSup) : db.rtvs;
-      document.getElementById("rtvBody").innerHTML = rtvs.slice().reverse().map(r => {
-        const badge = r.status === "RMA Closed" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : (r.status === "RMA Issued" ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-rose-50 text-rose-700 border-rose-200");
-        return `<tr class="hover:bg-slate-50/90">
-          <td class="py-3 px-5 font-extrabold">${r.rtvNo}</td>
-          <td class="py-3 px-3 font-bold text-blue-900">${r.supplier}</td>
-          <td class="py-3 px-3">${r.partQty}</td>
-          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badge}">${r.status}</span></td>
-          <td class="py-3 px-5 text-center space-x-1 whitespace-nowrap">
-            <button onclick="advanceRTV('${r.rtvNo}')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-lg">Next Step</button>
-            <a href="print-scar-rtv.html?type=RTV&id=${r.rtvNo}" class="inline-block bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Print RTV</a>
-          </td>
-        </tr>`;
-      }).join("");
-
-      const docs = filterSup ? db.docs.filter(d => d.supplier === filterSup || d.supplier === "ALL") : db.docs;
-      document.getElementById("docList").innerHTML = docs.map(d => `
-        <li class="p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl flex items-center justify-between gap-2">
-          <div>
-            <div class="font-extrabold text-slate-900">${d.code} <span class="text-blue-600">(${d.rev})</span> — ${d.title}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Scope: ${d.supplier} · Released: ${d.updated}</div>
-          </div>
-          <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-extrabold">Controlled</span>
-        </li>
-      `).join("");
-    }
-
-    function open8DModal(scarId) {
-      const db = getDB();
-      const sc = db.scars.find(s => s.id === scarId);
-      document.getElementById("modalTitle").textContent = `Update 8D Response — ${sc.id}`;
-      document.getElementById("modalDesc").textContent = "Enter D4 Root Cause & D5 Permanent Corrective Action summary:";
-      const f1 = document.getElementById("modalField1");
-      const f2 = document.getElementById("modalField2");
-      f1.value = sc.response;
-      f2.classList.add("hidden");
-      document.getElementById("modalOverlay").classList.remove("hidden");
-
-      document.getElementById("modalSubmitBtn").onclick = () => {
-        sc.response = f1.value.trim() || sc.response;
-        sc.stage = Math.min(7, (sc.stage || 2) + 2);
-        if (sc.status === "Open") sc.status = "In Review";
-        saveDB(db);
-        closeModal();
-        render();
-      };
-    }
-
-    function approveScar(scarId) {
-      const db = getDB();
-      const sc = db.scars.find(s => s.id === scarId);
-      if (sc) {
-        sc.status = "Closed-OnTime";
-        sc.stage = 8;
-        saveDB(db);
-        render();
-      }
-    }
-
-    function advanceRTV(rtvNo) {
-      const db = getDB();
-      const rtv = db.rtvs.find(r => r.rtvNo === rtvNo);
-      const flow = ["Pending RMA", "RMA Issued", "RMA Closed"];
-      rtv.status = flow[(flow.indexOf(rtv.status) + 1) % flow.length];
-      saveDB(db);
-      render();
-    }
-
-    function openDocModal() {
-      document.getElementById("modalTitle").textContent = "Register Controlled Document | 新增受控文件";
-      document.getElementById("modalDesc").textContent = "Enter Document Code & Revision and Document Title:";
-      const f1 = document.getElementById("modalField1");
-      const f2 = document.getElementById("modalField2");
-      f1.value = "";
-      f1.placeholder = "Doc Code & Rev (e.g., DWG-505 Rev A)";
-      f2.value = "";
-      f2.placeholder = "Document Title (e.g., Assembly Torque Specification)";
-      f2.classList.remove("hidden");
-      document.getElementById("modalOverlay").classList.remove("hidden");
-
-      document.getElementById("modalSubmitBtn").onclick = () => {
-        if (!f1.value.trim() || !f2.value.trim()) return;
-        const db = getDB();
-        db.docs.push({
-          id: "DOC-" + (db.docs.length + 1),
-          code: f1.value.trim(),
-          title: f2.value.trim(),
-          rev: "Latest",
-          supplier: "ALL",
-          updated: todayStr(0)
-        });
-        saveDB(db);
-        closeModal();
-        render();
-      };
-    }
-
-    function closeModal() {
-      document.getElementById("modalOverlay").classList.add("hidden");
-    }
-
-    render();
-  </script>
-</body>
-</html>

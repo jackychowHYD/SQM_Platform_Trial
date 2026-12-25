@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HYD Manufacturing Company | Print SCAR / RTV Form</title>
+  <title>5. Print SCAR / RTV Form | HYD Manufacturing Company</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -46,8 +46,9 @@
   <div class="no-print bg-slate-950 text-white px-6 py-3.5 sticky top-0 z-20 shadow-md border-b border-slate-800">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="docs-scar.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">← SCAR / RTV Hub</a>
-        <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">Dashboard</a>
+        <a href="index.html" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">← HYD Home</a>
+        <a href="dashboard.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">KPI Dashboard</a>
+        <a href="docs-scar.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">SCAR / RTV Hub</a>
         <div>
           <span class="text-sm font-extrabold">HYD Manufacturing Company — A4 Print & PDF Generator</span>
           <span class="text-xs text-slate-400 block">Select a SCAR or RTV record below, then click Print / Save as PDF</span>
@@ -62,7 +63,7 @@
 
         <select id="recordSelect" onchange="renderDocument()" class="bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-lg px-3 py-1.5"></select>
 
-        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-lg shadow flex items-center gap-1.5">
+        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-lg shadow flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
           Print / Save PDF 列印匯出
         </button>
@@ -110,24 +111,20 @@
           <!-- CORPORATE LETTERHEAD -->
           <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-end">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-lg bg-slate-900 text-white flex flex-col items-center justify-center font-black text-xs tracking-wider">
-                <span>HYD</span>
-                <span class="text-[7px] text-cyan-300 tracking-widest">MFG</span>
-              </div>
+              <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0">${HYD_LOGO_SVG}</div>
               <div>
-                <div class="text-xs font-black tracking-wider text-blue-900 uppercase">HYD Manufacturing Company</div>
+                <div class="text-xs font-black tracking-wider text-blue-900 uppercase">HYD Manufacturing Company <span class="text-[10px] font-semibold text-slate-500 ml-1">EST. 1984</span></div>
                 <h1 class="text-lg font-extrabold text-slate-900 leading-tight">SUPPLIER CORRECTIVE ACTION REQUEST (8D SCAR)</h1>
                 <div class="text-xs font-bold text-slate-600">供應商矯正與預防措施報告單</div>
               </div>
             </div>
             <div class="text-right text-[10px] text-slate-600">
               <div><strong>Form No.:</strong> FM-HYD-SCAR-01</div>
-              <div><strong>Ref SOP:</strong> SOP-QA-SQM-001</div>
+              <div><strong>Ref SOP:</strong> SOP-QA-HYD-001</div>
               <div><strong>Status:</strong> <span class="font-bold text-rose-700">${sc.status}</span></div>
             </div>
           </div>
 
-          <!-- SECTION 1 -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">1. NONCONFORMANCE NOTICE (ISSUED BY HYD QUALITY ASSURANCE) | 異常通知單</div>
           <table class="w-full border-collapse form-table mb-4">
             <tr>
@@ -148,7 +145,6 @@
             </tr>
           </table>
 
-          <!-- SECTION 2 -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">2. 8D CORRECTIVE ACTION REPORT (COMPLETED BY SUPPLIER) | 供應商 8D 改善對策回覆</div>
           <table class="w-full border-collapse form-table mb-4">
             <tr>
@@ -173,7 +169,6 @@
             </tr>
           </table>
 
-          <!-- SECTION 3 -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">3. HYD MANUFACTURING SQM VERIFICATION & CLOSURE | 客戶品質部驗證與結案</div>
           <table class="w-full border-collapse form-table">
             <tr>
@@ -188,87 +183,4 @@
         `;
       } else {
         const rtv = db.rtvs.find(r => r.rtvNo === recId) || db.rtvs[0];
-        const sup = db.suppliers.find(x => x.id === rtv.supplier) || { id: rtv.supplier, name: rtv.supplier };
-        const ev = db.events.find(e => e.id === rtv.linkedEvent) || { part: "N/A", lot: "-", defect: "-", category: "Nonconformance", notes: "-" };
-
-        box.innerHTML = `
-          <!-- CORPORATE LETTERHEAD -->
-          <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-end">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-lg bg-slate-900 text-white flex flex-col items-center justify-center font-black text-xs tracking-wider">
-                <span>HYD</span>
-                <span class="text-[7px] text-cyan-300 tracking-widest">MFG</span>
-              </div>
-              <div>
-                <div class="text-xs font-black tracking-wider text-rose-800 uppercase">HYD Manufacturing Company</div>
-                <h1 class="text-lg font-extrabold text-slate-900 leading-tight">RETURN TO VENDOR NOTICE (RTV / RMA)</h1>
-                <div class="text-xs font-bold text-slate-600">供應商不良品退貨授權通知單</div>
-              </div>
-            </div>
-            <div class="text-right text-[10px] text-slate-600">
-              <div><strong>Form No.:</strong> FM-HYD-RTV-02</div>
-              <div><strong>Ref SOP:</strong> SOP-QA-SQM-001</div>
-              <div><strong>RMA Status:</strong> <span class="font-bold text-rose-700">${rtv.status}</span></div>
-            </div>
-          </div>
-
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">1. REJECTED MATERIAL DETAILS | 退貨物料明細</div>
-          <table class="w-full border-collapse form-table mb-4">
-            <tr>
-              <th class="w-1/5">RTV No. 退貨單號</th><td class="w-3/10 font-bold text-rose-800">${rtv.rtvNo}</td>
-              <th class="w-1/5">Linked Event 關聯異常</th><td class="w-3/10">${rtv.linkedEvent}</td>
-            </tr>
-            <tr>
-              <th>Supplier 供應商</th><td><strong>${sup.id}</strong> — ${sup.name}</td>
-              <th>Issue Date 開立日期</th><td>${rtv.issueDate} (48h RMA SLA)</td>
-            </tr>
-            <tr>
-              <th>Part & Reject Qty</th><td class="font-bold">${rtv.partQty}</td>
-              <th>Defect Category</th><td>${ev.category} (Lot Size: ${ev.lot})</td>
-            </tr>
-            <tr>
-              <th>Inspection Findings</th><td colspan="3">${ev.notes}</td>
-            </tr>
-          </table>
-
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">2. COMMERCIAL & LOGISTICS DISPOSITION | 退貨處理方式與帳務結算</div>
-          <table class="w-full border-collapse form-table mb-4">
-            <tr>
-              <th class="w-1/4">Disposition Action 處理方式</th>
-              <td>
-                [ ] 100% Return for Credit Note 退貨折讓 &nbsp;&nbsp;&nbsp;
-                [ ] Return for Replacement 退貨換良品 &nbsp;&nbsp;&nbsp;
-                [ ] Scrap at Supplier Cost 廠內報廢扣款
-              </td>
-            </tr>
-            <tr>
-              <th>Freight & Handling 運費承擔</th>
-              <td>[ ] Freight Collect (Supplier Account) 供應商到付 &nbsp;&nbsp;&nbsp; Supplier RMA No.: ______________________</td>
-            </tr>
-            <tr>
-              <th>Warehouse Pickup 倉儲提貨紀錄</th>
-              <td class="h-16 align-top">Carrier / Driver Name: ________________________ &nbsp;&nbsp; Plate No.: ______________ &nbsp;&nbsp; Pickup Date: ____________</td>
-            </tr>
-          </table>
-
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">3. HYD MANUFACTURING AUTHORIZATION SIGNATURES | 核准簽章</div>
-          <table class="w-full border-collapse form-table">
-            <tr>
-              <th class="w-1/3">Prepared By (HYD IQC / SQM)</th>
-              <th class="w-1/3">Approved By (HYD QA / Purchasing)</th>
-              <th class="w-1/3">Acknowledged By (Supplier)</th>
-            </tr>
-            <tr>
-              <td class="h-16 align-bottom text-slate-500">Sign / Date: ____________________</td>
-              <td class="h-16 align-bottom text-slate-500">Sign / Date: ____________________</td>
-              <td class="h-16 align-bottom text-slate-500">Company Chop / Date: ____________</td>
-            </tr>
-          </table>
-        `;
-      }
-    }
-
-    populateRecords();
-  </script>
-</body>
-</html>
+        const sup = db.
