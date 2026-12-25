@@ -387,4 +387,132 @@ function mountCorporateChrome(activePage, pageSubtitle, onRoleChanged) {
 }
 
 // ==================== NATIVE SVG CHARTS (WORKS 100% OFFLINE WITHOUT CHART.JS) ====================
-function render
+function renderSVGBarChart(containerId, metrics) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const W = 440, H = 220, padL = 36, padB = 30, padT = 18, padR = 16;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const count = metrics.length || 1;
+  const slotW = plotW / count;
+  const barW = Math.min(34, slotW * 0.55);
+
+  let gridLines = "";
+  [0, 25, 50, 75, 100].forEach(val => {
+    const y = padT + plotH - (val / 100) * plotH;
+    gridLines += `
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val}</text>
+    `;
+  });
+
+  // Target 85 line
+  const targetY = padT + plotH - (85 / 100) * plotH;
+  const targetLine = `<line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+
+  let bars = "";
+  metrics.forEach((m, i) => {
+    const x = padL + i * slotW + (slotW - barW) / 2;
+    const h = (m.composite / 100) * plotH;
+    const y = padT + plotH - h;
+    const color = m.composite >= 90 ? "#10b981" : m.composite >= 80 ? "#2563eb" : m.composite >= 70 ? "#f59e0b" : "#e11d48";
+    bars += `
+      <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${color}"/>
+      <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${m.composite}</text>
+      <text x="${x + barW / 2}" y="${H - 10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">${m.id}</text>
+    `;
+  });
+
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="220">${gridLines}${targetLine}${bars}</svg>`;
+}
+
+function renderSVGLineChart(containerId, currentPassRate) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const vals = [91.2, 92.5, 91.8, 93.6, 94.1, Number(currentPassRate)];
+  const W = 400, H = 220, padL = 38, padB = 30, padT = 20, padR = 20;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minV = 75, maxV = 100;
+
+  let grid = "";
+  [75, 80, 85, 90, 95, 100].forEach(v => {
+    const y = padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+    grid += `
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${v}%</text>
+    `;
+  });
+
+  const pts = vals.map((v, i) => {
+    const clamped = Math.max(minV, Math.min(maxV, v));
+    const x = padL + (i / (vals.length - 1)) * plotW;
+    const y = padT + plotH - ((clamped - minV) / (maxV - minV)) * plotH;
+    return { x, y, v, label: months[i] };
+  });
+
+  const polyPts = pts.map(p => `${p.x},${p.y}`).join(" ");
+  const areaPts = `${pts[0].x},${padT + plotH} ${polyPts} ${pts[pts.length - 1].x},${padT + plotH}`;
+
+  const nodes = pts.map(p => `
+    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a">${p.v}%</text>
+    <text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">${p.label}</text>
+  `).join("");
+
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="220">
+      ${grid}
+      <polygon points="${areaPts}" fill="rgba(37, 99, 235, 0.12)"/>
+      <polyline points="${polyPts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${nodes}
+    </svg>
+  `;
+}
+
+function renderSVGDonutChart(containerId, events) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const catCounts = {};
+  events.filter(e => e.category && e.category !== "None").forEach(e => {
+    catCounts[e.category] = (catCounts[e.category] || 0) + Number(e.defect || 1);
+  });
+  const entries = Object.entries(catCounts);
+  if (!entries.length) {
+    el.innerHTML = `<div style="text-align:center; padding:60px 10px; color:#10b981; font-weight:800; font-size:13px;">Zero Defect Units Logged</div>`;
+    return;
+  }
+
+  const total = entries.reduce((s, [, v]) => s + v, 0);
+  const colors = ["#e11d48", "#f59e0b", "#2563eb", "#7c3aed", "#10b981"];
+  const cx = 90, cy = 90, r = 56, circ = 2 * Math.PI * r;
+  let offset = 0;
+
+  const rings = entries.map(([label, val], idx) => {
+    const pct = val / total;
+    const dash = pct * circ;
+    const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[idx % colors.length]}" stroke-width="22" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += dash;
+    return seg;
+  }).join("");
+
+  const legend = entries.map(([label, val], idx) => `
+    <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px; margin-bottom:6px;">
+      <span style="display:flex; align-items:center; gap:6px; font-weight:600; color:#334155;">
+        <span style="width:10px; height:10px; border-radius:3px; background:${colors[idx % colors.length]}; display:inline-block;"></span>
+        ${label}
+      </span>
+      <strong style="color:#0f172a;">${val} pcs (${Math.round((val / total) * 100)}%)</strong>
+    </div>
+  `).join("");
+
+  el.innerHTML = `
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <svg viewBox="0 0 180 180" width="165" height="165">
+        ${rings}
+        <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">${total}</text>
+        <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">NG PCS</text>
+      </svg>
+      <div style="width:100%; margin-top:6px;">${legend}</div>
+    </div>
+  `;
+}
