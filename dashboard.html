@@ -5,6 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1. KPI Dashboard | HYD Manufacturing Company</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* LEFT SIDEBAR */
+    .hyd-sidebar {
+      width: 260px; background: #020617; color: #94a3b8;
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; border-right: 1px solid #1e293b;
+    }
+    .hyd-brand-box {
+      display: flex; align-items: center; gap: 12px; padding: 20px;
+      border-bottom: 1px solid #1e293b;
+      background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+    }
+    .hyd-brand-title { color: #ffffff; font-weight: 800; font-size: 13px; line-height: 1.3; }
+    .hyd-brand-sub { color: #38bdf8; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; margin-top: 2px; }
+    .hyd-brand-cn { color: #94a3b8; font-size: 10px; margin-top: 1px; }
+    .hyd-nav-section { padding: 18px 12px; }
+    .hyd-nav-heading { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 0 10px 8px; }
+    .hyd-nav-link {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; margin-bottom: 6px; border-left: 3px solid transparent;
+    }
+    .hyd-nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
+    .hyd-nav-link.active { background: rgba(37, 99, 235, 0.22); border-left-color: #38bdf8; color: #ffffff; }
+    .hyd-nav-icon {
+      width: 30px; height: 30px; border-radius: 8px; background: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #38bdf8; flex-shrink: 0;
+    }
+    .hyd-nav-link.active .hyd-nav-icon { background: #2563eb; color: #ffffff; }
+    .hyd-nav-title { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .hyd-nav-link.active .hyd-nav-title { color: #ffffff; }
+    .hyd-nav-desc { font-size: 10px; color: #94a3b8; }
+    .hyd-sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 11px; }
+    .hyd-weight-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .hyd-weight-row { display: flex; justify-content: space-between; margin-top: 5px; }
+
+    /* MAIN WORKSPACE & TOPBAR */
+    .hyd-main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .hyd-topbar {
+      background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .hyd-topbar-left { display: flex; align-items: center; gap: 12px; }
+    .hyd-topbar-title { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .hyd-topbar-sub { font-size: 12px; color: #64748b; }
+    .hyd-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hyd-home-btn { background: #0f172a; color: #ffffff; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    .hyd-home-btn:hover { background: #1d4ed8; }
+    .hyd-role-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+    .hyd-role-pill select { border: none; background: transparent; font-weight: 700; color: #0f172a; outline: none; }
+
+    .hyd-container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px; }
     .dash-banner {
       background: linear-gradient(135deg, #020617 0%, #172554 60%, #0f172a 100%);
       color: #ffffff; border-radius: 16px; padding: 24px 28px;
@@ -14,19 +76,11 @@
     .dash-banner h1 { font-size: 24px; font-weight: 900; margin: 6px 0; }
     .dash-banner p { font-size: 13px; color: #cbd5e1; max-width: 620px; line-height: 1.5; }
     .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .quick-btn {
-      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 10px 14px; border-radius: 10px; color: #ffffff; font-size: 12px; font-weight: 700;
-    }
+    .quick-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); padding: 10px 14px; border-radius: 10px; color: #ffffff; font-size: 12px; font-weight: 700; }
     .quick-btn:hover { background: rgba(56, 189, 248, 0.22); }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px;
-    }
-    .kpi-card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .kpi-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #475569; }
     .kpi-val { font-size: 24px; font-weight: 900; color: #0f172a; }
@@ -34,16 +88,33 @@
     .kpi-label { font-size: 12px; font-weight: 700; color: #334155; margin-top: 4px; }
     .kpi-sub { font-size: 10.5px; color: #64748b; }
 
-    .charts-grid {
-      display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 18px; margin-bottom: 22px;
-    }
-    .chart-box {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
+    .charts-grid { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 18px; margin-bottom: 22px; }
+    .chart-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
     .chart-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
     .chart-head h2 { font-size: 14px; font-weight: 800; color: #0f172a; }
     .chart-head p { font-size: 11px; color: #64748b; }
+
+    .hyd-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 22px; overflow: hidden; }
+    .hyd-card-header { background: #0f172a; color: #ffffff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .hyd-card-header h2 { font-size: 14px; font-weight: 800; }
+    .hyd-card-header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table.hyd-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    table.hyd-table th { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 11px 14px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #475569; }
+    table.hyd-table td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    table.hyd-table tr:hover td { background: #f8fafc; }
+
+    .btn { display: inline-block; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; }
+    .btn-emerald { background: #059669; color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 
     .prog-wrap { display: inline-flex; align-items: center; gap: 8px; }
     .prog-track { width: 64px; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
@@ -53,6 +124,10 @@
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
       .charts-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 1024px) {
+      body { flex-direction: column; }
+      .hyd-sidebar { width: 100%; }
+    }
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -60,11 +135,92 @@
 </head>
 <body>
 
-  <!-- IDENTICAL LEFT PANEL -->
-  <aside id="sidebarMount"></aside>
+  <!-- LEFT PANEL NAVIGATION BAR (BUILT-IN) -->
+  <aside class="hyd-sidebar">
+    <div>
+      <a href="index.html" class="hyd-brand-box">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="hyd-brand-title">HYD Manufacturing Company</div>
+          <div class="hyd-brand-sub">EST. 1984 · PRECISION & QUALITY</div>
+          <div class="hyd-brand-cn">供應商品質管理數位平台</div>
+        </div>
+      </a>
 
+      <nav class="hyd-nav-section">
+        <div class="hyd-nav-heading">Corporate Portal 系統導覽</div>
+        <a href="index.html" class="hyd-nav-link">
+          <div class="hyd-nav-icon">0</div>
+          <div><div class="hyd-nav-title">HYD Home Page</div><div class="hyd-nav-desc">公司簡介與系統入口總覽</div></div>
+        </a>
+        <a href="dashboard.html" class="hyd-nav-link active">
+          <div class="hyd-nav-icon">1</div>
+          <div><div class="hyd-nav-title">1. KPI Dashboard</div><div class="hyd-nav-desc">戰情儀表板與績效總覽</div></div>
+        </a>
+        <a href="intake.html" class="hyd-nav-link">
+          <div class="hyd-nav-icon">2</div>
+          <div><div class="hyd-nav-title">2. QA / Audit Intake</div><div class="hyd-nav-desc">檢驗異常與現場稽核輸入</div></div>
+        </a>
+        <a href="docs-scar.html" class="hyd-nav-link">
+          <div class="hyd-nav-icon">3</div>
+          <div><div class="hyd-nav-title">3. Docs, RTV & SCAR</div><div class="hyd-nav-desc">文件分享、退貨與矯正追蹤</div></div>
+        </a>
+        <a href="comms.html" class="hyd-nav-link">
+          <div class="hyd-nav-icon">4</div>
+          <div><div class="hyd-nav-title">4. Quality Comms</div><div class="hyd-nav-desc">視訊會議與品質溝通紀錄</div></div>
+        </a>
+        <a href="print-scar-rtv.html" class="hyd-nav-link">
+          <div class="hyd-nav-icon">5</div>
+          <div><div class="hyd-nav-title">5. Print A4 Forms</div><div class="hyd-nav-desc">列印正式 SCAR / RTV PDF</div></div>
+        </a>
+      </nav>
+    </div>
+
+    <div class="hyd-sidebar-footer">
+      <div class="hyd-weight-box">
+        <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">KPI Weighting 權重 (ISO 9001)</div>
+        <div class="hyd-weight-row"><span>IQC / Prod QC</span><strong style="color:#60a5fa;">40%</strong></div>
+        <div class="hyd-weight-row"><span>Factory Audit</span><strong style="color:#34d399;">25%</strong></div>
+        <div class="hyd-weight-row"><span>Cust. Complaints</span><strong style="color:#c084fc;">20%</strong></div>
+        <div class="hyd-weight-row"><span>SCAR On-Time</span><strong style="color:#fbbf24;">15%</strong></div>
+      </div>
+      <div style="text-align:center; font-size:10px; color:#64748b;">HYD Manufacturing Company © All Rights Reserved</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
   <div class="hyd-main-wrap">
-    <header id="headerMount"></header>
+    <header class="hyd-topbar">
+      <a href="index.html" class="hyd-topbar-left">
+        <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#1d4ed8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="hyd-topbar-title">HYD Manufacturing Company</div>
+          <div class="hyd-topbar-sub">1. Executive KPI Dashboard & Supplier Performance Analytics | 供應商品質戰情儀表板</div>
+        </div>
+      </a>
+
+      <div class="hyd-topbar-actions">
+        <a href="index.html" class="hyd-home-btn">← HYD Home</a>
+        <div class="hyd-role-pill">
+          Role:
+          <select id="globalRoleSelect" onchange="changeRole()">
+            <option value="QM">Quality Manager 品質經理</option>
+            <option value="IQC">IQC Receiving 進料檢驗</option>
+            <option value="PROD">Production QC 產線品管</option>
+            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
+            <option value="SQR">Supplier SQR (SUP-001)</option>
+          </select>
+        </div>
+        <button onclick="exportCSV()" class="btn btn-outline">Export CSV</button>
+        <button onclick="resetDemo()" class="btn btn-dark">Reset Demo</button>
+      </div>
+    </header>
 
     <main class="hyd-container">
       <!-- BANNER -->
@@ -85,7 +241,7 @@
       <!-- 6 KPI CARDS -->
       <section id="kpiGrid" class="kpi-grid"></section>
 
-      <!-- 3 GRAPHICS DIAGRAMS (NATIVE SVG) -->
+      <!-- 3 GRAPHICS DIAGRAMS (BUILT-IN SVG) -->
       <section class="charts-grid">
         <div class="chart-box">
           <div class="chart-head">
@@ -160,7 +316,7 @@
         <div class="hyd-card-header" style="background:#ffffff; color:#0f172a; border-bottom:1px solid #e2e8f0;">
           <div>
             <h2>Recent Inspection & Nonconformance Feed | 最新檢驗與異常紀錄</h2>
-            <p>Real-time shop-floor inspection logs across HYD receiving & production lines</p>
+            <p style="color:#64748b;">Real-time shop-floor inspection logs across HYD receiving & production lines</p>
           </div>
           <a href="intake.html" class="btn btn-emerald">+ Log Inspection</a>
         </div>
@@ -185,112 +341,9 @@
     </main>
   </div>
 
- <script src="sqm-core.js?v=5"></script>
   <script>
-    mountCorporateChrome("dashboard.html", "1. Executive KPI Dashboard & Supplier Performance Analytics | 供應商品質戰情儀表板", renderDashboard);
-
-    document.getElementById("headerExtraActions").innerHTML = `
-      <button onclick="exportCSV()" class="btn btn-outline">Export CSV</button>
-      <button onclick="resetSQMDemo()" class="btn btn-dark">Reset Demo</button>
-    `;
-
-    function renderDashboard() {
-      const db = getDB();
-      const filterSup = db.role === "SQR" ? "SUP-001" : null;
-      const metrics = computeSupplierMetrics(db).filter(m => !filterSup || m.id === filterSup);
-      const events = db.events.filter(e => !filterSup || e.supplier === filterSup);
-      const scars = db.scars.filter(s => !filterSup || s.supplier === filterSup);
-      const rtvs = db.rtvs.filter(r => !filterSup || r.supplier === filterSup);
-
-      const avgScore = metrics.length ? (metrics.reduce((a, b) => a + b.composite, 0) / metrics.length).toFixed(1) : "0.0";
-      const passRate = events.length ? ((events.filter(e => e.result === "Pass").length / events.length) * 100).toFixed(1) : "100.0";
-      const openScars = scars.filter(s => s.status !== "Closed-OnTime").length;
-      const overdueScars = scars.filter(s => s.status === "Overdue").length;
-      const activeRtvs = rtvs.filter(r => r.status !== "RMA Closed").length;
-      const totalDefects = events.reduce((a, b) => a + Number(b.defect || 0), 0);
-
-      const kpis = [
-        { label: "Avg Vendor Index", sub: "供應商平均總分", val: avgScore, unit: "pts", badge: "Target ≥85", color: "#2563eb" },
-        { label: "Lot Pass Rate", sub: "進料/產線合格率", val: passRate + "%", unit: "", badge: "40% Weight", color: "#059669" },
-        { label: "Open 8D SCARs", sub: "進行中矯正單", val: openScars, unit: "cases", badge: "7d SLA", color: "#d97706" },
-        { label: "Overdue SCARs", sub: "逾期未結案警示", val: overdueScars, unit: "alerts", badge: "Escalation", color: "#e11d48" },
-        { label: "Active RTV / RMA", sub: "退貨處理單", val: activeRtvs, unit: "lots", badge: "48h SLA", color: "#7c3aed" },
-        { label: "Rejected Units", sub: "累計不良品數", val: totalDefects.toLocaleString(), unit: "pcs", badge: "Containment", color: "#334155" }
-      ];
-
-      document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span style="width:10px; height:10px; border-radius:50%; background:${k.color}; display:inline-block;"></span>
-            <span class="kpi-tag">${k.badge}</span>
-          </div>
-          <div class="kpi-val">${k.val} <span class="kpi-unit">${k.unit}</span></div>
-          <div class="kpi-label">${k.label}</div>
-          <div class="kpi-sub">${k.sub}</div>
-        </div>
-      `).join("");
-
-      // Render all 3 SVG Graphics Diagrams
-      renderSVGBarChart("barChartMount", metrics);
-      renderSVGLineChart("lineChartMount", passRate);
-      renderSVGDonutChart("donutChartMount", events);
-
-      // Scorecard Table
-      document.getElementById("scorecardBody").innerHTML = metrics.map(m => {
-        const fill = m.composite >= 90 ? "#10b981" : m.composite >= 80 ? "#2563eb" : m.composite >= 70 ? "#f59e0b" : "#e11d48";
-        return `
-          <tr>
-            <td><strong>${m.id}</strong><div style="font-size:11px; color:#64748b;">${m.name}</div></td>
-            <td>${m.category}</td>
-            <td style="text-align:center; font-weight:600;">${m.inspScore}%</td>
-            <td style="text-align:center; font-weight:600;">${m.auditScore}</td>
-            <td style="text-align:center; font-weight:600;">${m.complaintScore}</td>
-            <td style="text-align:center; font-weight:600;">${m.scarScore}</td>
-            <td style="text-align:center;">
-              <div class="prog-wrap">
-                <div class="prog-track"><div class="prog-fill" style="width:${m.composite}%; background:${fill};"></div></div>
-                <strong>${m.composite}</strong>
-              </div>
-            </td>
-            <td style="text-align:center;"><span class="badge ${m.badgeClass}">Grade ${m.grade}</span></td>
-            <td style="text-align:center;">
-              ${m.openScars > 0
-                ? `<a href="docs-scar.html" class="badge badge-rose">${m.openScars} Open →</a>`
-                : `<span style="color:#059669; font-weight:700;">0 Clear</span>`}
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      // Events Table
-      document.getElementById("eventsBody").innerHTML = events.slice().reverse().map(e => `
-        <tr>
-          <td><strong>${e.id}</strong></td>
-          <td style="color:#64748b;">${e.date}</td>
-          <td style="font-weight:600;">${e.source}</td>
-          <td style="font-weight:700; color:#1e3a8a;">${e.supplier}</td>
-          <td>${e.part} <span style="color:#64748b;">(${e.lot} pcs)</span></td>
-          <td>${e.category} ${e.defect > 0 ? `<strong style="color:#e11d48;">(${e.defect} NG)</strong>` : ""}</td>
-          <td style="text-align:center;">
-            <span class="badge ${e.result === "Pass" ? "badge-emerald" : "badge-rose"}">${e.result}</span>
-          </td>
-          <td style="color:#475569;">${e.notes}</td>
-        </tr>
-      `).join("");
-    }
-
-    function exportCSV() {
-      const metrics = computeSupplierMetrics(getDB());
-      const rows = [["Supplier ID", "Supplier Name", "Category", "Inspection %", "Audit Score", "Complaint Score", "SCAR Score", "Composite", "Grade"]];
-      metrics.forEach(m => rows.push([m.id, `"${m.name}"`, `"${m.category}"`, m.inspScore, m.auditScore, m.complaintScore, m.scarScore, m.composite, m.grade]));
-      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `HYD_Manufacturing_Scorecard_${todayStr()}.csv`;
-      a.click();
-    }
-
-    renderDashboard();
-  </script>
-</body>
-</html>
+    const SQM_DB_KEY = "hyd_mfg_eqms_v4";
+    const DEFAULT_SQM_DB = {
+      role: "QM",
+      suppliers: [
+        { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd.",
