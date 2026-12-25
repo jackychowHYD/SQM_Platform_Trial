@@ -3,115 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SQM Enterprise Portal | 供應商品質管理數位平台</title>
+  <title>SQM Nexus Pro | 供應商品質管理數位平台</title>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(37,99,235,0.24) 0%, rgba(37,99,235,0.04) 100%);
-      border-left: 3px solid #3b82f6;
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .sidebar-btn {
+      transition: all 0.18s ease;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-btn:hover {
+      background-color: rgba(255, 255, 255, 0.06);
       color: #ffffff;
     }
-    .glass-card {
+    .sidebar-btn.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.03) 100%);
+      border-left-color: #3b82f6;
+      color: #ffffff;
+    }
+    .card-panel {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(15,23,42,0.05), 0 1px 2px rgba(15,23,42,0.03);
+      border-radius: 0.875rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row">
+<body class="min-h-screen flex flex-col lg:flex-row antialiased">
 
-  <!-- LEFT SIDEBAR NAVIGATION -->
-  <aside class="w-full lg:w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 shadow-xl z-20">
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <aside class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col justify-between shrink-0 border-r border-slate-800">
     <div>
-      <!-- Brand Header -->
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shadow-inner">SQ</div>
+      <!-- Brand Logo -->
+      <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-base shadow-lg shadow-blue-500/20">
+          SQ
+        </div>
         <div>
-          <div class="text-white font-bold text-sm tracking-tight">SQM Nexus <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded ml-1">v2.0</span></div>
-          <div class="text-[11px] text-slate-400">供應商品質管理平台</div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-white font-extrabold text-sm tracking-tight">SQM NEXUS</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">供應商品質管理數位平台</p>
         </div>
       </div>
 
-      <!-- Navigation Menu -->
-      <nav class="py-4 space-y-1 text-xs font-medium">
-        <div class="px-5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Modules 核心模組</div>
+      <!-- Navigation Links -->
+      <nav class="py-5 space-y-1 text-xs">
+        <div class="px-5 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Workspace 系統模組</div>
 
-        <button onclick="showTab('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-5 py-3 text-left">
           <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
           <div>
-            <div class="font-semibold">Executive Dashboard</div>
-            <div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div>
+            <div class="font-semibold text-slate-100">Executive Dashboard</div>
+            <div class="text-[10px] text-slate-400">戰情儀表板與績效評比</div>
           </div>
         </button>
 
-        <button onclick="showTab('intake')" id="nav-intake" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+        <button onclick="switchTab('intake')" id="nav-intake" class="sidebar-btn w-full flex items-center gap-3 px-5 py-3 text-left">
           <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <div>
-            <div class="font-semibold">QC & Audit Intake</div>
-            <div class="text-[10px] text-slate-400">檢驗與現場稽核輸入</div>
+            <div class="font-semibold text-slate-100">QC & Audit Intake</div>
+            <div class="text-[10px] text-slate-400">檢驗異常與稽核登錄</div>
           </div>
         </button>
 
-        <button onclick="showTab('docs')" id="nav-docs" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+        <button onclick="switchTab('docs')" id="nav-docs" class="sidebar-btn w-full flex items-center gap-3 px-5 py-3 text-left">
           <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <div>
-            <div class="font-semibold">SCAR, RTV & Docs</div>
+            <div class="font-semibold text-slate-100">SCAR, RTV & Vault</div>
             <div class="text-[10px] text-slate-400">矯正單、退貨與圖面庫</div>
           </div>
         </button>
 
-        <button onclick="showTab('comms')" id="nav-comms" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+        <button onclick="switchTab('comms')" id="nav-comms" class="sidebar-btn w-full flex items-center gap-3 px-5 py-3 text-left">
           <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
           <div>
-            <div class="font-semibold">Quality Comms Log</div>
+            <div class="font-semibold text-slate-100">Quality Comms Log</div>
             <div class="text-[10px] text-slate-400">視訊會議與溝通追蹤</div>
           </div>
         </button>
       </nav>
     </div>
 
-    <!-- Bottom Governance & System Info -->
-    <div class="p-4 border-t border-slate-800 space-y-3 text-xs">
-      <div class="bg-slate-800/80 rounded-lg p-3 border border-slate-700/60">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">KPI Weighting 權重設定</div>
-        <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-200">
-          <span>• IQC/QC: <strong>40%</strong></span>
-          <span>• Audit: <strong>25%</strong></span>
-          <span>• Cust: <strong>20%</strong></span>
-          <span>• SCAR: <strong>15%</strong></span>
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-800/80 space-y-3 text-xs">
+      <div class="bg-slate-900 rounded-xl p-3.5 border border-slate-800">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">KPI Formula 權重配置</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+          <div class="flex justify-between bg-slate-950/60 px-2 py-1 rounded"><span>IQC/QC</span><strong class="text-blue-400">40%</strong></div>
+          <div class="flex justify-between bg-slate-950/60 px-2 py-1 rounded"><span>Audit</span><strong class="text-emerald-400">25%</strong></div>
+          <div class="flex justify-between bg-slate-950/60 px-2 py-1 rounded"><span>Cust</span><strong class="text-purple-400">20%</strong></div>
+          <div class="flex justify-between bg-slate-950/60 px-2 py-1 rounded"><span>SCAR</span><strong class="text-amber-400">15%</strong></div>
         </div>
       </div>
-      <div class="flex items-center justify-between text-[11px] text-slate-400">
-        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LocalStorage Synced</span>
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Browser DB</span>
         <span>SOP-QA-SQM-001</span>
       </div>
     </div>
   </aside>
 
-  <!-- RIGHT MAIN WORKSPACE -->
+  <!-- ==================== MAIN CONTENT SHELL ==================== -->
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- TOP UTILITY HEADER -->
-    <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
+    <!-- TOP BAR -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
       <div>
-        <h1 id="pageTitle" class="text-base font-bold text-slate-900">Executive Dashboard | 供應商品質戰情儀表板</h1>
-        <p id="roleSubtext" class="text-xs text-slate-500">Role: Quality Manager (Full System Governance & Approval)</p>
+        <h1 id="headerTitle" class="text-base font-extrabold text-slate-900 tracking-tight">Executive Dashboard | 供應商品質戰情儀表板</h1>
+        <p id="headerSubtitle" class="text-xs text-slate-500 mt-0.5">Active View: Quality Manager (Full Governance & Approval Access)</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Role Selector Pill -->
-        <div class="flex items-center bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
-          <span class="text-[11px] font-semibold text-slate-500 mr-2">Role 視角:</span>
-          <select id="roleSelect" onchange="switchRole()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
-            <option value="QM">Quality Manager 品質經理</option>
-            <option value="IQC">IQC Inspector 進料檢驗</option>
+        <!-- Role Switcher -->
+        <div class="flex items-center bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5">
+          <span class="text-[11px] font-semibold text-slate-500 mr-2">Role 角色視角:</span>
+          <select id="roleSelect" onchange="handleRoleChange()" class="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer">
+            <option value="QM">Quality Manager 品質經理 (Admin)</option>
+            <option value="IQC">IQC Receiving 進料檢驗員</option>
             <option value="PROD">Production QC 產線品管</option>
-            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
+            <option value="AUDIT">On-Site Audit 駐廠稽核員</option>
             <option value="SQR">Supplier SQR (SUP-001 供應商)</option>
           </select>
         </div>
@@ -121,51 +141,27 @@
           Export CSV
         </button>
 
-        <button onclick="resetDemoData()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+        <button onclick="resetDemoData()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
           Reset Demo
         </button>
       </div>
     </header>
 
-    <!-- CONTENT AREA -->
+    <!-- DYNAMIC WORKSPACE -->
     <main class="p-6 max-w-7xl w-full mx-auto space-y-6 flex-1">
 
-      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <!-- ==================== VIEW 1: EXECUTIVE DASHBOARD ==================== -->
       <section id="view-dashboard" class="space-y-6">
-        <!-- 6 KPI Summary Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4" id="kpiCards"></div>
+        <!-- 6 KPI Cards -->
+        <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"></div>
 
-        <!-- Visual Charts Row -->
+        <!-- Analytics Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 glass-card rounded-xl p-5">
-            <div class="flex justify-between items-center mb-3">
+          <div class="lg:col-span-2 card-panel p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-sm font-bold text-slate-900">Supplier Performance Rating Index | 供應商綜合績效評分對比</h2>
-                <p class="text-[11px] text-slate-500">Weighted Score (0–100) · Target Benchmark ≥ 85 pts</p>
+                <h2 class="text-sm font-bold text-slate-900">Supplier Performance Rating Index | 供應商綜合績效評分</h2>
+                <p class="text-[11px] text-slate-500">Weighted Composite Score (0–100) · Target ≥ 85 pts</p>
               </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Live Formula</span>
-            </div>
-            <div class="h-60">
-              <canvas id="ratingChart"></canvas>
-            </div>
-          </div>
-
-          <div class="glass-card rounded-xl p-5 flex flex-col justify-between">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Defect Category Breakdown | 不良缺陷類別分佈</h2>
-              <p class="text-[11px] text-slate-500">Across IQC, Production QC & Complaints</p>
-            </div>
-            <div class="h-52 my-auto flex items-center justify-center">
-              <canvas id="defectChart"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Supplier Scorecard Table with Search & Grade Filter -->
-        <div class="glass-card rounded-xl overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Supplier Performance Scorecard & Predictive Risk | 供應商績效與風險預警總表</h2>
-              <p class="text-[11px] text-slate-500">Grade A (≥90) · Grade B (80–89) · Grade C (70–79) · Grade D (&lt;70)</p>
-            </div>
-            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3 text-[11px] font-medium">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>A (≥90)</span>
