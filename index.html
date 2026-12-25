@@ -7,28 +7,69 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.06); }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .nav-link {
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.03) 100%);
+      border-left-color: #38bdf8;
+      color: #ffffff;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.06);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased">
 
-  <!-- SIDEBAR -->
-  <aside id="sidebarMount" class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col shrink-0 border-r border-slate-800"></aside>
+  <!-- ==================== LEFT SIDEBAR NAVIGATION (STATIC + ALWAYS VISIBLE) ==================== -->
+  <aside id="sidebarMount" class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col justify-between shrink-0 border-r border-slate-800">
+    <div>
+      <!-- Brand Logo -->
+      <a href="index.html" class="block p-5 border-b border-slate-800/90 bg-gradient-to-b from-slate-900 to-slate-950 hover:bg-slate-900 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl shrink-0 shadow-lg shadow-blue-950/60 overflow-hidden">
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hydSideGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0ea5e9"/>
+                  <stop offset="50%" stop-color="#1d4ed8"/>
+                  <stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="url(#hydSideGrad)" stroke-width="3.5"/>
+              <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-white font-black text-xs tracking-tight leading-snug">HYD Manufacturing Company</div>
+            <div class="text-[10px] font-bold text-cyan-400 tracking-wider mt-0.5">EST. 1984 · PRECISION & QUALITY</div>
+            <div class="text-[10px] text-slate-400 truncate">供應商品質管理數位平台</div>
+          </div>
+        </div>
+      </a>
 
-  <!-- MAIN WORKSPACE -->
-  <div class="flex-1 flex flex-col min-w-0">
-    <header id="headerMount"></header>
+      <!-- 6-Page Navigation Links -->
+      <nav class="py-5 px-3 space-y-1.5 text-xs">
+        <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Corporate Portal 系統導覽</div>
 
-    <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
-
-      <!-- CORPORATE HERO SECTION -->
-      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white p-7 sm:p-10 shadow-xl border border-slate-800">
-        <!-- Decorative Precision Engineering Vector -->
-        <svg class="absolute right-0 top-0 h-full w-96 opacity-15 pointer-events-none" viewBox="0 0 400 280" fill="none">
-          <polygon points="280,20 380,78 380,194 280,252 180,194 180,78" stroke="#38bdf8" stroke-width="2"/>
-          <polygon points="280,55 350,95 350,175 280,215 210,175 210,95" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 6"/>
-          <circle cx="280" cy="135" r="36" stroke="#818cf8" stroke-width="2"/>
-        </svg>
-
-        <div
+        <a href="index.html" class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-xl">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-900/50">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">HYD Home Page</div>
+            <div class="text-[10px] text-slate-40
