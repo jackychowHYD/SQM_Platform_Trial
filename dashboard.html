@@ -243,4 +243,54 @@
             <td><strong>${m.id}</strong><div style="font-size:11px; color:#64748b;">${m.name}</div></td>
             <td>${m.category}</td>
             <td style="text-align:center; font-weight:600;">${m.inspScore}%</td>
-            <td style="text-align:center; font-
+            <td style="text-align:center; font-weight:600;">${m.auditScore}</td>
+            <td style="text-align:center; font-weight:600;">${m.complaintScore}</td>
+            <td style="text-align:center; font-weight:600;">${m.scarScore}</td>
+            <td style="text-align:center;">
+              <div class="prog-wrap">
+                <div class="prog-track"><div class="prog-fill" style="width:${m.composite}%; background:${fill};"></div></div>
+                <strong>${m.composite}</strong>
+              </div>
+            </td>
+            <td style="text-align:center;"><span class="badge ${m.badgeClass}">Grade ${m.grade}</span></td>
+            <td style="text-align:center;">
+              ${m.openScars > 0
+                ? `<a href="docs-scar.html" class="badge badge-rose">${m.openScars} Open →</a>`
+                : `<span style="color:#059669; font-weight:700;">0 Clear</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Events Table
+      document.getElementById("eventsBody").innerHTML = events.slice().reverse().map(e => `
+        <tr>
+          <td><strong>${e.id}</strong></td>
+          <td style="color:#64748b;">${e.date}</td>
+          <td style="font-weight:600;">${e.source}</td>
+          <td style="font-weight:700; color:#1e3a8a;">${e.supplier}</td>
+          <td>${e.part} <span style="color:#64748b;">(${e.lot} pcs)</span></td>
+          <td>${e.category} ${e.defect > 0 ? `<strong style="color:#e11d48;">(${e.defect} NG)</strong>` : ""}</td>
+          <td style="text-align:center;">
+            <span class="badge ${e.result === "Pass" ? "badge-emerald" : "badge-rose"}">${e.result}</span>
+          </td>
+          <td style="color:#475569;">${e.notes}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCSV() {
+      const metrics = computeSupplierMetrics(getDB());
+      const rows = [["Supplier ID", "Supplier Name", "Category", "Inspection %", "Audit Score", "Complaint Score", "SCAR Score", "Composite", "Grade"]];
+      metrics.forEach(m => rows.push([m.id, `"${m.name}"`, `"${m.category}"`, m.inspScore, m.auditScore, m.complaintScore, m.scarScore, m.composite, m.grade]));
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `HYD_Manufacturing_Scorecard_${todayStr()}.csv`;
+      a.click();
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
