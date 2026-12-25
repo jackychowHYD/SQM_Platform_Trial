@@ -4,64 +4,241 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3. Docs, RTV & SCAR | HYD Manufacturing Company</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .doc-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 14px; padding: 24px; max-width: 440px; width: 100%; }
+    @media (max-width: 1024px) { .two-col { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+<body>
 
-  <aside id="sidebarMount" class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col shrink-0 border-r border-slate-800"></aside>
+  <aside id="sidebarMount"></aside>
 
-  <div class="flex-1 flex flex-col min-w-0">
+  <div class="hyd-main-wrap">
     <header id="headerMount"></header>
 
-    <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
+    <main class="hyd-container">
       <!-- SCAR TABLE -->
-      <div class="card overflow-hidden">
-        <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-3">
+      <div class="hyd-card">
+        <div class="hyd-card-header">
           <div>
-            <h2 class="text-sm font-extrabold">3. Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 追蹤表</h2>
-            <p class="text-[11px] text-slate-400">Visual 8D Milestone Tracking · 24h D3 Containment · 7-Day Closure SLA</p>
+            <h2>3. Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 追蹤表</h2>
+            <p>Visual 8D Milestone Tracking · 24h D3 Containment · 7-Day Closure SLA</p>
           </div>
-          <div class="flex gap-2">
-            <a href="intake.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition">+ Issue New SCAR</a>
-            <a href="dashboard.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">KPI Dashboard</a>
-          </div>
+          <a href="intake.html" class="btn btn-amber btn-sm">+ Issue New SCAR</a>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <div class="table-wrap">
+          <table class="hyd-table">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
-                <th class="py-3.5 px-5">SCAR ID & Ref</th>
-                <th class="py-3.5 px-3">Supplier</th>
-                <th class="py-3.5 px-3">Timeline</th>
-                <th class="py-3.5 px-3">8D Milestone</th>
-                <th class="py-3.5 px-3">Root Cause & Action Summary</th>
-                <th class="py-3.5 px-3 text-center">Status</th>
-                <th class="py-3.5 px-5 text-center">Actions & Print</th>
+              <tr>
+                <th>SCAR ID & Ref</th>
+                <th>Supplier</th>
+                <th>Timeline</th>
+                <th>8D Stage</th>
+                <th>Root Cause & Action Summary</th>
+                <th style="text-align:center;">Status</th>
+                <th style="text-align:center;">Actions & Print</th>
               </tr>
             </thead>
-            <tbody id="scarBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="scarBody"></tbody>
           </table>
         </div>
       </div>
 
       <!-- RTV & DOCS -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="card overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center">
-            <h3 class="text-sm font-extrabold text-slate-900">RTV Notices & RMA Tracking | 退貨與 RMA 追蹤</h3>
-            <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold border border-rose-200">48h SLA</span>
+      <div class="two-col">
+        <div class="hyd-card">
+          <div class="hyd-card-header" style="background:#ffffff; color:#0f172a; border-bottom:1px solid #e2e8f0;">
+            <div>
+              <h3>RTV Notices & RMA Tracking | 退貨與 RMA 追蹤</h3>
+              <p>48-hour RMA issuance SLA for rejected vendor lots</p>
+            </div>
+            <span class="badge badge-rose">48h SLA</span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+          <div class="table-wrap">
+            <table class="hyd-table">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
-                  <th class="py-3 px-5">RTV No.</th>
-                  <th class="py-3 px-3">Supplier</th>
-                  <th class="py-3 px-3">Part / Qty</th>
-                  <th class="py-3 px-3">RMA Status</th>
-                  <th class="py-3 px-5 text-center">Action & Print</th>
+                <tr>
+                  <th>RTV No.</th>
+                  <th>Supplier</th>
+                  <th>Part / Qty</th>
+                  <th>Status</th>
+                  <th style="text-align:center;">Action & Print</th>
+                </tr>
+              </thead>
+              <tbody id="rtvBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="hyd-card hyd-card-pad">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:14px; font-weight:800;">Controlled Specs & Drawings | 受控圖面與規範庫</h3>
+              <p style="font-size:11px; color:#64748b;">HYD Manufacturing revision-controlled documents</p>
+            </div>
+            <button onclick="openDocModal()" class="btn btn-dark btn-sm">+ Add Doc</button>
+          </div>
+          <div id="docList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-bg">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="font-size:16px; font-weight:800; margin-bottom:6px;">Update</h3>
+      <p id="modalDesc" style="font-size:12px; color:#64748b; margin-bottom:14px;"></p>
+      <input id="modalField1" type="text" class="form-control" style="margin-bottom:10px;" />
+      <input id="modalField2" type="text" class="form-control" style="margin-bottom:14px; display:none;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closeModal()" class="btn btn-outline">Cancel</button>
+        <button id="modalSubmitBtn" class="btn btn-blue">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sqm-core.js"></script>
+  <script>
+    mountCorporateChrome("docs-scar.html", "3. Controlled Documents, RTV & 8D SCAR Hub | 文件分享、退貨與矯正追蹤", render);
+
+    function render() {
+      const db = getDB();
+      const filterSup = db.role === "SQR" ? "SUP-001" : null;
+      const scars = filterSup ? db.scars.filter(s => s.supplier === filterSup) : db.scars;
+
+      document.getElementById("scarBody").innerHTML = scars.slice().reverse().map(sc => {
+        const stage = sc.status === "Closed-OnTime" ? 8 : (sc.stage || 2);
+        const pct = Math.round((stage / 8) * 100);
+        const cls = sc.status === "Closed-OnTime" ? "badge-emerald" : (sc.status === "Overdue" ? "badge-rose" : "badge-amber");
+        const approveBtn = sc.status !== "Closed-OnTime"
+          ? `<button onclick="approveScar('${sc.id}')" class="btn btn-emerald btn-sm">Approve</button>`
+          : "";
+        return `
+          <tr>
+            <td><strong>${sc.id}</strong><div style="font-size:10.5px; color:#64748b;">${sc.linked}</div></td>
+            <td style="font-weight:700; color:#1e3a8a;">${sc.supplier}</td>
+            <td style="font-size:11px;"><div>Issued: ${sc.issueDate}</div><div style="color:#64748b;">Due: ${sc.dueDate}</div></td>
+            <td><strong>D${stage}/D8</strong> (${pct}%)</td>
+            <td style="max-width:260px; color:#475569;">${sc.response}</td>
+            <td style="text-align:center;"><span class="badge ${cls}">${sc.status}</span></td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button onclick="open8DModal('${sc.id}')" class="btn btn-blue btn-sm">8D Reply</button>
+              ${approveBtn}
+              <a href="print-scar-rtv.html?type=SCAR&id=${sc.id}" class="btn btn-dark btn-sm">Print A4</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const rtvs = filterSup ? db.rtvs.filter(r => r.supplier === filterSup) : db.rtvs;
+      document.getElementById("rtvBody").innerHTML = rtvs.slice().reverse().map(r => {
+        const badge = r.status === "RMA Closed" ? "badge-emerald" : (r.status === "RMA Issued" ? "badge-blue" : "badge-rose");
+        return `
+          <tr>
+            <td><strong>${r.rtvNo}</strong></td>
+            <td style="font-weight:700; color:#1e3a8a;">${r.supplier}</td>
+            <td>${r.partQty}</td>
+            <td><span class="badge ${badge}">${r.status}</span></td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button onclick="advanceRTV('${r.rtvNo}')" class="btn btn-outline btn-sm">Next Step</button>
+              <a href="print-scar-rtv.html?type=RTV&id=${r.rtvNo}" class="btn btn-dark btn-sm">Print RTV</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const docs = filterSup ? db.docs.filter(d => d.supplier === filterSup || d.supplier === "ALL") : db.docs;
+      document.getElementById("docList").innerHTML = docs.map(d => `
+        <div class="doc-item">
+          <div>
+            <div style="font-size:12.5px; font-weight:800;">${d.code} <span style="color:#2563eb;">(${d.rev})</span> — ${d.title}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">Scope: ${d.supplier} · Released: ${d.updated}</div>
+          </div>
+          <span class="badge badge-emerald">Controlled</span>
+        </div>
+      `).join("");
+    }
+
+    function open8DModal(scarId) {
+      const db = getDB();
+      const sc = db.scars.find(s => s.id === scarId);
+      document.getElementById("modalTitle").textContent = `Update 8D Response — ${sc.id}`;
+      document.getElementById("modalDesc").textContent = "Enter D4 Root Cause & D5 Permanent Corrective Action summary:";
+      const f1 = document.getElementById("modalField1");
+      const f2 = document.getElementById("modalField2");
+      f1.value = sc.response;
+      f2.style.display = "none";
+      document.getElementById("modalOverlay").classList.add("open");
+
+      document.getElementById("modalSubmitBtn").onclick = () => {
+        sc.response = f1.value.trim() || sc.response;
+        sc.stage = Math.min(7, (sc.stage || 2) + 2);
+        if (sc.status === "Open") sc.status = "In Review";
+        saveDB(db);
+        closeModal();
+        render();
+      };
+    }
+
+    function approveScar(scarId) {
+      const db = getDB();
+      const sc = db.scars.find(s => s.id === scarId);
+      if (sc) {
+        sc.status = "Closed-OnTime";
+        sc.stage = 8;
+        saveDB(db);
+        render();
+      }
+    }
+
+    function advanceRTV(rtvNo) {
+      const db = getDB();
+      const rtv = db.rtvs.find(r => r.rtvNo === rtvNo);
+      const flow = ["Pending RMA", "RMA Issued", "RMA Closed"];
+      rtv.status = flow[(flow.indexOf(rtv.status) + 1) % flow.length];
+      saveDB(db);
+      render();
+    }
+
+    function openDocModal() {
+      document.getElementById("modalTitle").textContent = "Register Controlled Document | 新增受控文件";
+      document.getElementById("modalDesc").textContent = "Enter Document Code & Revision and Document Title:";
+      const f1 = document.getElementById("modalField1");
+      const f2 = document.getElementById("modalField2");
+      f1.value = "";
+      f1.placeholder = "Doc Code & Rev (e.g., DWG-505 Rev A)";
+      f2.value = "";
+      f2.placeholder = "Document Title (e.g., Assembly Torque Specification)";
+      f2.style.display = "block";
+      document.getElementById("modalOverlay").classList.add("open");
+
+      document.getElementById("modalSubmitBtn").onclick = () => {
+        if (!f1.value.trim() || !f2.value.trim()) return;
+        const db = getDB();
+        db.docs.push({
+          id: "DOC-" + (db.docs.length + 1),
+          code: f1.value.trim(),
+          title: f2.value.trim(),
+          rev: "Latest",
+          supplier: "ALL",
+          updated: todayStr(0)
+        });
+        saveDB(db);
+        closeModal();
+        render();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.remove("open");
+    }
+
+    render();
+  </script>
+</body>
+</html>

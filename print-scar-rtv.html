@@ -4,78 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>5. Print SCAR / RTV Form | HYD Manufacturing Company</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #cbd5e1; color: #0f172a; }
+    .print-toolbar {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
     .a4-sheet {
-      width: 210mm;
-      min-height: 297mm;
-      padding: 14mm 16mm;
-      margin: 20px auto;
-      background: #ffffff;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      width: 210mm; min-height: 297mm; padding: 14mm 16mm; margin: 0 auto;
+      background: #ffffff; border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
     }
-    .form-table th, .form-table td {
-      border: 1px solid #334155;
-      padding: 6px 8px;
-      font-size: 11px;
-    }
-    .form-table th {
-      background-color: #f1f5f9;
-      font-weight: 700;
-      text-align: left;
-    }
+    .form-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .form-table th, .form-table td { border: 1px solid #334155; padding: 6px 8px; font-size: 11px; vertical-align: top; }
+    .form-table th { background: #f1f5f9; font-weight: 700; text-align: left; }
+    .sec-bar { background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 700; padding: 5px 8px; margin-bottom: 4px; }
     @media print {
-      body { background: #ffffff; margin: 0; padding: 0; }
-      .no-print { display: none !important; }
-      .a4-sheet {
-        width: 100%;
-        min-height: auto;
-        margin: 0;
-        padding: 8mm 10mm;
-        box-shadow: none;
-      }
+      .print-toolbar { display: none !important; }
+      .hyd-container { padding: 0 !important; max-width: 100% !important; }
+      .a4-sheet { width: 100%; min-height: auto; border: none; box-shadow: none; padding: 6mm 8mm; }
       @page { size: A4 portrait; margin: 8mm; }
     }
   </style>
 </head>
-<body class="antialiased">
+<body>
 
-  <!-- TOP CONTROL TOOLBAR (HIDDEN WHEN PRINTING) -->
-  <div class="no-print bg-slate-950 text-white px-6 py-3.5 sticky top-0 z-20 shadow-md border-b border-slate-800">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">← HYD Home</a>
-        <a href="dashboard.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">KPI Dashboard</a>
-        <a href="docs-scar.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">SCAR / RTV Hub</a>
+  <!-- IDENTICAL LEFT PANEL (AUTOMATICALLY HIDDEN WHEN PRINTING PDF) -->
+  <aside id="sidebarMount"></aside>
+
+  <div class="hyd-main-wrap">
+    <header id="headerMount"></header>
+
+    <main class="hyd-container">
+      <!-- FORM SELECTOR & PRINT BUTTON -->
+      <div class="print-toolbar no-print">
         <div>
-          <span class="text-sm font-extrabold">HYD Manufacturing Company — A4 Print & PDF Generator</span>
-          <span class="text-xs text-slate-400 block">Select a SCAR or RTV record below, then click Print / Save as PDF</span>
+          <strong style="font-size:14px;">5. Official HYD A4 Form & PDF Generator</strong>
+          <div style="font-size:11.5px; color:#64748b;">Select a SCAR or RTV record below, then click Print / Save as PDF</div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="docTypeSelect" onchange="populateRecords()" class="form-control" style="width:auto;">
+            <option value="SCAR">Form Type: 8D SCAR 矯正預防單</option>
+            <option value="RTV">Form Type: RTV / RMA 退貨通知單</option>
+          </select>
+
+          <select id="recordSelect" onchange="renderDocument()" class="form-control" style="width:auto;"></select>
+
+          <button onclick="window.print()" class="btn btn-emerald">Print / Save PDF 列印匯出</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <select id="docTypeSelect" onchange="populateRecords()" class="bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-lg px-3 py-1.5">
-          <option value="SCAR">Form Type: 8D SCAR 矯正預防單</option>
-          <option value="RTV">Form Type: RTV / RMA 退貨通知單</option>
-        </select>
-
-        <select id="recordSelect" onchange="renderDocument()" class="bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-lg px-3 py-1.5"></select>
-
-        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-lg shadow flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-          Print / Save PDF 列印匯出
-        </button>
-      </div>
-    </div>
+      <!-- A4 SHEET -->
+      <div id="a4Container" class="a4-sheet"></div>
+    </main>
   </div>
-
-  <!-- A4 PRINTABLE SHEET CONTAINER -->
-  <div id="a4Container" class="a4-sheet"></div>
 
   <script src="sqm-core.js"></script>
   <script>
+    mountCorporateChrome("print-scar-rtv.html", "5. Official A4 SCAR & RTV Form Generator | 列印正式矯正與退貨表單");
+
     const db = getDB();
     const params = new URLSearchParams(window.location.search);
     if (params.get("type")) {
@@ -108,28 +96,27 @@
         const ev = db.events.find(e => e.id === evtId) || { part: "N/A", lot: "-", defect: "-", category: "Quality Nonconformance", source: "IQC / QC" };
 
         box.innerHTML = `
-          <!-- CORPORATE LETTERHEAD -->
-          <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-end">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0">${HYD_LOGO_SVG}</div>
+          <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:46px; height:46px;">${HYD_LOGO_SVG}</div>
               <div>
-                <div class="text-xs font-black tracking-wider text-blue-900 uppercase">HYD Manufacturing Company <span class="text-[10px] font-semibold text-slate-500 ml-1">EST. 1984</span></div>
-                <h1 class="text-lg font-extrabold text-slate-900 leading-tight">SUPPLIER CORRECTIVE ACTION REQUEST (8D SCAR)</h1>
-                <div class="text-xs font-bold text-slate-600">供應商矯正與預防措施報告單</div>
+                <div style="font-size:11px; font-weight:900; color:#1e3a8a; text-transform:uppercase;">HYD Manufacturing Company · Est. 1984</div>
+                <h1 style="font-size:16px; font-weight:900; margin:2px 0;">SUPPLIER CORRECTIVE ACTION REQUEST (8D SCAR)</h1>
+                <div style="font-size:11px; font-weight:700; color:#475569;">供應商矯正與預防措施報告單</div>
               </div>
             </div>
-            <div class="text-right text-[10px] text-slate-600">
+            <div style="text-align:right; font-size:10px; color:#475569;">
               <div><strong>Form No.:</strong> FM-HYD-SCAR-01</div>
               <div><strong>Ref SOP:</strong> SOP-QA-HYD-001</div>
-              <div><strong>Status:</strong> <span class="font-bold text-rose-700">${sc.status}</span></div>
+              <div><strong>Status:</strong> <strong style="color:#be123c;">${sc.status}</strong></div>
             </div>
           </div>
 
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">1. NONCONFORMANCE NOTICE (ISSUED BY HYD QUALITY ASSURANCE) | 異常通知單</div>
-          <table class="w-full border-collapse form-table mb-4">
+          <div class="sec-bar">1. NONCONFORMANCE NOTICE (ISSUED BY HYD QUALITY ASSURANCE) | 異常通知單</div>
+          <table class="form-table">
             <tr>
-              <th class="w-1/5">SCAR No. 矯正單號</th><td class="w-3/10 font-bold text-blue-900">${sc.id}</td>
-              <th class="w-1/5">Linked Ref 關聯單號</th><td class="w-3/10">${sc.linked}</td>
+              <th style="width:20%;">SCAR No. 矯正單號</th><td style="width:30%; font-weight:700; color:#1e3a8a;">${sc.id}</td>
+              <th style="width:20%;">Linked Ref 關聯單號</th><td style="width:30%;">${sc.linked}</td>
             </tr>
             <tr>
               <th>Supplier 供應商</th><td><strong>${sup.id}</strong> — ${sup.name}</td>
@@ -137,42 +124,42 @@
             </tr>
             <tr>
               <th>Source 異常來源</th><td>${ev.source} (${ev.category})</td>
-              <th>Lot / Defect 批量/不良</th><td>Lot: ${ev.lot} / Defect: <strong class="text-rose-700">${ev.defect}</strong></td>
+              <th>Lot / Defect 批量/不良</th><td>Lot: ${ev.lot} / Defect: <strong style="color:#be123c;">${ev.defect}</strong></td>
             </tr>
             <tr>
               <th>Issue Date 開立日期</th><td>${sc.issueDate}</td>
-              <th>8D Due Date 結案期限</th><td class="font-bold text-rose-700">${sc.dueDate} (D3 Containment: 24 Hours)</td>
+              <th>8D Due Date 結案期限</th><td style="font-weight:700; color:#be123c;">${sc.dueDate} (D3 Containment: 24H)</td>
             </tr>
           </table>
 
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">2. 8D CORRECTIVE ACTION REPORT (COMPLETED BY SUPPLIER) | 供應商 8D 改善對策回覆</div>
-          <table class="w-full border-collapse form-table mb-4">
+          <div class="sec-bar">2. 8D CORRECTIVE ACTION REPORT (COMPLETED BY SUPPLIER) | 供應商 8D 改善對策回覆</div>
+          <table class="form-table">
             <tr>
-              <th class="w-1/4 align-top">D1 & D2: Team & Problem<br><span class="font-normal text-[10px]">改善小組與問題 5W2H 描述</span></th>
-              <td class="h-14 align-top">Team Leader / Quality Rep: ______________________ &nbsp;&nbsp; Contact / Tel: ______________________<br><span class="text-slate-600">Problem Summary: ${ev.category} nonconformance detected on ${ev.part} (${ev.defect} pcs rejected out of ${ev.lot}).</span></td>
+              <th style="width:25%;">D1 & D2: Team & Problem<br><span style="font-weight:400; font-size:10px;">改善小組與問題 5W2H 描述</span></th>
+              <td style="height:52px;">Team Leader / Quality Rep: ______________________ &nbsp;&nbsp; Contact / Tel: ______________________<br>Problem Summary: ${ev.category} nonconformance detected on ${ev.part} (${ev.defect} pcs rejected out of ${ev.lot}).</td>
             </tr>
             <tr>
-              <th class="align-top">D3: Containment (24H)<br><span class="font-normal text-[10px]">緊急圍堵措施（庫存/在途/客戶端）</span></th>
-              <td class="h-16 align-top text-slate-600">[ ] Supplier WIP/FG Stock Sorted (Qty: ____ / NG: ____) &nbsp;&nbsp; [ ] In-Transit Stock Checked &nbsp;&nbsp; [ ] Customer Stock Reworked/Replaced</td>
+              <th>D3: Containment (24H)<br><span style="font-weight:400; font-size:10px;">緊急圍堵措施（庫存/在途/客戶端）</span></th>
+              <td style="height:56px;">[ ] Supplier WIP/FG Stock Sorted (Qty: ____ / NG: ____) &nbsp;&nbsp; [ ] In-Transit Stock Checked &nbsp;&nbsp; [ ] Customer Stock Reworked/Replaced</td>
             </tr>
             <tr>
-              <th class="align-top">D4: Root Cause Analysis<br><span class="font-normal text-[10px]">發生原因與流出原因（5-Why）</span></th>
-              <td class="h-20 align-top"><strong>Occurrence & Escape Root Cause:</strong><br><span class="text-slate-800">${sc.response}</span></td>
+              <th>D4: Root Cause Analysis<br><span style="font-weight:400; font-size:10px;">發生原因與流出原因（5-Why）</span></th>
+              <td style="height:72px;"><strong>Occurrence & Escape Root Cause:</strong><br>${sc.response}</td>
             </tr>
             <tr>
-              <th class="align-top">D5 & D6: Permanent Actions & Verification<br><span class="font-normal text-[10px]">永久矯正對策與效果驗證數據</span></th>
-              <td class="h-20 align-top text-slate-600">Corrective Action & Implementation Date: ____________________________________________________________________<br><br>Verification Result (Attach SPC / Inspection Data): ____________________________________________________________</td>
+              <th>D5 & D6: Permanent Actions & Verification<br><span style="font-weight:400; font-size:10px;">永久矯正對策與效果驗證數據</span></th>
+              <td style="height:72px;">Corrective Action & Implementation Date: ____________________________________________________________________<br><br>Verification Result (Attach SPC / Inspection Data): ____________________________________________________________</td>
             </tr>
             <tr>
-              <th class="align-top">D7 & D8: Prevention & Sign-Off<br><span class="font-normal text-[10px]">標準化預防（PFMEA/Control Plan）</span></th>
-              <td class="h-14 align-top text-slate-600">Updated Docs: [ ] Control Plan &nbsp; [ ] PFMEA &nbsp; [ ] Work Instruction (SOP) &nbsp;&nbsp;&nbsp;&nbsp; Supplier QA Manager Sign / Stamp: ______________</td>
+              <th>D7 & D8: Prevention & Sign-Off<br><span style="font-weight:400; font-size:10px;">標準化預防（PFMEA/Control Plan）</span></th>
+              <td style="height:52px;">Updated Docs: [ ] Control Plan &nbsp; [ ] PFMEA &nbsp; [ ] Work Instruction (SOP) &nbsp;&nbsp;&nbsp;&nbsp; Supplier QA Manager Sign / Stamp: ______________</td>
             </tr>
           </table>
 
-          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">3. HYD MANUFACTURING SQM VERIFICATION & CLOSURE | 客戶品質部驗證與結案</div>
-          <table class="w-full border-collapse form-table">
+          <div class="sec-bar">3. HYD MANUFACTURING SQM VERIFICATION & CLOSURE | 客戶品質部驗證與結案</div>
+          <table class="form-table">
             <tr>
-              <th class="w-1/4">8D Review Verdict</th>
+              <th style="width:25%;">8D Review Verdict</th>
               <td>[ ] Accepted & Closed 同意結案 &nbsp;&nbsp;&nbsp;&nbsp; [ ] Rejected — Resubmit Required 退回重改</td>
             </tr>
             <tr>
@@ -183,4 +170,83 @@
         `;
       } else {
         const rtv = db.rtvs.find(r => r.rtvNo === recId) || db.rtvs[0];
-        const sup = db.
+        const sup = db.suppliers.find(x => x.id === rtv.supplier) || { id: rtv.supplier, name: rtv.supplier };
+        const ev = db.events.find(e => e.id === rtv.linkedEvent) || { part: "N/A", lot: "-", defect: "-", category: "Nonconformance", notes: "-" };
+
+        box.innerHTML = `
+          <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:46px; height:46px;">${HYD_LOGO_SVG}</div>
+              <div>
+                <div style="font-size:11px; font-weight:900; color:#9f1239; text-transform:uppercase;">HYD Manufacturing Company · Est. 1984</div>
+                <h1 style="font-size:16px; font-weight:900; margin:2px 0;">RETURN TO VENDOR NOTICE (RTV / RMA)</h1>
+                <div style="font-size:11px; font-weight:700; color:#475569;">供應商不良品退貨授權通知單</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:10px; color:#475569;">
+              <div><strong>Form No.:</strong> FM-HYD-RTV-02</div>
+              <div><strong>Ref SOP:</strong> SOP-QA-HYD-001</div>
+              <div><strong>RMA Status:</strong> <strong style="color:#be123c;">${rtv.status}</strong></div>
+            </div>
+          </div>
+
+          <div class="sec-bar">1. REJECTED MATERIAL DETAILS | 退貨物料明細</div>
+          <table class="form-table">
+            <tr>
+              <th style="width:20%;">RTV No. 退貨單號</th><td style="width:30%; font-weight:700; color:#9f1239;">${rtv.rtvNo}</td>
+              <th style="width:20%;">Linked Event 關聯異常</th><td style="width:30%;">${rtv.linkedEvent}</td>
+            </tr>
+            <tr>
+              <th>Supplier 供應商</th><td><strong>${sup.id}</strong> — ${sup.name}</td>
+              <th>Issue Date 開立日期</th><td>${rtv.issueDate} (48h RMA SLA)</td>
+            </tr>
+            <tr>
+              <th>Part & Reject Qty</th><td><strong>${rtv.partQty}</strong></td>
+              <th>Defect Category</th><td>${ev.category} (Lot Size: ${ev.lot})</td>
+            </tr>
+            <tr>
+              <th>Inspection Findings</th><td colspan="3">${ev.notes}</td>
+            </tr>
+          </table>
+
+          <div class="sec-bar">2. COMMERCIAL & LOGISTICS DISPOSITION | 退貨處理方式與帳務結算</div>
+          <table class="form-table">
+            <tr>
+              <th style="width:25%;">Disposition Action 處理方式</th>
+              <td>
+                [ ] 100% Return for Credit Note 退貨折讓 &nbsp;&nbsp;&nbsp;
+                [ ] Return for Replacement 退貨換良品 &nbsp;&nbsp;&nbsp;
+                [ ] Scrap at Supplier Cost 廠內報廢扣款
+              </td>
+            </tr>
+            <tr>
+              <th>Freight & Handling 運費承擔</th>
+              <td>[ ] Freight Collect (Supplier Account) 供應商到付 &nbsp;&nbsp;&nbsp; Supplier RMA No.: ______________________</td>
+            </tr>
+            <tr>
+              <th>Warehouse Pickup 倉儲提貨紀錄</th>
+              <td style="height:60px;">Carrier / Driver Name: ________________________ &nbsp;&nbsp; Plate No.: ______________ &nbsp;&nbsp; Pickup Date: ____________</td>
+            </tr>
+          </table>
+
+          <div class="sec-bar">3. HYD MANUFACTURING AUTHORIZATION SIGNATURES | 核准簽章</div>
+          <table class="form-table">
+            <tr>
+              <th style="width:33.3%;">Prepared By (HYD IQC / SQM)</th>
+              <th style="width:33.3%;">Approved By (HYD QA / Purchasing)</th>
+              <th style="width:33.3%;">Acknowledged By (Supplier)</th>
+            </tr>
+            <tr>
+              <td style="height:60px; vertical-align:bottom; color:#64748b;">Sign / Date: ____________________</td>
+              <td style="height:60px; vertical-align:bottom; color:#64748b;">Sign / Date: ____________________</td>
+              <td style="height:60px; vertical-align:bottom; color:#64748b;">Company Chop / Date: ____________</td>
+            </tr>
+          </table>
+        `;
+      }
+    }
+
+    populateRecords();
+  </script>
+</body>
+</html>
