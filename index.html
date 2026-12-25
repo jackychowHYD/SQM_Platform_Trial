@@ -3,185 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SQM Digital Platform | 供應商品質管理數位平台 (GitHub Trial Build)</title>
+  <title>SQM Enterprise Portal | 供應商品質管理數位平台</title>
   <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
-    .tab-active { border-bottom: 3px solid #1e3a8a; color: #1e3a8a; font-weight: 700; }
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(37,99,235,0.24) 0%, rgba(37,99,235,0.04) 100%);
+      border-left: 3px solid #3b82f6;
+      color: #ffffff;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05), 0 1px 2px rgba(15,23,42,0.03);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="bg-slate-900 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="bg-amber-500 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded">TRIAL BUILD v1.0</span>
-          <h1 class="text-lg font-bold tracking-wide">SQM Digital Hub | 供應商品質管理平台</h1>
-        </div>
-        <p class="text-xs text-slate-300">SOP-QA-SQM-001 · KPI Weight: 40% Inspection · 25% Audit · 20% Complaints · 15% SCAR</p>
-      </div>
-
-      <!-- ROLE SWITCHER -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label for="roleSelect" class="text-xs text-slate-300 font-semibold">Active Role 切換角色:</label>
-        <select id="roleSelect" onchange="switchRole()" class="bg-slate-800 border border-slate-600 text-white text-xs rounded px-2.5 py-1.5 font-semibold focus:outline-none">
-          <option value="QM">Quality Manager 品質經理 (Admin)</option>
-          <option value="IQC">IQC Receiving 進料檢驗員</option>
-          <option value="PROD">Production QC 產線品管</option>
-          <option value="AUDIT">On-Site Audit 駐廠稽核員</option>
-          <option value="SQR">Supplier SQR 供應商代表 (SUP-001)</option>
-        </select>
-        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded">Export CSV 匯出</button>
-        <button onclick="resetDemoData()" class="bg-slate-700 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded" title="Reset all trial records">Reset Demo 重置</button>
-      </div>
-    </div>
-
-    <!-- SUB-TABS -->
-    <nav class="bg-white border-b border-slate-200 text-slate-600 text-sm">
-      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-6">
-        <button onclick="showTab('dashboard')" id="tab-dashboard" class="py-3 tab-active whitespace-nowrap">1. KPI Dashboard 戰情儀表板</button>
-        <button onclick="showTab('intake')" id="tab-intake" class="py-3 whitespace-nowrap">2. QC & Audit Intake 檢驗/稽核輸入</button>
-        <button onclick="showTab('docs')" id="tab-docs" class="py-3 whitespace-nowrap">3. Docs, RTV & SCAR 文件/退貨/矯正</button>
-        <button onclick="showTab('comms')" id="tab-comms" class="py-3 whitespace-nowrap">4. Quality Comms 溝通與會議紀錄</button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- ROLE PERMISSION BANNER -->
-  <div id="roleBanner" class="bg-blue-50 border-b border-blue-200 text-blue-900 text-xs py-2 px-4">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-      <span id="roleBannerText">Viewing as <strong>Quality Manager (Admin)</strong>: Full access to all suppliers, approvals, RTVs, SCARs, and KPI settings.</span>
-      <span class="text-slate-500">Data auto-saved in Browser LocalStorage · Ready for GitHub Pages</span>
-    </div>
-  </div>
-
-  <!-- MAIN CONTENT CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
-
-    <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="view-dashboard" class="space-y-6">
-      <!-- 6 KPI SUMMARY CARDS -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="kpiCards"></div>
-
-      <!-- SUPPLIER SCORECARD TABLE -->
-      <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-800 text-white flex justify-between items-center">
-          <h2 class="font-bold text-sm">Supplier Performance Rating Scorecard | 供應商績效評分總表 (40/25/20/15%)</h2>
-          <span class="text-xs text-slate-300">Grade A ≥90 | B 80-89 | C 70-79 | D &lt;70</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
-                <th class="p-3">Supplier ID & Name<br>供應商編號與名稱</th>
-                <th class="p-3 text-center">IQC/Site Pass (40%)<br>檢驗合格率</th>
-                <th class="p-3 text-center">Audit Score (25%)<br>工廠稽核分</th>
-                <th class="p-3 text-center">Complaints (20%)<br>客訴件數</th>
-                <th class="p-3 text-center">SCAR On-Time (15%)<br>矯正準時率</th>
-                <th class="p-3 text-center">Total Rating<br>綜合總分</th>
-                <th class="p-3 text-center">Grade<br>等級</th>
-                <th class="p-3 text-center">ISO Expiry / Risk<br>證書效期與風險</th>
-              </tr>
-            </thead>
-            <tbody id="supplierTableBody" class="divide-y divide-slate-200"></tbody>
-          </table>
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <aside class="w-full lg:w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 shadow-xl z-20">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-base shadow-inner">SQ</div>
+        <div>
+          <div class="text-white font-bold text-sm tracking-tight">SQM Nexus <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded ml-1">v2.0</span></div>
+          <div class="text-[11px] text-slate-400">供應商品質管理平台</div>
         </div>
       </div>
 
-      <!-- RECENT QUALITY EVENTS LEDGER -->
-      <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex justify-between items-center">
-          <h3 class="font-bold text-sm text-slate-800">Recent Quality Events Log | 最新品質事件紀錄 (IQC / Production QC / Customer Complaints)</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                <th class="p-2.5">Event ID</th>
-                <th class="p-2.5">Date 日期</th>
-                <th class="p-2.5">Source 來源</th>
-                <th class="p-2.5">Supplier 供應商</th>
-                <th class="p-2.5">Part ID 零件</th>
-                <th class="p-2.5 text-center">Lot / Defect 批量/不良</th>
-                <th class="p-2.5">Category 缺陷類別</th>
-                <th class="p-2.5 text-center">Result 判定</th>
-                <th class="p-2.5">Linked Action 關聯單號</th>
-              </tr>
-            </thead>
-            <tbody id="eventsTableBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      <!-- Navigation Menu -->
+      <nav class="py-4 space-y-1 text-xs font-medium">
+        <div class="px-5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Modules 核心模組</div>
 
-    <!-- ==================== TAB 2: INTAKE FORMS ==================== -->
-    <section id="view-intake" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- FORM A: IQC / PROD QC / COMPLAINT INTAKE -->
-      <div class="bg-white rounded-lg shadow border border-slate-200 p-5">
-        <h2 class="font-bold text-base text-slate-900 border-b pb-2 mb-4">A. Inspection & Defect Intake | 檢驗與異常提報表 (IQC / Prod QC)</h2>
-        <form onsubmit="submitQualityEvent(event)" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Event Source 事件來源</label>
-              <select id="evSource" class="w-full border rounded p-2 bg-slate-50">
-                <option value="IQC">IQC Receiving 進料檢驗</option>
-                <option value="Production QC">Production QC 產線品管</option>
-                <option value="Customer Complaint">Customer Complaint 客戶客訴</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Supplier 供應商</label>
-              <select id="evSupplier" class="w-full border rounded p-2 bg-slate-50"></select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Part ID 零件編號</label>
-              <input id="evPart" type="text" value="PRT-101" required class="w-full border rounded p-2" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Lot Qty 批量</label>
-              <input id="evLot" type="number" value="500" min="1" required class="w-full border rounded p-2" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Defect Qty 不良數</label>
-              <input id="evDefect" type="number" value="0" min="0" required class="w-full border rounded p-2" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Defect Category 缺陷類別</label>
-              <select id="evCategory" class="w-full border rounded p-2 bg-slate-50">
-                <option value="None">None (Pass 合格無異常)</option>
-                <option value="Dimensional">Dimensional 尺寸超差</option>
-                <option value="Cosmetic">Cosmetic 外觀刮傷/髒污</option>
-                <option value="Material">Material 材質/硬度異常</option>
-                <option value="Function">Function 功能測試失效</option>
-                <option value="Packaging">Packaging 包裝/標籤錯誤</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Inspection Result 檢驗判定</label>
-              <select id="evResult" class="w-full border rounded p-2 font-bold">
-                <option value="Pass">Pass 合格</option>
-                <option value="Fail">Fail 不合格 (Auto-Trigger RTV & SCAR)</option>
-              </select>
-            </div>
-          </div>
-
+        <button onclick="showTab('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+          <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
           <div>
-            <label class="block font-bold mb-1">Defect Notes / Batch # 備註與批號</label>
-            <input id="evNotes" type="text" placeholder="e.g., Batch #B2026-12; 12 pcs out of tolerance on Hole A" class="w-full border rounded p-2" />
+            <div class="font-semibold">Executive Dashboard</div>
+            <div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div>
           </div>
+        </button>
 
-          <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded shadow">
-            Submit Inspection Record 提交檢驗紀錄
-          </button>
-        </form>
+        <button onclick="showTab('intake')" id="nav-intake" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div>
+            <div class="font-semibold">QC & Audit Intake</div>
+            <div class="text-[10px] text-slate-400">檢驗與現場稽核輸入</div>
+          </div>
+        </button>
+
+        <button onclick="showTab('docs')" id="nav-docs" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <div>
+            <div class="font-semibold">SCAR, RTV & Docs</div>
+            <div class="text-[10px] text-slate-400">矯正單、退貨與圖面庫</div>
+          </div>
+        </button>
+
+        <button onclick="showTab('comms')" id="nav-comms" class="nav-item w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-slate-800/60 transition">
+          <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+          <div>
+            <div class="font-semibold">Quality Comms Log</div>
+            <div class="text-[10px] text-slate-400">視訊會議與溝通追蹤</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Governance & System Info -->
+    <div class="p-4 border-t border-slate-800 space-y-3 text-xs">
+      <div class="bg-slate-800/80 rounded-lg p-3 border border-slate-700/60">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">KPI Weighting 權重設定</div>
+        <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-200">
+          <span>• IQC/QC: <strong>40%</strong></span>
+          <span>• Audit: <strong>25%</strong></span>
+          <span>• Cust: <strong>20%</strong></span>
+          <span>• SCAR: <strong>15%</strong></span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LocalStorage Synced</span>
+        <span>SOP-QA-SQM-001</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP UTILITY HEADER -->
+    <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
+      <div>
+        <h1 id="pageTitle" class="text-base font-bold text-slate-900">Executive Dashboard | 供應商品質戰情儀表板</h1>
+        <p id="roleSubtext" class="text-xs text-slate-500">Role: Quality Manager (Full System Governance & Approval)</p>
       </div>
 
-      <!-- FORM B: ON-SITE AUDIT SCORE ENTRY -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Role Selector Pill -->
+        <div class="flex items-center bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <span class="text-[11px] font-semibold text-slate-500 mr-2">Role 視角:</span>
+          <select id="roleSelect" onchange="switchRole()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="QM">Quality Manager 品質經理</option>
+            <option value="IQC">IQC Inspector 進料檢驗</option>
+            <option value="PROD">Production QC 產線品管</option>
+            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
+            <option value="SQR">Supplier SQR (SUP-001 供應商)</option>
+          </select>
+        </div>
+
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export CSV
+        </button>
+
+        <button onclick="resetDemoData()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+          Reset Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="p-6 max-w-7xl w-full mx-auto space-y-6 flex-1">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- 6 KPI Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4" id="kpiCards"></div>
+
+        <!-- Visual Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass-card rounded-xl p-5">
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Supplier Performance Rating Index | 供應商綜合績效評分對比</h2>
+                <p class="text-[11px] text-slate-500">Weighted Score (0–100) · Target Benchmark ≥ 85 pts</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Live Formula</span>
+            </div>
+            <div class="h-60">
+              <canvas id="ratingChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Defect Category Breakdown | 不良缺陷類別分佈</h2>
+              <p class="text-[11px] text-slate-500">Across IQC, Production QC & Complaints</p>
+            </div>
+            <div class="h-52 my-auto flex items-center justify-center">
+              <canvas id="defectChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supplier Scorecard Table with Search & Grade Filter -->
+        <div class="glass-card rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Supplier Performance Scorecard & Predictive Risk | 供應商績效與風險預警總表</h2>
+              <p class="text-[11px] text-slate-500">Grade A (≥90) · Grade B (80–89) · Grade C (70–79) · Grade D (&lt;70)</p>
+            </div>
+            <div class="flex items-center gap-2">
