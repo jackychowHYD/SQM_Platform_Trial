@@ -4,46 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1. KPI Dashboard | SQM Nexus Pro</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-    .nav-link {
-      border-left: 3px solid transparent;
-      transition: all 0.15s ease;
-    }
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
-    }
-    .nav-link.active {
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.03) 100%);
-      border-left-color: #3b82f6;
-      color: #ffffff;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.875rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
+    body { font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .nav-link { border-left: 3px solid transparent; transition: all 0.15s ease; }
+    .nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
+    .nav-link.active { background: linear-gradient(90deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.03) 100%); border-left-color: #3b82f6; color: #ffffff; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.875rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased">
 
-  <!-- ==================== LEFT SIDEBAR NAVIGATION ==================== -->
+  <!-- LEFT SIDEBAR NAVIGATION -->
   <aside class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col justify-between shrink-0 border-r border-slate-800">
     <div>
-      <!-- Brand Logo -->
       <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-lg">
-          SQ
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-lg">SQ</div>
         <div>
           <div class="text-white font-extrabold text-sm tracking-tight">
             SQM NEXUS <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded ml-1">PRO</span>
@@ -52,53 +30,31 @@
         </div>
       </div>
 
-      <!-- 5-Page Navigation Links -->
       <nav class="py-5 space-y-1 text-xs">
         <div class="px-5 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Navigation 系統導覽</div>
-
-        <a href="./index.html" class="nav-link active flex items-center gap-3 px-5 py-3">
+        <a href="index.html" class="nav-link active flex items-center gap-3 px-5 py-3">
           <span class="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0"></span>
-          <div>
-            <div class="font-semibold text-white">1. KPI Dashboard</div>
-            <div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div>
-          </div>
+          <div><div class="font-semibold text-white">1. KPI Dashboard</div><div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div></div>
         </a>
-
-        <a href="./intake.html" class="nav-link flex items-center gap-3 px-5 py-3">
+        <a href="intake.html" class="nav-link flex items-center gap-3 px-5 py-3">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <div>
-            <div class="font-semibold text-slate-200">2. QA / Audit Intake</div>
-            <div class="text-[10px] text-slate-400">檢驗異常與現場稽核輸入</div>
-          </div>
+          <div><div class="font-semibold text-slate-200">2. QA / Audit Intake</div><div class="text-[10px] text-slate-400">檢驗異常與現場稽核輸入</div></div>
         </a>
-
-        <a href="./docs-scar.html" class="nav-link flex items-center gap-3 px-5 py-3">
+        <a href="docs-scar.html" class="nav-link flex items-center gap-3 px-5 py-3">
           <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-          <div>
-            <div class="font-semibold text-slate-200">3. Docs, RTV & SCAR</div>
-            <div class="text-[10px] text-slate-400">文件分享、退貨與矯正追蹤</div>
-          </div>
+          <div><div class="font-semibold text-slate-200">3. Docs, RTV & SCAR</div><div class="text-[10px] text-slate-400">文件分享、退貨與矯正追蹤</div></div>
         </a>
-
-        <a href="./comms.html" class="nav-link flex items-center gap-3 px-5 py-3">
+        <a href="comms.html" class="nav-link flex items-center gap-3 px-5 py-3">
           <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
-          <div>
-            <div class="font-semibold text-slate-200">4. Quality Comms</div>
-            <div class="text-[10px] text-slate-400">視訊會議與品質溝通紀錄</div>
-          </div>
+          <div><div class="font-semibold text-slate-200">4. Quality Comms</div><div class="text-[10px] text-slate-400">視訊會議與品質溝通紀錄</div></div>
         </a>
-
-        <a href="./print-scar-rtv.html" class="nav-link flex items-center gap-3 px-5 py-3">
+        <a href="print-scar-rtv.html" class="nav-link flex items-center gap-3 px-5 py-3">
           <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
-          <div>
-            <div class="font-semibold text-slate-200">5. Print A4 Forms</div>
-            <div class="text-[10px] text-slate-400">列印正式 SCAR / RTV PDF</div>
-          </div>
+          <div><div class="font-semibold text-slate-200">5. Print A4 Forms</div><div class="text-[10px] text-slate-400">列印正式 SCAR / RTV PDF</div></div>
         </a>
       </nav>
     </div>
 
-    <!-- Sidebar Footer -->
     <div class="p-4 border-t border-slate-800 text-[11px] space-y-2">
       <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-slate-300">
         <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">KPI Weighting 權重配置</div>
@@ -108,62 +64,41 @@
         <div class="flex justify-between"><span>SCAR On-Time:</span><strong class="text-amber-400">15%</strong></div>
       </div>
       <div class="flex justify-between text-slate-500 px-1">
-        <span>SOP-QA-SQM-001</span>
-        <span>v3.1 Complete</span>
+        <span>SOP-QA-SQM-001</span><span>v3.2 Connected</span>
       </div>
     </div>
   </aside>
 
-  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex flex-col min-w-0">
-
-    <!-- Top Header Bar -->
     <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
       <div>
         <h1 class="text-base font-extrabold text-slate-900">1. KPI Dashboard | 供應商品質戰情儀表板</h1>
         <p class="text-xs text-slate-500">Executive summary, supplier ratings, predictive risk alerts & recent quality events</p>
       </div>
-
       <div class="flex flex-wrap items-center gap-2">
-        <div class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
-          <span class="text-slate-500 font-semibold mr-1">Role 視角:</span>
-          <select id="roleSelect" onchange="changeRole()" class="bg-transparent font-bold text-slate-900 focus:outline-none cursor-pointer">
-            <option value="QM">Quality Manager 品質經理</option>
-            <option value="IQC">IQC Receiving 進料檢驗</option>
-            <option value="PROD">Production QC 產線品管</option>
-            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
-            <option value="SQR">Supplier SQR (SUP-001)</option>
-          </select>
-        </div>
-
-        <button onclick="exportCSV()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">
-          Export CSV
-        </button>
-
-        <button onclick="resetDemo()" class="bg-slate-900 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">
-          Reset Demo
-        </button>
+        <div id="headerRoleSlot"></div>
+        <button onclick="exportCSV()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">Export CSV</button>
+        <button onclick="resetSQMDemo()" class="bg-slate-900 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">Reset Demo</button>
       </div>
     </header>
 
-    <!-- Main Dashboard Content -->
     <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
-
       <!-- Quick Action Bar -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <a href="./intake.html" class="card p-3.5 hover:border-emerald-400 transition flex items-center justify-between">
+        <a href="intake.html" class="card p-3.5 hover:border-emerald-400 transition flex items-center justify-between">
           <div><div class="font-bold text-slate-900">+ Log IQC / Audit</div><div class="text-[11px] text-slate-500">提報檢驗與稽核</div></div>
           <span class="text-emerald-600 font-extrabold text-base">→</span>
         </a>
-        <a href="./docs-scar.html" class="card p-3.5 hover:border-amber-400 transition flex items-center justify-between">
+        <a href="docs-scar.html" class="card p-3.5 hover:border-amber-400 transition flex items-center justify-between">
           <div><div class="font-bold text-slate-900">SCAR & RTV Hub</div><div class="text-[11px] text-slate-500">處理矯正單與退貨</div></div>
           <span class="text-amber-600 font-extrabold text-base">→</span>
         </a>
-        <a href="./comms.html" class="card p-3.5 hover:border-purple-400 transition flex items-center justify-between">
+        <a href="comms.html" class="card p-3.5 hover:border-purple-400 transition flex items-center justify-between">
           <div><div class="font-bold text-slate-900">Video & Call Log</div><div class="text-[11px] text-slate-500">視訊會議與溝通</div></div>
           <span class="text-purple-600 font-extrabold text-base">→</span>
         </a>
-        <a href="./print-scar-rtv.html" class="card p-3.5 hover:border-rose-400 transition flex items-center justify-between">
+        <a href="print-scar-rtv.html" class="card p-3.5 hover:border-rose-400 transition flex items-center justify-between">
           <div><div class="font-bold text-slate-900">Print A4 PDF</div><div class="text-[11px] text-slate-500">列印正式表單</div></div>
           <span class="text-rose-600 font-extrabold text-base">→</span>
         </a>
@@ -175,21 +110,19 @@
       <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 card p-5">
-          <div class="flex justify-between items-center mb-3">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Supplier Performance Rating Index | 供應商綜合績效評分</h2>
               <p class="text-[11px] text-slate-500">Weighted Composite Score (0–100) · Target ≥ 85 pts</p>
             </div>
-            <div class="flex items-center gap-2 text-[10px] font-bold">
+            <div class="flex items-center gap-1.5 text-[10px] font-bold">
               <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">A ≥90</span>
               <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">B 80-89</span>
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">C 70-79</span>
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700">D &lt;70</span>
             </div>
           </div>
-          <div class="h-60 w-full">
-            <canvas id="barChart"></canvas>
-          </div>
+          <div class="h-60 w-full"><canvas id="barChart"></canvas></div>
         </div>
 
         <div class="card p-5 flex flex-col justify-between">
@@ -197,11 +130,199 @@
             <h2 class="text-sm font-bold text-slate-900">Defect Category Share | 缺陷類別佔比</h2>
             <p class="text-[11px] text-slate-500">IQC, Production Line & Customer Issues</p>
           </div>
-          <div class="h-56 w-full my-auto">
-            <canvas id="donutChart"></canvas>
-          </div>
+          <div class="h-56 w-full my-auto"><canvas id="donutChart"></canvas></div>
         </div>
       </div>
 
       <!-- Supplier Scorecard Table -->
       <div class="card overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Supplier Quality Scorecard | 供應商績效評核總表</h2>
+            <p class="text-[11px] text-slate-400">Live composite calculation synced with Intake, Audits & SCAR closures</p>
+          </div>
+          <a href="docs-scar.html" class="text-[11px] bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded font-semibold">Manage SCARs →</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-3 px-4">Supplier ID & Name</th>
+                <th class="py-3 px-3">Commodity</th>
+                <th class="py-3 px-3 text-center">Insp. (40%)</th>
+                <th class="py-3 px-3 text-center">Audit (25%)</th>
+                <th class="py-3 px-3 text-center">Compl. (20%)</th>
+                <th class="py-3 px-3 text-center">SCAR (15%)</th>
+                <th class="py-3 px-3 text-center">Composite</th>
+                <th class="py-3 px-3 text-center">Grade</th>
+                <th class="py-3 px-4 text-center">Open SCARs</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Quality Events Feed -->
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Recent Inspection & Complaint Events | 最新檢驗與異常紀錄</h2>
+            <p class="text-[11px] text-slate-500">Click any failed event's SCAR link to open or print its 8D report</p>
+          </div>
+          <a href="intake.html" class="text-xs font-bold text-emerald-600 hover:underline">+ Log New Event</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-2.5 px-4">Event ID</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Source</th>
+                <th class="py-2.5 px-3">Supplier</th>
+                <th class="py-2.5 px-3">Part / Lot</th>
+                <th class="py-2.5 px-3">Defect</th>
+                <th class="py-2.5 px-3 text-center">Verdict</th>
+                <th class="py-2.5 px-4">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="eventsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="sqm-core.js"></script>
+  <script>
+    let barChartInstance = null;
+    let donutChartInstance = null;
+
+    function renderDashboard() {
+      const db = getDB();
+      const filterSup = db.role === "SQR" ? "SUP-001" : null;
+      const metrics = computeSupplierMetrics(db).filter(m => !filterSup || m.id === filterSup);
+      const events = db.events.filter(e => !filterSup || e.supplier === filterSup);
+      const scars = db.scars.filter(s => !filterSup || s.supplier === filterSup);
+      const rtvs = db.rtvs.filter(r => !filterSup || r.supplier === filterSup);
+
+      const avgScore = metrics.length ? (metrics.reduce((a, b) => a + b.composite, 0) / metrics.length).toFixed(1) : "0.0";
+      const passRate = events.length ? ((events.filter(e => e.result === "Pass").length / events.length) * 100).toFixed(1) : "100.0";
+      const openScars = scars.filter(s => s.status !== "Closed-OnTime").length;
+      const overdueScars = scars.filter(s => s.status === "Overdue").length;
+      const activeRtvs = rtvs.filter(r => r.status !== "RMA Closed").length;
+      const totalDefects = events.reduce((a, b) => a + Number(b.defect || 0), 0);
+
+      // 6 KPI Cards
+      const kpis = [
+        { label: "Avg Composite Score", sub: "供應商平均總分", val: `${avgScore} pts`, color: "text-blue-600" },
+        { label: "Inspection Pass Rate", sub: "進料/產線合格率", val: `${passRate}%`, color: "text-emerald-600" },
+        { label: "Open 8D SCARs", sub: "未結案矯正單", val: openScars, color: "text-amber-600" },
+        { label: "Overdue SCAR Alerts", sub: "逾期未結案警示", val: overdueScars, color: "text-rose-600" },
+        { label: "Active RTV / RMA", sub: "進行中退貨單", val: activeRtvs, color: "text-purple-600" },
+        { label: "Total Defect Pcs", sub: "累計不良品數量", val: totalDefects.toLocaleString(), color: "text-slate-800" }
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold text-slate-500">${k.label}</div>
+          <div class="text-[10px] text-slate-400 mb-1">${k.sub}</div>
+          <div class="text-2xl font-extrabold ${k.color}">${k.val}</div>
+        </div>
+      `).join("");
+
+      // Scorecard Table
+      document.getElementById("scorecardBody").innerHTML = metrics.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4"><div class="font-bold text-slate-900">${m.id}</div><div class="text-[11px] text-slate-500">${m.name}</div></td>
+          <td class="py-3 px-3 text-slate-600">${m.category}</td>
+          <td class="py-3 px-3 text-center font-semibold">${m.inspScore}%</td>
+          <td class="py-3 px-3 text-center font-semibold">${m.auditScore}</td>
+          <td class="py-3 px-3 text-center font-semibold">${m.complaintScore}</td>
+          <td class="py-3 px-3 text-center font-semibold">${m.scarScore}</td>
+          <td class="py-3 px-3 text-center font-extrabold text-slate-900">${m.composite}</td>
+          <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full border font-bold text-[11px] ${m.badgeClass}">Grade ${m.grade}</span></td>
+          <td class="py-3 px-4 text-center">
+            ${m.openScars > 0
+              ? `<a href="docs-scar.html" class="text-rose-600 font-bold underline">${m.openScars} Open</a>`
+              : `<span class="text-emerald-600 font-semibold">0</span>`}
+          </td>
+        </tr>
+      `).join("");
+
+      // Recent Events Table
+      document.getElementById("eventsBody").innerHTML = events.slice().reverse().map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-bold text-slate-800">${e.id}</td>
+          <td class="py-2.5 px-3 text-slate-500">${e.date}</td>
+          <td class="py-2.5 px-3 font-medium">${e.source}</td>
+          <td class="py-2.5 px-3 font-semibold">${e.supplier}</td>
+          <td class="py-2.5 px-3">${e.part} <span class="text-slate-400">(${e.lot})</span></td>
+          <td class="py-2.5 px-3">${e.category} ${e.defect > 0 ? `<strong class="text-rose-600">(${e.defect})</strong>` : ""}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${e.result === "Pass" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">${e.result}</span>
+          </td>
+          <td class="py-2.5 px-4 text-slate-600">${e.notes}</td>
+        </tr>
+      `).join("");
+
+      // Bar Chart
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+          labels: metrics.map(m => m.id),
+          datasets: [{
+            label: "Composite Score",
+            data: metrics.map(m => m.composite),
+            backgroundColor: metrics.map(m => m.composite >= 90 ? "#10b981" : m.composite >= 80 ? "#3b82f6" : m.composite >= 70 ? "#f59e0b" : "#f43f5e"),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100 } }
+        }
+      });
+
+      // Donut Chart
+      const catCounts = {};
+      events.filter(e => e.category && e.category !== "None").forEach(e => {
+        catCounts[e.category] = (catCounts[e.category] || 0) + Number(e.defect || 1);
+      });
+      if (donutChartInstance) donutChartInstance.destroy();
+      donutChartInstance = new Chart(document.getElementById("donutChart"), {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ["No Defects"],
+          datasets: [{
+            data: Object.keys(catCounts).length ? Object.values(catCounts) : [1],
+            backgroundColor: ["#f43f5e", "#f59e0b", "#3b82f6", "#8b5cf6", "#10b981"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function exportCSV() {
+      const metrics = computeSupplierMetrics(getDB());
+      const rows = [["Supplier ID", "Supplier Name", "Category", "Inspection %", "Audit Score", "Complaint Score", "SCAR Score", "Composite", "Grade"]];
+      metrics.forEach(m => rows.push([m.id, `"${m.name}"`, `"${m.category}"`, m.inspScore, m.auditScore, m.complaintScore, m.scarScore, m.composite, m.grade]));
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `SQM_Scorecard_${todayStr()}.csv`;
+      a.click();
+    }
+
+    mountRoleSwitcher(renderDashboard);
+    renderDashboard();
+  </script>
+</body>
+</html>

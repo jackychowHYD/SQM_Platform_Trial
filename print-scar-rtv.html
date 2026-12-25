@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print SCAR / RTV Form | SQM Nexus Pro</title>
-  <script src="https://tailwindcss.com"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>5. Print SCAR / RTV Form | SQM Nexus Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #cbd5e1; color: #0f172a; }
     .a4-sheet {
@@ -46,7 +46,8 @@
   <div class="no-print bg-slate-900 text-white px-6 py-3.5 sticky top-0 z-20 shadow-md">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="docs-scar.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">← Back to SCAR/RTV</a>
+        <a href="docs-scar.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">← SCAR / RTV Hub</a>
+        <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">Dashboard</a>
         <div>
           <span class="text-sm font-extrabold">A4 Document Print Generator | 正式表單列印與 PDF 匯出</span>
           <span class="text-xs text-slate-400 block">Select a SCAR or RTV record below, then click Print / Save as PDF</span>
@@ -72,14 +73,9 @@
   <!-- A4 PRINTABLE SHEET CONTAINER -->
   <div id="a4Container" class="a4-sheet"></div>
 
+  <script src="sqm-core.js"></script>
   <script>
-    const DB_KEY = "sqm_nexus_multipage_v1";
-    const db = JSON.parse(localStorage.getItem(DB_KEY));
-    if (!db) {
-      window.location.href = "index.html";
-    }
-
-    // Check optional URL query params e.g. ?type=SCAR&id=SCAR-002
+    const db = getDB();
     const params = new URLSearchParams(window.location.search);
     if (params.get("type")) {
       document.getElementById("docTypeSelect").value = params.get("type");
@@ -111,7 +107,6 @@
         const ev = db.events.find(e => e.id === evtId) || { part: "N/A", lot: "-", defect: "-", category: "Quality Nonconformance", source: "IQC / QC" };
 
         box.innerHTML = `
-          <!-- HEADER -->
           <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-end">
             <div>
               <div class="text-xs font-bold tracking-widest text-blue-800 uppercase">Supplier Quality Management System</div>
@@ -125,7 +120,6 @@
             </div>
           </div>
 
-          <!-- SECTION 1: METADATA -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">1. NONCONFORMANCE NOTICE (ISSUED BY CUSTOMER QA) | 異常通知單（客戶品質部開立）</div>
           <table class="w-full border-collapse form-table mb-4">
             <tr>
@@ -146,7 +140,6 @@
             </tr>
           </table>
 
-          <!-- SECTION 2: 8D RESPONSE -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">2. 8D CORRECTIVE ACTION REPORT (COMPLETED BY SUPPLIER) | 供應商 8D 改善對策回覆</div>
           <table class="w-full border-collapse form-table mb-4">
             <tr>
@@ -171,7 +164,6 @@
             </tr>
           </table>
 
-          <!-- SECTION 3: CUSTOMER VERIFICATION -->
           <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">3. CUSTOMER SQM VERIFICATION & CLOSURE | 客戶品質部驗證與結案</div>
           <table class="w-full border-collapse form-table">
             <tr>
@@ -185,3 +177,81 @@
           </table>
         `;
       } else {
+        const rtv = db.rtvs.find(r => r.rtvNo === recId) || db.rtvs[0];
+        const sup = db.suppliers.find(x => x.id === rtv.supplier) || { id: rtv.supplier, name: rtv.supplier };
+        const ev = db.events.find(e => e.id === rtv.linkedEvent) || { part: "N/A", lot: "-", defect: "-", category: "Nonconformance", notes: "-" };
+
+        box.innerHTML = `
+          <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-end">
+            <div>
+              <div class="text-xs font-bold tracking-widest text-rose-800 uppercase">Material Disposition & Return Authorization</div>
+              <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">RETURN TO VENDOR NOTICE (RTV / RMA)</h1>
+              <div class="text-sm font-bold text-slate-700">供應商不良品退貨授權通知單</div>
+            </div>
+            <div class="text-right text-[11px] text-slate-600">
+              <div><strong>Form No.:</strong> FM-SQM-RTV-02</div>
+              <div><strong>Ref SOP:</strong> SOP-QA-SQM-001</div>
+              <div><strong>RMA Status:</strong> <span class="font-bold text-rose-700">${rtv.status}</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">1. REJECTED MATERIAL DETAILS | 退貨物料明細</div>
+          <table class="w-full border-collapse form-table mb-4">
+            <tr>
+              <th class="w-1/5">RTV No. 退貨單號</th><td class="w-3/10 font-bold text-rose-800">${rtv.rtvNo}</td>
+              <th class="w-1/5">Linked Event 關聯異常</th><td class="w-3/10">${rtv.linkedEvent}</td>
+            </tr>
+            <tr>
+              <th>Supplier 供應商</th><td><strong>${sup.id}</strong> — ${sup.name}</td>
+              <th>Issue Date 開立日期</th><td>${rtv.issueDate} (48h RMA SLA)</td>
+            </tr>
+            <tr>
+              <th>Part & Reject Qty</th><td class="font-bold">${rtv.partQty}</td>
+              <th>Defect Category</th><td>${ev.category} (Lot Size: ${ev.lot})</td>
+            </tr>
+            <tr>
+              <th>Inspection Findings</th><td colspan="3">${ev.notes}</td>
+            </tr>
+          </table>
+
+          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">2. COMMERCIAL & LOGISTICS DISPOSITION | 退貨處理方式與帳務結算</div>
+          <table class="w-full border-collapse form-table mb-4">
+            <tr>
+              <th class="w-1/4">Disposition Action 處理方式</th>
+              <td>
+                [ ] 100% Return for Credit Note 退貨折讓 &nbsp;&nbsp;&nbsp;
+                [ ] Return for Replacement 退貨換良品 &nbsp;&nbsp;&nbsp;
+                [ ] Scrap at Supplier Cost 廠內報廢扣款
+              </td>
+            </tr>
+            <tr>
+              <th>Freight & Handling 運費承擔</th>
+              <td>[ ] Freight Collect (Supplier Account) 供應商到付 &nbsp;&nbsp;&nbsp; Supplier RMA No.: ______________________</td>
+            </tr>
+            <tr>
+              <th>Warehouse Pickup 倉儲提貨紀錄</th>
+              <td class="h-16 align-top">Carrier / Driver Name: ________________________ &nbsp;&nbsp; Plate No.: ______________ &nbsp;&nbsp; Pickup Date: ____________</td>
+            </tr>
+          </table>
+
+          <div class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 mb-1">3. AUTHORIZATION SIGNATURES | 核准簽章</div>
+          <table class="w-full border-collapse form-table">
+            <tr>
+              <th class="w-1/3">Prepared By (IQC / SQM)</th>
+              <th class="w-1/3">Approved By (QA / Purchasing)</th>
+              <th class="w-1/3">Acknowledged By (Supplier)</th>
+            </tr>
+            <tr>
+              <td class="h-16 align-bottom text-slate-500">Sign / Date: ____________________</td>
+              <td class="h-16 align-bottom text-slate-500">Sign / Date: ____________________</td>
+              <td class="h-16 align-bottom text-slate-500">Company Chop / Date: ____________</td>
+            </tr>
+          </table>
+        `;
+      }
+    }
+
+    populateRecords();
+  </script>
+</body>
+</html>

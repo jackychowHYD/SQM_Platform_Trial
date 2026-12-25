@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quality Communication | SQM Nexus Pro</title>
-  <script src="https://tailwindcss.com"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>4. Quality Communication | SQM Nexus Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f1f5f9; color: #0f172a; }
     .nav-link { border-left: 3px solid transparent; transition: all 0.15s; }
@@ -29,20 +29,24 @@
       <nav class="py-5 space-y-1 text-xs">
         <div class="px-5 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Navigation 系統導覽</div>
         <a href="index.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
           <div><div class="font-semibold text-slate-200">1. KPI Dashboard</div><div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div></div>
         </a>
         <a href="intake.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <div><div class="font-semibold text-slate-200">2. QA / Audit Intake</div><div class="text-[10px] text-slate-400">檢驗異常與現場稽核輸入</div></div>
         </a>
         <a href="docs-scar.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
           <div><div class="font-semibold text-slate-200">3. Docs, RTV & SCAR</div><div class="text-[10px] text-slate-400">文件分享、退貨與矯正追蹤</div></div>
         </a>
         <a href="comms.html" class="nav-link active flex items-center gap-3 px-5 py-3">
-          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
           <div><div class="font-semibold text-white">4. Quality Comms</div><div class="text-[10px] text-slate-400">視訊會議與品質溝通紀錄</div></div>
+        </a>
+        <a href="print-scar-rtv.html" class="nav-link flex items-center gap-3 px-5 py-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+          <div><div class="font-semibold text-slate-200">5. Print A4 Forms</div><div class="text-[10px] text-slate-400">列印正式 SCAR / RTV PDF</div></div>
         </a>
       </nav>
     </div>
@@ -58,8 +62,9 @@
         <h1 class="text-base font-extrabold text-slate-900">4. Quality Communication | 視訊會議與供應商溝通追蹤</h1>
         <p class="text-xs text-slate-500">Launch video conferences and maintain an audit-ready log of supplier quality reviews</p>
       </div>
-      <div class="flex gap-2">
-        <a href="https://microsoft.com" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">Launch Video Call 啟動視訊</a>
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="headerRoleSlot"></div>
+        <a href="https://teams.microsoft.com" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">Launch Video Call 啟動視訊</a>
         <a href="index.html" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-1.5 rounded-lg transition">← Dashboard</a>
       </div>
     </header>
@@ -99,23 +104,23 @@
       <div class="lg:col-span-2 card p-5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <h2 class="text-sm font-bold text-slate-900">Communication & Escalation History | 供應商品質溝通歷程</h2>
-          <span class="text-[11px] text-slate-400">Synced with LocalStorage</span>
+          <span class="text-[11px] text-slate-400">Synced across all SQM modules</span>
         </div>
         <div id="commsFeed" class="space-y-3 text-xs"></div>
       </div>
     </main>
   </div>
 
+  <script src="sqm-core.js"></script>
   <script>
-    const DB_KEY = "sqm_nexus_multipage_v1";
-    let db = JSON.parse(localStorage.getItem(DB_KEY));
-    if (!db) {
-      window.location.href = "index.html";
+    function initComms() {
+      const db = getDB();
+      document.getElementById("cmSupplier").innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
+      render();
     }
 
-    document.getElementById("cmSupplier").innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
-
     function render() {
+      const db = getDB();
       const filterSup = db.role === "SQR" ? "SUP-001" : null;
       const list = filterSup ? db.comms.filter(c => c.supplier === filterSup) : db.comms;
       document.getElementById("commsFeed").innerHTML = list.slice().reverse().map(c => `
@@ -132,6 +137,7 @@
 
     function addComm(e) {
       e.preventDefault();
+      const db = getDB();
       const now = new Date();
       const timestamp = now.getFullYear() + "-" +
         String(now.getMonth() + 1).padStart(2, "0") + "-" +
@@ -146,13 +152,14 @@
         topic: document.getElementById("cmTopic").value.trim(),
         summary: document.getElementById("cmSummary").value.trim()
       });
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      saveDB(db);
       document.getElementById("cmTopic").value = "";
       document.getElementById("cmSummary").value = "";
       render();
     }
 
-    render();
+    mountRoleSwitcher(render);
+    initComms();
   </script>
 </body>
 </html>
