@@ -3,200 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1. KPI Dashboard | SQM Nexus Pro</title>
+  <title>HYD Manufacturing Company | SQM Executive Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .nav-link { border-left: 3px solid transparent; transition: all 0.15s ease; }
-    .nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
-    .nav-link.active { background: linear-gradient(90deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.03) 100%); border-left-color: #3b82f6; color: #ffffff; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.875rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased">
 
-  <!-- LEFT SIDEBAR NAVIGATION -->
-  <aside class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col justify-between shrink-0 border-r border-slate-800">
-    <div>
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-lg">SQ</div>
-        <div>
-          <div class="text-white font-extrabold text-sm tracking-tight">
-            SQM NEXUS <span class="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded ml-1">PRO</span>
-          </div>
-          <p class="text-[11px] text-slate-400">供應商品質管理數位平台</p>
-        </div>
-      </div>
+  <!-- SIDEBAR -->
+  <aside id="sidebarMount" class="w-full lg:w-64 bg-slate-950 text-slate-400 flex flex-col shrink-0 border-r border-slate-800"></aside>
 
-      <nav class="py-5 space-y-1 text-xs">
-        <div class="px-5 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Navigation 系統導覽</div>
-        <a href="index.html" class="nav-link active flex items-center gap-3 px-5 py-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0"></span>
-          <div><div class="font-semibold text-white">1. KPI Dashboard</div><div class="text-[10px] text-slate-400">戰情儀表板與績效總覽</div></div>
-        </a>
-        <a href="intake.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <div><div class="font-semibold text-slate-200">2. QA / Audit Intake</div><div class="text-[10px] text-slate-400">檢驗異常與現場稽核輸入</div></div>
-        </a>
-        <a href="docs-scar.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-          <div><div class="font-semibold text-slate-200">3. Docs, RTV & SCAR</div><div class="text-[10px] text-slate-400">文件分享、退貨與矯正追蹤</div></div>
-        </a>
-        <a href="comms.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
-          <div><div class="font-semibold text-slate-200">4. Quality Comms</div><div class="text-[10px] text-slate-400">視訊會議與品質溝通紀錄</div></div>
-        </a>
-        <a href="print-scar-rtv.html" class="nav-link flex items-center gap-3 px-5 py-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
-          <div><div class="font-semibold text-slate-200">5. Print A4 Forms</div><div class="text-[10px] text-slate-400">列印正式 SCAR / RTV PDF</div></div>
-        </a>
-      </nav>
-    </div>
-
-    <div class="p-4 border-t border-slate-800 text-[11px] space-y-2">
-      <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-slate-300">
-        <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">KPI Weighting 權重配置</div>
-        <div class="flex justify-between"><span>IQC / Prod QC:</span><strong class="text-blue-400">40%</strong></div>
-        <div class="flex justify-between"><span>Factory Audit:</span><strong class="text-emerald-400">25%</strong></div>
-        <div class="flex justify-between"><span>Cust Complaints:</span><strong class="text-purple-400">20%</strong></div>
-        <div class="flex justify-between"><span>SCAR On-Time:</span><strong class="text-amber-400">15%</strong></div>
-      </div>
-      <div class="flex justify-between text-slate-500 px-1">
-        <span>SOP-QA-SQM-001</span><span>v3.2 Connected</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- MAIN WORKSPACE -->
+  <!-- WORKSPACE -->
   <div class="flex-1 flex flex-col min-w-0">
-    <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
-      <div>
-        <h1 class="text-base font-extrabold text-slate-900">1. KPI Dashboard | 供應商品質戰情儀表板</h1>
-        <p class="text-xs text-slate-500">Executive summary, supplier ratings, predictive risk alerts & recent quality events</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div id="headerRoleSlot"></div>
-        <button onclick="exportCSV()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">Export CSV</button>
-        <button onclick="resetSQMDemo()" class="bg-slate-900 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">Reset Demo</button>
-      </div>
-    </header>
+    <header id="headerMount"></header>
 
     <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
-      <!-- Quick Action Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <a href="intake.html" class="card p-3.5 hover:border-emerald-400 transition flex items-center justify-between">
-          <div><div class="font-bold text-slate-900">+ Log IQC / Audit</div><div class="text-[11px] text-slate-500">提報檢驗與稽核</div></div>
-          <span class="text-emerald-600 font-extrabold text-base">→</span>
-        </a>
-        <a href="docs-scar.html" class="card p-3.5 hover:border-amber-400 transition flex items-center justify-between">
-          <div><div class="font-bold text-slate-900">SCAR & RTV Hub</div><div class="text-[11px] text-slate-500">處理矯正單與退貨</div></div>
-          <span class="text-amber-600 font-extrabold text-base">→</span>
-        </a>
-        <a href="comms.html" class="card p-3.5 hover:border-purple-400 transition flex items-center justify-between">
-          <div><div class="font-bold text-slate-900">Video & Call Log</div><div class="text-[11px] text-slate-500">視訊會議與溝通</div></div>
-          <span class="text-purple-600 font-extrabold text-base">→</span>
-        </a>
-        <a href="print-scar-rtv.html" class="card p-3.5 hover:border-rose-400 transition flex items-center justify-between">
-          <div><div class="font-bold text-slate-900">Print A4 PDF</div><div class="text-[11px] text-slate-500">列印正式表單</div></div>
-          <span class="text-rose-600 font-extrabold text-base">→</span>
-        </a>
-      </div>
 
-      <!-- 6 KPI Cards -->
-      <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"></div>
+      <!-- EXECUTIVE HERO PRESENTATION BANNER -->
+      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white p-6 sm:p-7 shadow-lg border border-slate-800">
+        <!-- Decorative Geometric SVG Graphic -->
+        <svg class="absolute right-0 top-0 h-full w-80 opacity-15 pointer-events-none" viewBox="0 0 320 200" fill="none">
+          <circle cx="260" cy="40" r="110" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="260" cy="40" r="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 6"/>
+          <path d="M120 200L220 20L320 200H120Z" stroke="#34d399" stroke-width="1.5"/>
+        </svg>
 
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 card p-5">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-[11px] font-bold tracking-wide">
+              <span>SUPPLIER QUALITY COMMAND CENTER</span>
+              <span>•</span>
+              <span>ISO 9001:2015 / ISO 14001</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+              Global Supply Chain Quality & Risk Overview
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Real-time supplier performance indexing, incoming inspection telemetry, 8D corrective action SLAs, and executive audit readiness across all HYD Manufacturing Company vendors.
+            </p>
+          </div>
+
+          <!-- Quick Workflow Launchers -->
+          <div class="grid grid-cols-2 gap-2.5 shrink-0 text-xs">
+            <a href="intake.html" class="bg-white/10 hover:bg-emerald-500/25 border border-white/15 hover:border-emerald-400/50 backdrop-blur-xs px-4 py-3 rounded-xl transition flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">+</span>
+              <div><div class="font-bold text-white">Log QA / Audit</div><div class="text-[10px] text-slate-300">提報檢驗與稽核</div></div>
+            </a>
+            <a href="docs-scar.html" class="bg-white/10 hover:bg-amber-500/25 border border-white/15 hover:border-amber-400/50 backdrop-blur-xs px-4 py-3 rounded-xl transition flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">8D</span>
+              <div><div class="font-bold text-white">SCAR & RTV</div><div class="text-[10px] text-slate-300">矯正與退貨追蹤</div></div>
+            </a>
+            <a href="comms.html" class="bg-white/10 hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 backdrop-blur-xs px-4 py-3 rounded-xl transition flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">VC</span>
+              <div><div class="font-bold text-white">Quality Comms</div><div class="text-[10px] text-slate-300">視訊會議紀錄</div></div>
+            </a>
+            <a href="print-scar-rtv.html" class="bg-white/10 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/50 backdrop-blur-xs px-4 py-3 rounded-xl transition flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold">A4</span>
+              <div><div class="font-bold text-white">Print PDF Form</div><div class="text-[10px] text-slate-300">匯出正式表單</div></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 KPI METRIC CARDS WITH VECTOR GRAPHICS -->
+      <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></section>
+
+      <!-- ANALYTICS CHARTS GRID -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Bar Chart -->
+        <div class="lg:col-span-5 card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Supplier Performance Rating Index | 供應商綜合績效評分</h2>
-              <p class="text-[11px] text-slate-500">Weighted Composite Score (0–100) · Target ≥ 85 pts</p>
+              <h2 class="text-sm font-extrabold text-slate-900">Supplier Rating Index</h2>
+              <p class="text-[11px] text-slate-500">Composite Score (Target ≥ 85 pts)</p>
             </div>
-            <div class="flex items-center gap-1.5 text-[10px] font-bold">
-              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">A ≥90</span>
-              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">B 80-89</span>
-              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">C 70-79</span>
-              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700">D &lt;70</span>
-            </div>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-100">Weighted KPI</span>
           </div>
           <div class="h-60 w-full"><canvas id="barChart"></canvas></div>
         </div>
 
-        <div class="card p-5 flex flex-col justify-between">
+        <!-- Trend Line Chart -->
+        <div class="lg:col-span-4 card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">6-Month Quality Trend</h2>
+              <p class="text-[11px] text-slate-500">Lot Acceptance Rate (%) Progression</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-100">+3.4% YoY</span>
+          </div>
+          <div class="h-60 w-full"><canvas id="trendChart"></canvas></div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="lg:col-span-3 card p-5 flex flex-col justify-between">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Defect Category Share | 缺陷類別佔比</h2>
-            <p class="text-[11px] text-slate-500">IQC, Production Line & Customer Issues</p>
+            <h2 class="text-sm font-extrabold text-slate-900">Defect Pareto Share</h2>
+            <p class="text-[11px] text-slate-500">Rejected Units by Category</p>
           </div>
           <div class="h-56 w-full my-auto"><canvas id="donutChart"></canvas></div>
         </div>
-      </div>
+      </section>
 
-      <!-- Supplier Scorecard Table -->
-      <div class="card overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-2">
+      <!-- SUPPLIER SCORECARD TABLE -->
+      <section class="card overflow-hidden">
+        <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-sm font-bold">Supplier Quality Scorecard | 供應商績效評核總表</h2>
-            <p class="text-[11px] text-slate-400">Live composite calculation synced with Intake, Audits & SCAR closures</p>
+            <h2 class="text-sm font-extrabold tracking-wide">Supplier Quality Scorecard | 供應商綜合績效評核總表</h2>
+            <p class="text-[11px] text-slate-400">Automated composite grading synced across IQC, Audits, Complaints & 8D SCAR closures</p>
           </div>
-          <a href="docs-scar.html" class="text-[11px] bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded font-semibold">Manage SCARs →</a>
+          <div class="flex items-center gap-2 text-[10px] font-bold">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">A ≥90</span>
+            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">B 80–89</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">C 70–79</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">D &lt;70</span>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                <th class="py-3 px-4">Supplier ID & Name</th>
-                <th class="py-3 px-3">Commodity</th>
-                <th class="py-3 px-3 text-center">Insp. (40%)</th>
-                <th class="py-3 px-3 text-center">Audit (25%)</th>
-                <th class="py-3 px-3 text-center">Compl. (20%)</th>
-                <th class="py-3 px-3 text-center">SCAR (15%)</th>
-                <th class="py-3 px-3 text-center">Composite</th>
-                <th class="py-3 px-3 text-center">Grade</th>
-                <th class="py-3 px-4 text-center">Open SCARs</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                <th class="py-3.5 px-5">Supplier ID & Organization</th>
+                <th class="py-3.5 px-3">Commodity</th>
+                <th class="py-3.5 px-3 text-center">Insp. (40%)</th>
+                <th class="py-3.5 px-3 text-center">Audit (25%)</th>
+                <th class="py-3.5 px-3 text-center">Compl. (20%)</th>
+                <th class="py-3.5 px-3 text-center">SCAR (15%)</th>
+                <th class="py-3.5 px-3 text-center">Composite Score</th>
+                <th class="py-3.5 px-3 text-center">Tier Grade</th>
+                <th class="py-3.5 px-5 text-center">Active SCARs</th>
               </tr>
             </thead>
             <tbody id="scorecardBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <!-- Recent Quality Events Feed -->
-      <div class="card overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
+      <!-- RECENT EVENTS FEED -->
+      <section class="card overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Recent Inspection & Complaint Events | 最新檢驗與異常紀錄</h2>
-            <p class="text-[11px] text-slate-500">Click any failed event's SCAR link to open or print its 8D report</p>
+            <h2 class="text-sm font-extrabold text-slate-900">Recent Inspection & Nonconformance Feed | 最新檢驗與異常紀錄</h2>
+            <p class="text-[11px] text-slate-500">Real-time shop-floor inspection logs across HYD receiving & production lines</p>
           </div>
-          <a href="intake.html" class="text-xs font-bold text-emerald-600 hover:underline">+ Log New Event</a>
+          <a href="intake.html" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition">+ Log Inspection</a>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                <th class="py-2.5 px-4">Event ID</th>
-                <th class="py-2.5 px-3">Date</th>
-                <th class="py-2.5 px-3">Source</th>
-                <th class="py-2.5 px-3">Supplier</th>
-                <th class="py-2.5 px-3">Part / Lot</th>
-                <th class="py-2.5 px-3">Defect</th>
-                <th class="py-2.5 px-3 text-center">Verdict</th>
-                <th class="py-2.5 px-4">Notes</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                <th class="py-3 px-5">Event ID</th>
+                <th class="py-3 px-3">Date</th>
+                <th class="py-3 px-3">Source</th>
+                <th class="py-3 px-3">Supplier</th>
+                <th class="py-3 px-3">Part / Lot Qty</th>
+                <th class="py-3 px-3">Defect Mode</th>
+                <th class="py-3 px-3 text-center">Verdict</th>
+                <th class="py-3 px-5">Inspection Notes</th>
               </tr>
             </thead>
             <tbody id="eventsBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </main>
   </div>
 
   <script src="sqm-core.js"></script>
   <script>
     let barChartInstance = null;
+    let trendChartInstance = null;
     let donutChartInstance = null;
+
+    mountCorporateChrome("index.html", "1. Executive KPI Dashboard & Supplier Performance Analytics | 供應商品質戰情儀表板", renderDashboard);
+
+    document.getElementById("headerExtraActions").innerHTML = `
+      <button onclick="exportCSV()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition">Export CSV</button>
+      <button onclick="resetSQMDemo()" class="bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition">Reset Demo</button>
+    `;
 
     function renderDashboard() {
       const db = getDB();
@@ -213,60 +200,69 @@
       const activeRtvs = rtvs.filter(r => r.status !== "RMA Closed").length;
       const totalDefects = events.reduce((a, b) => a + Number(b.defect || 0), 0);
 
-      // 6 KPI Cards
       const kpis = [
-        { label: "Avg Composite Score", sub: "供應商平均總分", val: `${avgScore} pts`, color: "text-blue-600" },
-        { label: "Inspection Pass Rate", sub: "進料/產線合格率", val: `${passRate}%`, color: "text-emerald-600" },
-        { label: "Open 8D SCARs", sub: "未結案矯正單", val: openScars, color: "text-amber-600" },
-        { label: "Overdue SCAR Alerts", sub: "逾期未結案警示", val: overdueScars, color: "text-rose-600" },
-        { label: "Active RTV / RMA", sub: "進行中退貨單", val: activeRtvs, color: "text-purple-600" },
-        { label: "Total Defect Pcs", sub: "累計不良品數量", val: totalDefects.toLocaleString(), color: "text-slate-800" }
+        { label: "Avg Vendor Index", sub: "供應商平均總分", val: `${avgScore}`, unit: "pts", badge: "Target ≥85", bg: "bg-blue-50 text-blue-600", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>` },
+        { label: "Lot Pass Rate", sub: "進料/產線合格率", val: `${passRate}%`, unit: "", badge: "40% Weight", bg: "bg-emerald-50 text-emerald-600", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+        { label: "Open 8D SCARs", sub: "進行中矯正單", val: `${openScars}`, unit: "cases", badge: "7d SLA", bg: "bg-amber-50 text-amber-600", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+        { label: "Overdue SCARs", sub: "逾期未結案警示", val: `${overdueScars}`, unit: "alerts", badge: "Escalation", bg: "bg-rose-50 text-rose-600", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>` },
+        { label: "Active RTV / RMA", sub: "退貨處理單", val: `${activeRtvs}`, unit: "lots", badge: "48h SLA", bg: "bg-purple-50 text-purple-600", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>` },
+        { label: "Rejected Units", sub: "累計不良品數", val: `${totalDefects.toLocaleString()}`, unit: "pcs", badge: "Containment", bg: "bg-slate-100 text-slate-700", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>` }
       ];
 
       document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
-        <div class="card p-4">
-          <div class="text-[11px] font-semibold text-slate-500">${k.label}</div>
-          <div class="text-[10px] text-slate-400 mb-1">${k.sub}</div>
-          <div class="text-2xl font-extrabold ${k.color}">${k.val}</div>
+        <div class="card p-4 hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="w-9 h-9 rounded-xl ${k.bg} flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${k.icon}</svg>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${k.badge}</span>
+          </div>
+          <div class="text-2xl font-black text-slate-900 tracking-tight">${k.val} <span class="text-xs font-semibold text-slate-400">${k.unit}</span></div>
+          <div class="text-xs font-bold text-slate-700 mt-0.5">${k.label}</div>
+          <div class="text-[10px] text-slate-400">${k.sub}</div>
         </div>
       `).join("");
 
-      // Scorecard Table
       document.getElementById("scorecardBody").innerHTML = metrics.map(m => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4"><div class="font-bold text-slate-900">${m.id}</div><div class="text-[11px] text-slate-500">${m.name}</div></td>
-          <td class="py-3 px-3 text-slate-600">${m.category}</td>
-          <td class="py-3 px-3 text-center font-semibold">${m.inspScore}%</td>
-          <td class="py-3 px-3 text-center font-semibold">${m.auditScore}</td>
-          <td class="py-3 px-3 text-center font-semibold">${m.complaintScore}</td>
-          <td class="py-3 px-3 text-center font-semibold">${m.scarScore}</td>
-          <td class="py-3 px-3 text-center font-extrabold text-slate-900">${m.composite}</td>
-          <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full border font-bold text-[11px] ${m.badgeClass}">Grade ${m.grade}</span></td>
-          <td class="py-3 px-4 text-center">
+        <tr class="hover:bg-slate-50/90 transition">
+          <td class="py-3.5 px-5"><div class="font-extrabold text-slate-900">${m.id}</div><div class="text-[11px] text-slate-500">${m.name}</div></td>
+          <td class="py-3.5 px-3 text-slate-600 font-medium">${m.category}</td>
+          <td class="py-3.5 px-3 text-center font-semibold">${m.inspScore}%</td>
+          <td class="py-3.5 px-3 text-center font-semibold">${m.auditScore}</td>
+          <td class="py-3.5 px-3 text-center font-semibold">${m.complaintScore}</td>
+          <td class="py-3.5 px-3 text-center font-semibold">${m.scarScore}</td>
+          <td class="py-3.5 px-3 text-center">
+            <div class="inline-flex items-center gap-2">
+              <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${m.composite >= 90 ? "bg-emerald-500" : m.composite >= 80 ? "bg-blue-500" : m.composite >= 70 ? "bg-amber-500" : "bg-rose-500"}" style="width:${m.composite}%"></div>
+              </div>
+              <span class="font-black text-slate-900">${m.composite}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-1 rounded-full border font-extrabold text-[11px] ${m.badgeClass}">Grade ${m.grade}</span></td>
+          <td class="py-3.5 px-5 text-center">
             ${m.openScars > 0
-              ? `<a href="docs-scar.html" class="text-rose-600 font-bold underline">${m.openScars} Open</a>`
-              : `<span class="text-emerald-600 font-semibold">0</span>`}
+              ? `<a href="docs-scar.html" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100">${m.openScars} Open →</a>`
+              : `<span class="text-emerald-600 font-bold">0 Clear</span>`}
           </td>
         </tr>
       `).join("");
 
-      // Recent Events Table
       document.getElementById("eventsBody").innerHTML = events.slice().reverse().map(e => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 font-bold text-slate-800">${e.id}</td>
-          <td class="py-2.5 px-3 text-slate-500">${e.date}</td>
-          <td class="py-2.5 px-3 font-medium">${e.source}</td>
-          <td class="py-2.5 px-3 font-semibold">${e.supplier}</td>
-          <td class="py-2.5 px-3">${e.part} <span class="text-slate-400">(${e.lot})</span></td>
-          <td class="py-2.5 px-3">${e.category} ${e.defect > 0 ? `<strong class="text-rose-600">(${e.defect})</strong>` : ""}</td>
-          <td class="py-2.5 px-3 text-center">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${e.result === "Pass" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">${e.result}</span>
+        <tr class="hover:bg-slate-50/90 transition">
+          <td class="py-3 px-5 font-extrabold text-slate-800">${e.id}</td>
+          <td class="py-3 px-3 text-slate-500">${e.date}</td>
+          <td class="py-3 px-3 font-semibold text-slate-700">${e.source}</td>
+          <td class="py-3 px-3 font-bold text-blue-900">${e.supplier}</td>
+          <td class="py-3 px-3">${e.part} <span class="text-slate-400">(${e.lot} pcs)</span></td>
+          <td class="py-3 px-3">${e.category} ${e.defect > 0 ? `<strong class="text-rose-600">(${e.defect} NG)</strong>` : ""}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${e.result === "Pass" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${e.result}</span>
           </td>
-          <td class="py-2.5 px-4 text-slate-600">${e.notes}</td>
+          <td class="py-3 px-5 text-slate-600">${e.notes}</td>
         </tr>
       `).join("");
 
-      // Bar Chart
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(document.getElementById("barChart"), {
         type: "bar",
@@ -276,18 +272,42 @@
             label: "Composite Score",
             data: metrics.map(m => m.composite),
             backgroundColor: metrics.map(m => m.composite >= 90 ? "#10b981" : m.composite >= 80 ? "#3b82f6" : m.composite >= 70 ? "#f59e0b" : "#f43f5e"),
-            borderRadius: 6
+            borderRadius: 8,
+            barThickness: 28
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, max: 100 } }
+          scales: { y: { beginAtZero: true, max: 100, grid: { color: "#f1f5f9" } }, x: { grid: { display: false } } }
         }
       });
 
-      // Donut Chart
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          datasets: [{
+            label: "Pass Rate %",
+            data: [91.2, 92.5, 91.8, 93.6, 94.1, Number(passRate)],
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.12)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: "#1d4ed8"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 70, max: 100, grid: { color: "#f1f5f9" } }, x: { grid: { display: false } } }
+        }
+      });
+
       const catCounts = {};
       events.filter(e => e.category && e.category !== "None").forEach(e => {
         catCounts[e.category] = (catCounts[e.category] || 0) + Number(e.defect || 1);
@@ -296,16 +316,19 @@
       donutChartInstance = new Chart(document.getElementById("donutChart"), {
         type: "doughnut",
         data: {
-          labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ["No Defects"],
+          labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ["Zero Defects"],
           datasets: [{
             data: Object.keys(catCounts).length ? Object.values(catCounts) : [1],
-            backgroundColor: ["#f43f5e", "#f59e0b", "#3b82f6", "#8b5cf6", "#10b981"]
+            backgroundColor: ["#f43f5e", "#f59e0b", "#3b82f6", "#8b5cf6", "#10b981"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+          cutout: "64%",
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "600" } } } }
         }
       });
     }
@@ -317,11 +340,10 @@
       const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `SQM_Scorecard_${todayStr()}.csv`;
+      a.download = `HYD_SQM_Scorecard_${todayStr()}.csv`;
       a.click();
     }
 
-    mountRoleSwitcher(renderDashboard);
     renderDashboard();
   </script>
 </body>
