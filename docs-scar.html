@@ -1,16 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3. Docs, RTV & SCAR | HYD Manufacturing Company</title>
+  <title>3. Docs, RTV & SCAR 文件、退貨與矯正追蹤 | HYD Manufacturing Company</title>
   <style>
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .doc-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .doc-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
     .modal-bg.open { display: flex; }
-    .modal-box { background: #ffffff; border-radius: 14px; padding: 24px; max-width: 440px; width: 100%; }
-    @media (max-width: 1024px) { .two-col { grid-template-columns: 1fr; } }
+    .modal-box { background: #ffffff; border-radius: 14px; padding: 24px; max-width: 460px; width: 100%; }
+
+    /* OUTSTANDING SCAR BAR CHART 供應商未結案矯正單長條圖 */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 11.5px; font-weight: 700; }
+    .legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .scar-bar-row {
+      display: grid; grid-template-columns: 270px 1fr 145px; gap: 14px;
+      align-items: center; padding: 10px 0; border-bottom: 1px dashed #e2e8f0;
+    }
+    .scar-bar-row:last-child { border-bottom: none; }
+    .scar-bar-track {
+      width: 100%; height: 24px; background: #f1f5f9; border-radius: 7px;
+      overflow: hidden; display: flex; border: 1px solid #e2e8f0;
+    }
+    .scar-seg-overdue {
+      background: linear-gradient(90deg, #be123c, #e11d48);
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      color: #ffffff; font-size: 11px; font-weight: 800; transition: width 0.35s ease;
+    }
+    .scar-seg-open {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      color: #ffffff; font-size: 11px; font-weight: 800; transition: width 0.35s ease;
+    }
+    .scar-zero-label {
+      font-size: 11.5px; color: #059669; font-weight: 700;
+      padding-left: 10px; display: flex; align-items: center;
+    }
+
+    @media (max-width: 1024px) {
+      .two-col { grid-template-columns: 1fr; }
+      .scar-bar-row { grid-template-columns: 1fr; gap: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -21,26 +59,44 @@
     <header id="headerMount"></header>
 
     <main class="hyd-container">
-      <!-- SCAR TABLE -->
+      <!-- OUTSTANDING SCAR BAR CHART BY SUPPLIER 各供應商未結案矯正單 (SCAR) 長條圖 -->
+      <div class="hyd-card">
+        <div class="hyd-card-header" style="background:#1e293b;">
+          <div>
+            <h2>Outstanding SCARs by Supplier | 各供應商未結案矯正單 (SCAR) 數量統計長條圖</h2>
+            <p>Live distribution of open & overdue 8D corrective actions across approved suppliers 即時統計未結案矯正單數量與逾期狀態</p>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#e11d48;"></i>Overdue 逾期未結</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>Open / In Review 處理與審核中</span>
+            <span id="totalOutstandingBadge" class="badge badge-amber">Total Outstanding: 0</span>
+          </div>
+        </div>
+        <div class="hyd-card-pad" style="padding:16px 22px;">
+          <div id="outstandingScarChart"></div>
+        </div>
+      </div>
+
+      <!-- SCAR TABLE 8D 矯正預防追蹤表 -->
       <div class="hyd-card">
         <div class="hyd-card-header">
           <div>
-            <h2>3. Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 追蹤表</h2>
-            <p>Visual 8D Milestone Tracking · 24h D3 Containment · 7-Day Closure SLA</p>
+            <h2>3. Closed-Loop SCAR & 8D Tracker | 供應商矯正單與 8D 閉環追蹤表</h2>
+            <p>ISO 9001:2026 8D Milestone Tracking · 24h D3 Containment 24 小時緊急圍堵 · 7-Day Closure SLA 7 日內結案時效</p>
           </div>
-          <a href="intake.html" class="btn btn-amber btn-sm">+ Issue New SCAR</a>
+          <div id="scarHeaderAction"></div>
         </div>
         <div class="table-wrap">
           <table class="hyd-table">
             <thead>
               <tr>
-                <th>SCAR ID & Ref</th>
-                <th>Supplier</th>
-                <th>Timeline</th>
-                <th>8D Stage</th>
-                <th>Root Cause & Action Summary</th>
-                <th style="text-align:center;">Status</th>
-                <th style="text-align:center;">Actions & Print</th>
+                <th>SCAR ID & Ref<br>矯正單號與關聯單</th>
+                <th>Supplier<br>供應商</th>
+                <th>Timeline<br>開立與期限</th>
+                <th>8D Stage<br>改善階段</th>
+                <th>Root Cause & Action Summary<br>真因分析與矯正對策摘要</th>
+                <th style="text-align:center;">Status<br>目前狀態</th>
+                <th style="text-align:center;">Actions & Print<br>操作與列印</th>
               </tr>
             </thead>
             <tbody id="scarBody"></tbody>
@@ -48,25 +104,25 @@
         </div>
       </div>
 
-      <!-- RTV & DOCS -->
+      <!-- RTV & DOCS 退貨追蹤與受控圖面 -->
       <div class="two-col">
         <div class="hyd-card">
           <div class="hyd-card-header" style="background:#ffffff; color:#0f172a; border-bottom:1px solid #e2e8f0;">
             <div>
-              <h3>RTV Notices & RMA Tracking | 退貨與 RMA 追蹤</h3>
-              <p>48-hour RMA issuance SLA for rejected vendor lots</p>
+              <h3>RTV Notices & RMA Tracking | 不良品退貨與 RMA 追蹤</h3>
+              <p style="color:#64748b;">48-hour RMA issuance SLA for rejected vendor lots 不合格批退貨授權 48 小時處理時效</p>
             </div>
-            <span class="badge badge-rose">48h SLA</span>
+            <span class="badge badge-rose">48h SLA 時效</span>
           </div>
           <div class="table-wrap">
             <table class="hyd-table">
               <thead>
                 <tr>
-                  <th>RTV No.</th>
-                  <th>Supplier</th>
-                  <th>Part / Qty</th>
-                  <th>Status</th>
-                  <th style="text-align:center;">Action & Print</th>
+                  <th>RTV No.<br>退貨單號</th>
+                  <th>Supplier<br>供應商</th>
+                  <th>Part / Qty<br>零件與數量</th>
+                  <th>Status<br>退貨狀態</th>
+                  <th style="text-align:center;">Action & Print<br>操作與列印</th>
                 </tr>
               </thead>
               <tbody id="rtvBody"></tbody>
@@ -77,10 +133,10 @@
         <div class="hyd-card hyd-card-pad">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:14px;">
             <div>
-              <h3 style="font-size:14px; font-weight:800;">Controlled Specs & Drawings | 受控圖面與規範庫</h3>
-              <p style="font-size:11px; color:#64748b;">HYD Manufacturing revision-controlled documents</p>
+              <h3 style="font-size:14.5px; font-weight:800;">Controlled Specs & Drawings | 受控工程圖面與品質規範庫</h3>
+              <p style="font-size:11.5px; color:#64748b;">HYD Manufacturing ISO 9001:2026 revision-controlled documents 版次受控技術文件</p>
             </div>
-            <button onclick="openDocModal()" class="btn btn-dark btn-sm">+ Add Doc</button>
+            <div id="docHeaderAction"></div>
           </div>
           <div id="docList"></div>
         </div>
@@ -88,87 +144,170 @@
     </main>
   </div>
 
-  <!-- MODAL -->
+  <!-- MODAL 彈出視窗 -->
   <div id="modalOverlay" class="modal-bg">
     <div class="modal-box">
-      <h3 id="modalTitle" style="font-size:16px; font-weight:800; margin-bottom:6px;">Update</h3>
+      <h3 id="modalTitle" style="font-size:16px; font-weight:800; margin-bottom:6px;">Update 更新</h3>
       <p id="modalDesc" style="font-size:12px; color:#64748b; margin-bottom:14px;"></p>
       <input id="modalField1" type="text" class="form-control" style="margin-bottom:10px;" />
       <input id="modalField2" type="text" class="form-control" style="margin-bottom:14px; display:none;" />
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button onclick="closeModal()" class="btn btn-outline">Cancel</button>
-        <button id="modalSubmitBtn" class="btn btn-blue">Confirm</button>
+        <button onclick="closeModal()" class="btn btn-outline">Cancel 取消</button>
+        <button id="modalSubmitBtn" class="btn btn-blue">Confirm 確認儲存</button>
       </div>
     </div>
   </div>
 
- <script src="sqm-core.js?v=5"></script>
+  <script src="sqm-core.js?v=8"></script>
   <script>
-    mountCorporateChrome("docs-scar.html", "3. Controlled Documents, RTV & 8D SCAR Hub | 文件分享、退貨與矯正追蹤", render);
+    mountCorporateChrome("docs-scar.html", "3. Controlled Documents, RTV & 8D SCAR Hub 受控文件、退貨與矯正追蹤 | ISO 9001:2026");
+
+    function renderOutstandingScarChart(db, filterSup) {
+      const targetSuppliers = filterSup
+        ? db.suppliers.filter(s => s.id === filterSup)
+        : db.suppliers;
+
+      const stats = targetSuppliers.map(sup => {
+        const activeScars = db.scars.filter(sc => sc.supplier === sup.id && sc.status !== "Closed-OnTime");
+        const overdueCount = activeScars.filter(sc => sc.status === "Overdue").length;
+        const openCount = activeScars.filter(sc => sc.status !== "Overdue").length;
+        return {
+          id: sup.id,
+          name: sup.name,
+          overdue: overdueCount,
+          open: openCount,
+          total: overdueCount + openCount
+        };
+      });
+
+      const totalOutstanding = stats.reduce((sum, item) => sum + item.total, 0);
+      const maxCount = Math.max(3, ...stats.map(item => item.total));
+
+      const badgeEl = document.getElementById("totalOutstandingBadge");
+      badgeEl.className = totalOutstanding > 0 ? "badge badge-amber" : "badge badge-emerald";
+      badgeEl.textContent = `Total Outstanding 未結案總計: ${totalOutstanding} SCAR${totalOutstanding === 1 ? "" : "s"}`;
+
+      document.getElementById("outstandingScarChart").innerHTML = stats.map(item => {
+        const overduePct = (item.overdue / maxCount) * 100;
+        const openPct = (item.open / maxCount) * 100;
+
+        const barContent = item.total === 0
+          ? `<div class="scar-zero-label">✓ 0 Outstanding 無未結案矯正單</div>`
+          : `
+              ${item.overdue > 0 ? `<div class="scar-seg-overdue" style="width:${overduePct}%;" title="Overdue 逾期: ${item.overdue}">${item.overdue}</div>` : ""}
+              ${item.open > 0 ? `<div class="scar-seg-open" style="width:${openPct}%;" title="Open / In Review 處理中: ${item.open}">${item.open}</div>` : ""}
+            `;
+
+        const statusBadge = item.overdue > 0
+          ? `<span class="badge badge-rose">${item.total} Open (${item.overdue} Overdue)</span>`
+          : (item.total > 0
+              ? `<span class="badge badge-amber">${item.total} Open 處理中</span>`
+              : `<span class="badge badge-emerald">0 Clear 已清零</span>`);
+
+        return `
+          <div class="scar-bar-row">
+            <div>
+              <div style="font-size:12.5px; font-weight:800; color:#1e3a8a;">${item.id}</div>
+              <div style="font-size:11.5px; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.name}">${item.name}</div>
+            </div>
+            <div class="scar-bar-track">${barContent}</div>
+            <div style="text-align:right;">${statusBadge}</div>
+          </div>
+        `;
+      }).join("");
+    }
 
     function render() {
       const db = getDB();
-      const filterSup = db.role === "SQR" ? "SUP-001" : null;
-      const scars = filterSup ? db.scars.filter(s => s.supplier === filterSup) : db.scars;
+      const supCtx = getSupplierContext(db);
+      const isSupplier = supCtx.isSupplier;
+      const isAdmin = db.role === "QM";
+      const filterSup = supCtx.supplierId;
 
-      document.getElementById("scarBody").innerHTML = scars.slice().reverse().map(sc => {
+      renderOutstandingScarChart(db, filterSup);
+
+      document.getElementById("scarHeaderAction").innerHTML = !isSupplier
+        ? `<a href="intake.html" class="btn btn-amber btn-sm">+ Issue New SCAR 開立矯正單</a>`
+        : `<span class="badge badge-amber">Supplier Read-Only View 供應商唯讀視角: ${filterSup}</span>`;
+
+      document.getElementById("docHeaderAction").innerHTML = !isSupplier
+        ? `<button onclick="openDocModal()" class="btn btn-dark btn-sm">+ Add Doc 新增受控文件</button>`
+        : `<span class="badge badge-emerald">Read-Only Specs 唯讀受控規範</span>`;
+
+      const scars = filterSup ? db.scars.filter(s => s.supplier === filterSup) : db.scars;
+      document.getElementById("scarBody").innerHTML = scars.length ? scars.slice().reverse().map(sc => {
         const stage = sc.status === "Closed-OnTime" ? 8 : (sc.stage || 2);
         const pct = Math.round((stage / 8) * 100);
         const cls = sc.status === "Closed-OnTime" ? "badge-emerald" : (sc.status === "Overdue" ? "badge-rose" : "badge-amber");
-        const approveBtn = sc.status !== "Closed-OnTime"
-          ? `<button onclick="approveScar('${sc.id}')" class="btn btn-emerald btn-sm">Approve</button>`
+        const statusZh = sc.status === "Closed-OnTime" ? "Closed-OnTime 如期結案" : (sc.status === "Overdue" ? "Overdue 逾期警示" : (sc.status === "In Review" ? "In Review 審核中" : "Open 處理中"));
+        const replyBtn = !isSupplier
+          ? `<button onclick="open8DModal('${sc.id}')" class="btn btn-blue btn-sm">8D Reply 回覆</button>`
+          : "";
+        const approveBtn = (isAdmin && sc.status !== "Closed-OnTime")
+          ? `<button onclick="approveScar('${sc.id}')" class="btn btn-emerald btn-sm">Approve 核准結案</button>`
+          : "";
+        const printBtn = (isAdmin || isSupplier)
+          ? `<a href="print-scar-rtv.html?type=SCAR&id=${sc.id}" class="btn btn-dark btn-sm">Print A4 列印</a>`
           : "";
         return `
           <tr>
-            <td><strong>${sc.id}</strong><div style="font-size:10.5px; color:#64748b;">${sc.linked}</div></td>
+            <td><strong>${sc.id}</strong><div style="font-size:11px; color:#64748b;">${sc.linked}</div></td>
             <td style="font-weight:700; color:#1e3a8a;">${sc.supplier}</td>
-            <td style="font-size:11px;"><div>Issued: ${sc.issueDate}</div><div style="color:#64748b;">Due: ${sc.dueDate}</div></td>
+            <td style="font-size:11.5px;"><div>Issued 開立: ${sc.issueDate}</div><div style="color:#64748b;">Due 期限: ${sc.dueDate}</div></td>
             <td><strong>D${stage}/D8</strong> (${pct}%)</td>
             <td style="max-width:260px; color:#475569;">${sc.response}</td>
-            <td style="text-align:center;"><span class="badge ${cls}">${sc.status}</span></td>
+            <td style="text-align:center;"><span class="badge ${cls}">${statusZh}</span></td>
             <td style="text-align:center; white-space:nowrap;">
-              <button onclick="open8DModal('${sc.id}')" class="btn btn-blue btn-sm">8D Reply</button>
+              ${replyBtn}
               ${approveBtn}
-              <a href="print-scar-rtv.html?type=SCAR&id=${sc.id}" class="btn btn-dark btn-sm">Print A4</a>
+              ${printBtn}
             </td>
           </tr>
         `;
-      }).join("");
+      }).join("") : `<tr><td colspan="7" style="text-align:center; padding:20px; color:#059669; font-weight:700;">Zero Open SCARs Assigned to Your Account 貴司目前無未結案矯正單</td></tr>`;
 
       const rtvs = filterSup ? db.rtvs.filter(r => r.supplier === filterSup) : db.rtvs;
-      document.getElementById("rtvBody").innerHTML = rtvs.slice().reverse().map(r => {
+      document.getElementById("rtvBody").innerHTML = rtvs.length ? rtvs.slice().reverse().map(r => {
         const badge = r.status === "RMA Closed" ? "badge-emerald" : (r.status === "RMA Issued" ? "badge-blue" : "badge-rose");
+        const statusZh = r.status === "RMA Closed" ? "RMA Closed 退貨結案" : (r.status === "RMA Issued" ? "RMA Issued 已發退貨單" : "Pending RMA 待開退貨單");
+        const nextBtn = !isSupplier
+          ? `<button onclick="advanceRTV('${r.rtvNo}')" class="btn btn-outline btn-sm">Next Step 推進狀態</button>`
+          : "";
+        const printRtvBtn = (isAdmin || isSupplier)
+          ? `<a href="print-scar-rtv.html?type=RTV&id=${r.rtvNo}" class="btn btn-dark btn-sm">Print RTV 列印</a>`
+          : "";
         return `
           <tr>
             <td><strong>${r.rtvNo}</strong></td>
             <td style="font-weight:700; color:#1e3a8a;">${r.supplier}</td>
             <td>${r.partQty}</td>
-            <td><span class="badge ${badge}">${r.status}</span></td>
+            <td><span class="badge ${badge}">${statusZh}</span></td>
             <td style="text-align:center; white-space:nowrap;">
-              <button onclick="advanceRTV('${r.rtvNo}')" class="btn btn-outline btn-sm">Next Step</button>
-              <a href="print-scar-rtv.html?type=RTV&id=${r.rtvNo}" class="btn btn-dark btn-sm">Print RTV</a>
+              ${nextBtn}
+              ${printRtvBtn}
             </td>
           </tr>
         `;
-      }).join("");
+      }).join("") : `<tr><td colspan="5" style="text-align:center; padding:20px; color:#059669; font-weight:700;">No Active RTV / RMA Notices for Your Account 貴司目前無待處理退貨通知單</td></tr>`;
 
-      const docs = filterSup ? db.docs.filter(d => d.supplier === filterSup || d.supplier === "ALL") : db.docs;
+      const docs = filterSup ? db.docs.filter(d => d.supplier === filterSup || String(d.supplier).startsWith("ALL")) : db.docs;
       document.getElementById("docList").innerHTML = docs.map(d => `
         <div class="doc-item">
           <div>
             <div style="font-size:12.5px; font-weight:800;">${d.code} <span style="color:#2563eb;">(${d.rev})</span> — ${d.title}</div>
-            <div style="font-size:11px; color:#64748b; margin-top:2px;">Scope: ${d.supplier} · Released: ${d.updated}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">Scope 適用範圍: ${d.supplier} · Released 發行日期: ${d.updated}</div>
           </div>
-          <span class="badge badge-emerald">Controlled</span>
+          <span class="badge badge-emerald">Controlled 受控有效</span>
         </div>
       `).join("");
     }
 
     function open8DModal(scarId) {
       const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
       const sc = db.scars.find(s => s.id === scarId);
-      document.getElementById("modalTitle").textContent = `Update 8D Response — ${sc.id}`;
-      document.getElementById("modalDesc").textContent = "Enter D4 Root Cause & D5 Permanent Corrective Action summary:";
+      document.getElementById("modalTitle").textContent = `Update 8D Response 更新 8D 回覆 — ${sc.id}`;
+      document.getElementById("modalDesc").textContent = "Enter D4 Root Cause & D5 Permanent Corrective Action summary 請輸入真因分析與永久矯正對策摘要:";
       const f1 = document.getElementById("modalField1");
       const f2 = document.getElementById("modalField2");
       f1.value = sc.response;
@@ -187,6 +326,7 @@
 
     function approveScar(scarId) {
       const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
       const sc = db.scars.find(s => s.id === scarId);
       if (sc) {
         sc.status = "Closed-OnTime";
@@ -198,6 +338,7 @@
 
     function advanceRTV(rtvNo) {
       const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
       const rtv = db.rtvs.find(r => r.rtvNo === rtvNo);
       const flow = ["Pending RMA", "RMA Issued", "RMA Closed"];
       rtv.status = flow[(flow.indexOf(rtv.status) + 1) % flow.length];
@@ -206,29 +347,31 @@
     }
 
     function openDocModal() {
-      document.getElementById("modalTitle").textContent = "Register Controlled Document | 新增受控文件";
-      document.getElementById("modalDesc").textContent = "Enter Document Code & Revision and Document Title:";
+      const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
+      document.getElementById("modalTitle").textContent = "Register Controlled Document | 新增受控工程文件";
+      document.getElementById("modalDesc").textContent = "Enter Document Code & Revision and Document Title 請輸入文件編號版次與中英文標題:";
       const f1 = document.getElementById("modalField1");
       const f2 = document.getElementById("modalField2");
       f1.value = "";
-      f1.placeholder = "Doc Code & Rev (e.g., DWG-505 Rev A)";
+      f1.placeholder = "Doc Code & Rev 文件編號與版次 (e.g., DWG-505 Rev A)";
       f2.value = "";
-      f2.placeholder = "Document Title (e.g., Assembly Torque Specification)";
+      f2.placeholder = "Document Title 文件標題 (e.g., Assembly Torque Spec 鎖附扭力規範)";
       f2.style.display = "block";
       document.getElementById("modalOverlay").classList.add("open");
 
       document.getElementById("modalSubmitBtn").onclick = () => {
         if (!f1.value.trim() || !f2.value.trim()) return;
-        const db = getDB();
-        db.docs.push({
-          id: "DOC-" + (db.docs.length + 1),
+        const latestDb = getDB();
+        latestDb.docs.push({
+          id: "DOC-" + (latestDb.docs.length + 1),
           code: f1.value.trim(),
           title: f2.value.trim(),
-          rev: "Latest",
-          supplier: "ALL",
+          rev: "Latest 最新版",
+          supplier: "ALL 全部供應商",
           updated: todayStr(0)
         });
-        saveDB(db);
+        saveDB(latestDb);
         closeModal();
         render();
       };

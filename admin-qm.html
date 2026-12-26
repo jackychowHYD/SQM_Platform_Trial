@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYD Manufacturing Company — 6. QM Admin & Exports 品質經理專區</title>
+  <!-- Client-side PPTX & PDF Generation Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .folder-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .folder-status {
+      font-size: 13px;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .scope-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .scope-radio-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .scope-radio-card {
+      flex: 1;
+      min-width: 240px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .scope-radio-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .export-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .export-box h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .export-box p {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1060px) {
+      .admin-grid, .export-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside id="sidebarMount" class="hyd-sidebar">
+    <div class="hyd-brand">
+      <div class="hyd-brand-logo">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="hyd-brand-title">HYD Manufacturing Company<br>供應商品質管理系統</div>
+        <div class="hyd-brand-sub">ISO 9001:2026 SQM Platform</div>
+      </div>
+    </div>
+    <div class="hyd-nav-group">
+      <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
+      <a href="index.html" class="hyd-nav-link"><span>0. Home &amp; Role Login 首頁與登入</span></a>
+      <a href="dashboard.html" class="hyd-nav-link"><span>1. KPI Dashboard 供應商績效儀表板</span></a>
+      <a href="intake.html" class="hyd-nav-link"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span></a>
+      <a href="docs-scar.html" class="hyd-nav-link"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span></a>
+      <a href="comms.html" class="hyd-nav-link"><span>4. Quality Comms 品質溝通與議程</span></a>
+      <a href="print-scar-rtv.html" class="hyd-nav-link"><span>5. Print A4 Forms 列印正式表單</span></a>
+      <a href="admin-qm.html" class="hyd-nav-link active"><span>6. QM Admin &amp; Exports 品質經理專區</span></a>
+    </div>
+    <div class="hyd-sidebar-footer">
+      <strong>HYD Manufacturing Company</strong><br>
+      Est. 1984 · Global SQM &amp; Audit Hub<br>
+      Quality Manager Restricted Admin
+    </div>
+  </aside>
+
+  <div class="hyd-main-wrap">
+    <header id="headerMount"></header>
+
+    <main class="hyd-container">
+
+      <!-- SECTION 1: EXECUTIVE EXPORT TO SELECTED FOLDER (PPTX & PDF) -->
+      <section class="hyd-card">
+        <div class="hyd-card-header">
+          <div>
+            <h3>Supplier Dashboard (.pptx) &amp; Performance Summary (.pdf) Export 品質報告匯出</h3>
+            <p>Mirrors the live SQM Dashboard visual layout (4 KPI Cards, Pareto &amp; Rating Charts, Scorecard &amp; 8D SCAR Tables)</p>
+          </div>
+          <span class="badge badge-blue">QM Exclusive 品質經理專屬</span>
+        </div>
+
+        <div class="hyd-card-pad">
+          <!-- TARGET FOLDER BAR -->
+          <div class="folder-bar">
+            <div class="folder-status">
+              Target Output Folder 目標儲存資料夾:
+              <span id="selectedFolderName" style="color:#0f172a; text-decoration:underline; margin-left:6px;">
+                Browser Default Downloads 瀏覽器預設下載資料夾
+              </span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="chooseOutputFolder()" class="btn btn-dark">
+                📁 Choose Target Folder 選擇指定儲存資料夾
+              </button>
+              <button type="button" onclick="clearOutputFolder()" class="btn btn-outline btn-sm">
+                Reset Default 重設預設
+              </button>
+            </div>
+          </div>
+
+          <!-- REPORT SCOPE SELECTOR: ALL SUPPLIERS VS INDIVIDUAL SUPPLIER -->
+          <div class="scope-panel">
+            <label class="form-label" style="margin-bottom:8px;">Step 1: Select Report Scope 選擇匯出報告範圍 (All Suppliers or Individual Supplier)</label>
+            <div class="scope-radio-row">
+              <label id="cardScopeAll" class="scope-radio-card selected" onclick="setReportMode('ALL')">
+                <input type="radio" name="reportMode" value="ALL" checked onchange="setReportMode('ALL')" />
+                <span>All Suppliers Consolidated Report 全部供應商總覽報告</span>
+              </label>
+              <label id="cardScopeSingle" class="scope-radio-card" onclick="setReportMode('SINGLE')">
+                <input type="radio" name="reportMode" value="SINGLE" onchange="setReportMode('SINGLE')" />
+                <span>Individual Supplier Report 單一供應商專屬報告</span>
+              </label>
+            </div>
+
+            <div id="individualSupplierWrap" style="display:none; max-width:540px; margin-top:8px;">
+              <label class="form-label" for="exportSupplierSelect">Select Individual Supplier 選擇指定供應商</label>
+              <select id="exportSupplierSelect" class="form-control" style="font-weight:700;"></select>
+            </div>
+          </div>
+
+          <!-- EXPORT ACTION CARDS -->
+          <div class="export-grid">
+            <div class="export-box">
+              <div>
+                <h4>Step 2A: Generate Supplier Dashboard (.pptx) 匯出系統風格績效簡報</h4>
+                <p>Matches the web dashboard layout: dark executive header, <strong>4 color-coded KPI cards</strong>, Supplier Composite Scorecard table, side-by-side <strong>Defect Pareto &amp; Rating Bar Charts</strong>, and 8D SCAR tracker.</p>
+              </div>
+              <button type="button" onclick="exportDashboardPptx()" class="btn btn-blue" style="width:100%; padding:11px; font-size:13.5px;">
+                📊 Generate &amp; Save .PPTX Dashboard 產生並儲存簡報檔 (.pptx)
+              </button>
+            </div>
+
+            <div class="export-box">
+              <div>
+                <h4>Step 2B: Generate Supplier Performance Summary (.pdf) 匯出系統風格績效總結</h4>
+                <p>Matches the web dashboard layout in A4 PDF format: dark navy header, <strong>4 KPI summary cards</strong>, Supplier Composite Scorecard, Defect Category breakdown, recent QA lot logs, and 8D SCAR status.</p>
+              </div>
+              <button type="button" onclick="exportPerformancePdf()" class="btn btn-emerald" style="width:100%; padding:11px; font-size:13.5px;">
+                📄 Generate &amp; Save .PDF Summary 產生並儲存績效總結 (.pdf)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: USER ACCOUNT MANAGEMENT (ADD / EDIT / DELETE) -->
+      <div class="admin-grid">
+        <section class="hyd-card">
+          <div class="hyd-card-header">
+            <div>
+              <h3 id="userFormTitle">Add / Edit User Account 新增或編輯系統帳號</h3>
+              <p>Create, update, or reassign login credentials &amp; role permissions</p>
+            </div>
+            <span class="badge badge-purple">RBAC Admin</span>
+          </div>
+
+          <form onsubmit="saveUserAccount(event)" class="hyd-card-pad">
+            <input type="hidden" id="editUserOriginalId" value="" />
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="usrId">User ID 帳號代碼</label>
+                <input id="usrId" type="text" required class="form-control" placeholder="e.g., HYD-IQC05 or SUP-002-REP" />
+              </div>
+              <div>
+                <label class="form-label" for="usrPasscode">Passcode 登入密碼</label>
+                <input id="usrPasscode" type="text" required class="form-control" value="1234" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="usrFullName">Full Name &amp; Title 姓名與職稱</label>
+              <input id="usrFullName" type="text" required class="form-control" placeholder="e.g., David Lam 林大衛 (Senior SQE)" />
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="usrRole">Assigned Role 系統角色權限</label>
+                <select id="usrRole" onchange="toggleSupplierScopeField()" class="form-control">
+                  <option value="QM">QM — Quality Manager 品質經理 (Full Admin)</option>
+                  <option value="IQC">IQC — IQC Receiving 進料檢驗員</option>
+                  <option value="PROD">PROD — Production QC 產線品管員</option>
+                  <option value="AUDIT">AUDIT — On-Site Auditor 駐廠稽核員</option>
+                  <option value="SQR">SQR — Supplier Portal 供應商代表 (Read-Only)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="usrSupplierScope">Supplier Scope 供應商權限範圍</label>
+                <select id="usrSupplierScope" class="form-control">
+                  <option value="ALL">ALL — All HYD Suppliers 全部供應商</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="usrStatus">Account Status 帳號狀態</label>
+              <select id="usrStatus" class="form-control">
+                <option value="true">Active 啟用中 (Can Sign In)</option>
+                <option value="false">Disabled 已停用 (Login Blocked)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button type="submit" id="saveUserBtn" class="btn btn-purple" style="flex:1; padding:10px;">
+                Save User Account 儲存使用者帳號
+              </button>
+              <button type="button" onclick="resetUserForm()" class="btn btn-outline">
+                Clear 清空
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="hyd-card">
+          <div class="hyd-card-header">
+            <div>
+              <h3>All User Accounts Directory 系統使用者帳號總表</h3>
+              <p>Click "Edit" to modify role/passcode or "Delete" to remove an account</p>
+            </div>
+            <span class="badge badge-emerald" id="userCountBadge">0 Users</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="hyd-table">
+              <thead>
+                <tr>
+                  <th>User ID<br>帳號代碼</th>
+                  <th>Name &amp; Title<br>姓名與職稱</th>
+                  <th>Role &amp; Scope<br>角色與範圍</th>
+                  <th>Passcode<br>密碼</th>
+                  <th>Status<br>狀態</th>
+                  <th>Actions<br>管理操作</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="sqm-core.js?v=12"></script>
+  <script>
+    mountCorporateChrome("admin-qm.html", "6. QM Admin & Exports 品質經理管理與匯出 | ISO 9001:2026");
+
+    let selectedDirHandle = null;
+    let currentReportMode = "ALL";
+
+    function initAdminQmPage() {
+      const db = getDB();
+      if (db.role !== "QM") {
+        alert("Access Denied 權限不足: Only Quality Manager (QM) can access this page.");
+        window.location.href = withRoleQuery("index.html", db);
+        return;
+      }
+
+      const expSupSelect = document.getElementById("exportSupplierSelect");
+      const usrSupSelect = document.getElementById("usrSupplierScope");
+
+      db.suppliers.forEach(function (s) {
+        const opt1 = document.createElement("option");
+        opt1.value = s.id;
+        opt1.textContent = s.id + " — " + s.name;
+        expSupSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = s.id;
+        opt2.textContent = s.id + " — " + s.name.split(" ")[0];
+        usrSupSelect.appendChild(opt2);
+      });
+
+      renderUsersTable();
+    }
+
+    function setReportMode(mode) {
+      currentReportMode = mode;
+      const isSingle = mode === "SINGLE";
+      document.getElementById("cardScopeAll").classList.toggle("selected", !isSingle);
+      document.getElementById("cardScopeSingle").classList.toggle("selected", isSingle);
+      document.getElementById("individualSupplierWrap").style.display = isSingle ? "block" : "none";
+      const radios = document.querySelectorAll("input[name='reportMode']");
+      radios.forEach(function (r) { r.checked = (r.value === mode); });
+    }
+
+    function getActiveExportScopeId() {
+      return currentReportMode === "SINGLE"
+        ? document.getElementById("exportSupplierSelect").value
+        : "ALL";
+    }
+
+    // =========================================================
+    // 1. TARGET FOLDER PICKER & FILE SAVER
+    // =========================================================
+    async function chooseOutputFolder() {
+      if (!window.showDirectoryPicker) {
+        alert("Your browser does not support direct folder picker on local file:// pages; files will save to your browser's default Downloads folder.");
+        return;
+      }
+      try {
+        selectedDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        document.getElementById("selectedFolderName").textContent = "Selected Folder 已選資料夾: [" + selectedDirHandle.name + "]";
+        document.getElementById("selectedFolderName").style.color = "#059669";
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          alert("Folder selection notice: " + err.message);
+        }
+      }
+    }
+
+    function clearOutputFolder() {
+      selectedDirHandle = null;
+      document.getElementById("selectedFolderName").textContent = "Browser Default Downloads 瀏覽器預設下載資料夾";
+      document.getElementById("selectedFolderName").style.color = "#0f172a";
+    }
+
+    async function saveBlobToTarget(blob, filename) {
+      if (selectedDirHandle) {
+        try {
+          const fileHandle = await selectedDirHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          alert("File saved directly into folder [" + selectedDirHandle.name + "]:\n" + filename);
+          return;
+        } catch (err) {
+          alert("Could not write directly to selected folder (" + err.message + "). Falling back to standard download.");
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================
+    // 2. SYSTEM-MATCHED METRICS AGGREGATOR (ALL OR INDIVIDUAL)
+    // =========================================================
+    function buildSupplierMetrics(scopeId) {
+      const db = getDB();
+      const targetSuppliers = scopeId === "ALL"
+        ? db.suppliers
+        : db.suppliers.filter(function (s) { return s.id === scopeId; });
+
+      const rows = targetSuppliers.map(function (sup) {
+        const supEvents = db.events.filter(function (e) { return e.supplier === sup.id; });
+        const supAudits = db.audits.filter(function (a) { return a.supplier === sup.id; });
+        const supScars = db.scars.filter(function (sc) { return sc.supplier === sup.id; });
+
+        const totalLots = supEvents.length;
+        const passLots = supEvents.filter(function (e) { return e.result === "Pass"; }).length;
+        const lotPassRate = totalLots ? Math.round((passLots / totalLots) * 100) : 100;
+
+        let totalUnits = 0;
+        let defectUnits = 0;
+        supEvents.forEach(function (e) {
+          totalUnits += Number(e.lot || 0);
+          defectUnits += Number(e.defect || 0);
+        });
+        const defectRatePct = totalUnits ? ((defectUnits / totalUnits) * 100).toFixed(2) : "0.00";
+
+        const latestAudit = supAudits.length ? supAudits[0].score : sup.baseAudit;
+        const openScars = supScars.filter(function (sc) { return sc.status !== "Closed-OnTime"; }).length;
+        const overdueScars = supScars.filter(function (sc) { return sc.status === "Overdue"; }).length;
+
+        const scarPenalty = overdueScars * 12 + (openScars - overdueScars) * 5;
+        const compositeScore = Math.max(0, Math.min(100, Math.round(lotPassRate * 0.45 + latestAudit * 0.35 + (100 - scarPenalty) * 0.20)));
+
+        return {
+          id: sup.id,
+          name: sup.name,
+          englishName: sup.name.split(" ").slice(0, 4).join(" "),
+          category: sup.category,
+          tier: sup.tier,
+          totalLots: totalLots,
+          passLots: passLots,
+          lotPassRate: lotPassRate,
+          totalUnits: totalUnits,
+          defectUnits: defectUnits,
+          defectRatePct: defectRatePct,
+          latestAudit: latestAudit,
+          openScars: openScars,
+          overdueScars: overdueScars,
+          compositeScore: compositeScore
+        };
+      });
+
+      const filteredEvents = db.events.filter(function (e) { return scopeId === "ALL" || e.supplier === scopeId; });
+      const filteredScars = db.scars.filter(function (sc) { return scopeId === "ALL" || sc.supplier === scopeId; });
+      const filteredAudits = db.audits.filter(function (a) { return scopeId === "ALL" || a.supplier === scopeId; });
+
+      // Aggregate Top-Level 4 KPI Cards (Matches dashboard.html)
+      const avgComposite = rows.length ? Math.round(rows.reduce(function (acc, r) { return acc + r.compositeScore; }, 0) / rows.length) : 0;
+      const totalLotsAll = filteredEvents.length;
+      const passLotsAll = filteredEvents.filter(function (e) { return e.result === "Pass"; }).length;
+      const overallPassRate = totalLotsAll ? Math.round((passLotsAll / totalLotsAll) * 100) : 100;
+      const totalUnitsAll = filteredEvents.reduce(function (acc, e) { return acc + Number(e.lot || 0); }, 0);
+      const totalDefectsAll = filteredEvents.reduce(function (acc, e) { return acc + Number(e.defect || 0); }, 0);
+      const openScarsAll = filteredScars.filter(function (sc) { return sc.status !== "Closed-OnTime"; }).length;
+      const overdueScarsAll = filteredScars.filter(function (sc) { return sc.status === "Overdue"; }).length;
+
+      // Defect Category Pareto Aggregation
+      const catMap = {};
+      filteredEvents.forEach(function (e) {
+        if (Number(e.defect || 0) > 0) {
+          const cleanCat = e.category.replace(/[^\x20-\x7E]/g, "").trim() || "Other";
+          catMap[cleanCat] = (catMap[cleanCat] || 0) + Number(e.defect || 0);
+        }
+      });
+      const paretoCategories = Object.keys(catMap).sort(function (a, b) { return catMap[b] - catMap[a]; });
+      const paretoValues = paretoCategories.map(function (k) { return catMap[k]; });
+
+      return {
+        rows: rows,
+        events: filteredEvents,
+        scars: filteredScars,
+        audits: filteredAudits,
+        kpis: {
+          avgComposite: avgComposite,
+          overallPassRate: overallPassRate,
+          passLotsAll: passLotsAll,
+          totalLotsAll: totalLotsAll,
+          totalUnitsAll: totalUnitsAll,
+          totalDefectsAll: totalDefectsAll,
+          openScarsAll: openScarsAll,
+          overdueScarsAll: overdueScarsAll
+        },
+        pareto: {
+          labels: paretoCategories.length ? paretoCategories : ["No Defects"],
+          values: paretoValues.length ? paretoValues : [0]
+        }
+      };
+    }
+
+    // =========================================================
+    // 3. EXPORT SYSTEM-STYLE SUPPLIER DASHBOARD IN .PPTX
+    // =========================================================
+    async function exportDashboardPptx() {
+      if (typeof PptxGenJS === "undefined") {
+        alert("PptxGenJS library is still loading or offline. Please check internet connection and retry.");
+        return;
+      }
+
+      const scopeId = getActiveExportScopeId();
+      const data = buildSupplierMetrics(scopeId);
+      const isAll = scopeId === "ALL";
+      const scopeLabel = isAll
+        ? "All Suppliers Consolidated Dashboard (5 Active Vendors)"
+        : (data.rows[0].id + " — " + data.rows[0].englishName + " (" + data.rows[0].tier.split(" ")[0] + ")");
+
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_WIDE";
+      pptx.author = "HYD Manufacturing Company — Quality Manager";
+      pptx.title = "HYD SQM Dashboard — " + scopeId;
+
+      function addSlideChrome(slide, subtitleText, pageNum) {
+        slide.background = { color: "F1F5F9" };
+        // Top Navy Header Bar (Matches Web Dashboard Topbar)
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: "0F172A" } });
+        slide.addText("HYD MANUFACTURING COMPANY  |  1. Supplier KPI Dashboard", {
+          x: 0.45, y: 0.14, w: 9.5, h: 0.32, fontSize: 15, bold: true, color: "FFFFFF", fontFace: "Times New Roman"
+        });
+        slide.addText(subtitleText, {
+          x: 0.45, y: 0.46, w: 10.5, h: 0.28, fontSize: 10.5, color: "38BDF8", fontFace: "Times New Roman"
+        });
+        slide.addText("ISO 9001:2026  |  " + todayStr(0), {
+          x: 10.5, y: 0.25, w: 2.4, h: 0.32, fontSize: 10.5, bold: true, color: "CBD5E1", align: "right", fontFace: "Times New Roman"
+        });
+        // Footer
+        slide.addText("HYD Manufacturing Company © All Rights Reserved  ·  Slide " + pageNum + " of 3", {
+          x: 0.45, y: 7.12, w: 12.4, h: 0.28, fontSize: 9.5, color: "64748B", align: "right", fontFace: "Times New Roman"
+        });
+      }
+
+      // ---------------------------------------------------------
+      // SLIDE 1: KPI CARDS + COMPOSITE SCORECARD TABLE (WEB LAYOUT)
+      // ---------------------------------------------------------
+      const s1 = pptx.addSlide();
+      addSlideChrome(s1, "Scope: " + scopeLabel, 1);
+
+      const kpiCards = [
+        { title: "COMPOSITE RATING", val: data.kpis.avgComposite + " / 100", sub: "Weighted KPI Score", accent: "2563EB" },
+        { title: "LOT ACCEPTANCE RATE", val: data.kpis.overallPassRate + "%", sub: data.kpis.passLotsAll + " / " + data.kpis.totalLotsAll + " Lots Passed", accent: "059669" },
+        { title: "TOTAL DEFECT UNITS", val: data.kpis.totalDefectsAll + " pcs", sub: "Out of " + data.kpis.totalUnitsAll + " Inspected", accent: "D97706" },
+        { title: "ACTIVE 8D SCARS", val: String(data.kpis.openScarsAll), sub: data.kpis.overdueScarsAll + " Overdue Action(s)", accent: "E11D48" }
+      ];
+
+      kpiCards.forEach(function (card, idx) {
+        const cx = 0.45 + idx * 3.15;
+        s1.addShape(pptx.ShapeType.rect, { x: cx, y: 1.05, w: 2.95, h: 1.18, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 } });
+        s1.addShape(pptx.ShapeType.rect, { x: cx, y: 1.05, w: 2.95, h: 0.08, fill: { color: card.accent } });
+        s1.addText(card.title, { x: cx + 0.14, y: 1.2, w: 2.68, h: 0.24, fontSize: 9.5, bold: true, color: "475569", fontFace: "Times New Roman" });
+        s1.addText(card.val, { x: cx + 0.14, y: 1.46, w: 2.68, h: 0.42, fontSize: 21, bold: true, color: "0F172A", fontFace: "Times New Roman" });
+        s1.addText(card.sub, { x: cx + 0.14, y: 1.9, w: 2.68, h: 0.24, fontSize: 9.5, color: card.accent, bold: true, fontFace: "Times New Roman" });
+      });
+
+      // Scorecard Section Header
+      s1.addShape(pptx.ShapeType.rect, { x: 0.45, y: 2.42, w: 12.4, h: 0.4, fill: { color: "0F172A" } });
+      s1.addText("Supplier Composite Performance Scorecard (" + scopeId + ")", {
+        x: 0.6, y: 2.48, w: 11.8, h: 0.28, fontSize: 12, bold: true, color: "FFFFFF", fontFace: "Times New Roman"
+      });
+
+      const tableRows = [
+        [
+          { text: "Supplier ID", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Supplier Name", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Commodity & Tier", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Lot Pass %", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Defects / Lot", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Audit Score", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Open SCAR", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Composite Rating", options: { bold: true, color: "334155", fill: "F8FAFC" } }
+        ]
+      ];
+
+      data.rows.forEach(function (r) {
+        tableRows.push([
+          { text: r.id, options: { bold: true } },
+          r.englishName,
+          r.tier.split(" ")[0],
+          r.lotPassRate + "%",
+          r.defectUnits + " / " + r.totalUnits + " (" + r.defectRatePct + "%)",
+          r.latestAudit + " / 100",
+          String(r.openScars) + (r.overdueScars ? " (" + r.overdueScars + " Overdue)" : ""),
+          { text: r.compositeScore + " / 100", options: { bold: true, color: r.compositeScore >= 85 ? "059669" : "D97706" } }
+        ]);
+      });
+
+      s1.addTable(tableRows, {
+        x: 0.45, y: 2.82, w: 12.4,
+        fontSize: 10.5,
+        fontFace: "Times New Roman",
+        fill: { color: "FFFFFF" },
+        border: { pt: 0.75, color: "CBD5E1" },
+        rowH: 0.46,
+        valign: "middle"
+      });
+
+      // ---------------------------------------------------------
+      // SLIDE 2: SIDE-BY-SIDE DASHBOARD CHARTS (PARETO & RATINGS)
+      // ---------------------------------------------------------
+      const s2 = pptx.addSlide();
+      addSlideChrome(s2, "Visual Analytics: Defect Pareto & Rating Comparison — " + scopeLabel, 2);
+
+      // Left Chart Card: Defect Pareto
+      s2.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.05, w: 6.05, h: 5.85, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 } });
+      s2.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.05, w: 6.05, h: 0.4, fill: { color: "0F172A" } });
+      s2.addText("Defect Quantity by Category (Pareto)", { x: 0.6, y: 1.11, w: 5.7, h: 0.28, fontSize: 11.5, bold: true, color: "FFFFFF", fontFace: "Times New Roman" });
+
+      s2.addChart(pptx.ChartType.bar, [
+        { name: "Defect Units (pcs)", labels: data.pareto.labels, values: data.pareto.values }
+      ], {
+        x: 0.6, y: 1.6, w: 5.75, h: 5.1,
+        barDir: "col",
+        chartColors: ["E11D48"],
+        showLegend: false,
+        showValue: true
+      });
+
+      // Right Chart Card: Rating vs Audit Score (or Lot Pass vs Fail for Single Supplier)
+      s2.addShape(pptx.ShapeType.rect, { x: 6.8, y: 1.05, w: 6.05, h: 5.85, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 } });
+      s2.addShape(pptx.ShapeType.rect, { x: 6.8, y: 1.05, w: 6.05, h: 0.4, fill: { color: "0F172A" } });
+      s2.addText(isAll ? "Composite Rating vs. On-Site Audit Score" : (scopeId + " KPI Breakdown (Pass % / Audit / Rating)"), {
+        x: 6.95, y: 1.11, w: 5.7, h: 0.28, fontSize: 11.5, bold: true, color: "FFFFFF", fontFace: "Times New Roman"
+      });
+
+      if (isAll) {
+        s2.addChart(pptx.ChartType.bar, [
+          { name: "Composite Rating", labels: data.rows.map(function (r) { return r.id; }), values: data.rows.map(function (r) { return r.compositeScore; }) },
+          { name: "On-Site Audit", labels: data.rows.map(function (r) { return r.id; }), values: data.rows.map(function (r) { return r.latestAudit; }) }
+        ], {
+          x: 6.95, y: 1.6, w: 5.75, h: 5.1,
+          barDir: "col",
+          chartColors: ["2563EB", "059669"],
+          showLegend: true,
+          legendPos: "b",
+          valAxisMaxVal: 100
+        });
+      } else {
+        const singleRow = data.rows[0];
+        s2.addChart(pptx.ChartType.bar, [
+          {
+            name: singleRow.id + " Score",
+            labels: ["Lot Acceptance %", "On-Site Audit Score", "Composite Rating"],
+            values: [singleRow.lotPassRate, singleRow.latestAudit, singleRow.compositeScore]
+          }
+        ], {
+          x: 6.95, y: 1.6, w: 5.75, h: 5.1,
+          barDir: "col",
+          chartColors: ["2563EB"],
+          showLegend: false,
+          showValue: true,
+          valAxisMaxVal: 100
+        });
+      }
+
+      // ---------------------------------------------------------
+      // SLIDE 3: 8D SCAR & RECENT QA INSPECTION LOG
+      // ---------------------------------------------------------
+      const s3 = pptx.addSlide();
+      addSlideChrome(s3, "Corrective Action (8D SCAR) & Inspection Register — " + scopeLabel, 3);
+
+      s3.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.05, w: 12.4, h: 0.4, fill: { color: "0F172A" } });
+      s3.addText("8D SCAR Corrective Action Tracker (" + scopeId + ")", {
+        x: 0.6, y: 1.11, w: 11.8, h: 0.28, fontSize: 11.5, bold: true, color: "FFFFFF", fontFace: "Times New Roman"
+      });
+
+      const scarRows = [
+        [
+          { text: "SCAR ID", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Supplier", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Linked Ref", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Stage", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Due Date", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Status", options: { bold: true, color: "334155", fill: "F8FAFC" } },
+          { text: "Containment & Root Cause Action", options: { bold: true, color: "334155", fill: "F8FAFC" } }
+        ]
+      ];
+
+      data.scars.forEach(function (sc) {
+        scarRows.push([
+          { text: sc.id, options: { bold: true } },
+          sc.supplier,
+          sc.linked,
+          "D" + sc.stage + " / D8",
+          sc.dueDate,
+          { text: sc.status, options: { bold: true, color: sc.status === "Overdue" ? "E11D48" : (sc.status === "Closed-OnTime" ? "059669" : "D97706") } },
+          sc.response.replace(/[^\x20-\x7E]/g, "").trim().slice(0, 90)
+        ]);
+      });
+
+      if (scarRows.length === 1) {
+        scarRows.push(["N/A", scopeId, "None", "-", "-", "Clean", "No SCAR records for selected scope."]);
+      }
+
+      s3.addTable(scarRows, {
+        x: 0.45, y: 1.45, w: 12.4,
+        fontSize: 10.5,
+        fontFace: "Times New Roman",
+        fill: { color: "FFFFFF" },
+        border: { pt: 0.75, color: "CBD5E1" },
+        rowH: 0.46,
+        valign: "middle"
+      });
+
+      const blob = await pptx.write({ outputType: "blob" });
+      const fileName = "HYD_Supplier_Dashboard_" + scopeId + "_" + todayStr(0) + ".pptx";
+      await saveBlobToTarget(blob, fileName);
+    }
+
+    // =========================================================
+    // 4. EXPORT SYSTEM-STYLE SUPPLIER PERFORMANCE SUMMARY IN .PDF
+    // =========================================================
+    async function exportPerformancePdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("jsPDF library is still loading or offline. Please check internet connection and retry.");
+        return;
+      }
+
+      const scopeId = getActiveExportScopeId();
+      const data = buildSupplierMetrics(scopeId);
+      const isAll = scopeId === "ALL";
+      const scopeTitle = isAll
+        ? "All Suppliers Consolidated Report (5 Active Vendors)"
+        : (data.rows[0].id + " — " + data.rows[0].englishName);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      // Dark Navy Header Banner (Matches Web Dashboard)
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("times", "bold");
+      doc.setFontSize(16);
+      doc.text("HYD MANUFACTURING COMPANY", 14, 11.5);
+      doc.setFontSize(11);
+      doc.setTextColor(56, 189, 248);
+      doc.text("Supplier Quality Performance Summary Report (ISO 9001:2026)", 14, 18.5);
+      doc.setTextColor(226, 232, 240);
+      doc.setFontSize(9.5);
+      doc.text("Scope: " + scopeTitle + "   |   Date: " + todayStr(0), 14, 24.5);
+
+      // 4 Dashboard KPI Summary Cards
+      const pdfCards = [
+        { title: "COMPOSITE RATING", val: data.kpis.avgComposite + " / 100", sub: "Weighted KPI Score", rgb: [37, 99, 235] },
+        { title: "LOT PASS RATE", val: data.kpis.overallPassRate + "%", sub: data.kpis.passLotsAll + "/" + data.kpis.totalLotsAll + " Lots OK", rgb: [5, 150, 105] },
+        { title: "DEFECT UNITS", val: data.kpis.totalDefectsAll + " pcs", sub: "Of " + data.kpis.totalUnitsAll + " Inspected", rgb: [217, 119, 6] },
+        { title: "ACTIVE 8D SCARS", val: String(data.kpis.openScarsAll), sub: data.kpis.overdueScarsAll + " Overdue", rgb: [225, 29, 72] }
+      ];
+
+      pdfCards.forEach(function (c, idx) {
+        const x = 14 + idx * 46.2;
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(x, 33, 43.5, 21, 2, 2, "FD");
+        doc.setFillColor(c.rgb[0], c.rgb[1], c.rgb[2]);
+        doc.rect(x, 33, 43.5, 1.8, "F");
+
+        doc.setFont("times", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(c.title, x + 2.5, 39);
+
+        doc.setFontSize(13);
+        doc.setTextColor(15, 23, 42);
+        doc.text(c.val, x + 2.5, 46.2);
+
+        doc.setFontSize(7.5);
+        doc.setTextColor(c.rgb[0], c.rgb[1], c.rgb[2]);
+        doc.text(c.sub, x + 2.5, 51.5);
+      });
+
+      // Section 1: Composite Scorecard Table
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(11.5);
+      doc.setFont("times", "bold");
+      doc.text("1. Supplier Composite Performance Scorecard (" + scopeId + ")", 14, 62);
+
+      const summaryBody = data.rows.map(function (r) {
+        return [
+          r.id,
+          r.englishName,
+          r.lotPassRate + "%",
+          r.defectUnits + "/" + r.totalUnits + " (" + r.defectRatePct + "%)",
+          r.latestAudit + "/100",
+          String(r.openScars),
+          r.compositeScore + "/100"
+        ];
+      });
+
+      doc.autoTable({
+        startY: 65,
+        head: [["ID", "Supplier Name", "Lot Pass", "Defect Rate", "Audit", "Open SCAR", "Rating"]],
+        body: summaryBody,
+        theme: "grid",
+        styles: { font: "times", fontSize: 9.2, cellPadding: 2.4 },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: "bold" }
+      });
+
+      // Section 2: Recent QA Inspection Events
+      let nextY = doc.lastAutoTable.finalY + 9;
+      doc.setFontSize(11.5);
+      doc.setFont("times", "bold");
+      doc.text("2. QA Inspection & Defect Log (" + scopeId + ")", 14, nextY);
+
+      const eventBody = data.events.slice(0, 8).map(function (ev) {
+        return [
+          ev.id,
+          ev.date,
+          ev.supplier,
+          ev.part,
+          ev.defect + "/" + ev.lot,
+          ev.result,
+          ev.notes.replace(/[^\x20-\x7E]/g, "").trim() || ev.category.replace(/[^\x20-\x7E]/g, "").trim()
+        ];
+      });
+
+      doc.autoTable({
+        startY: nextY + 3,
+        head: [["Event", "Date", "Supplier", "Part", "Def/Lot", "Verdict", "Inspection Findings"]],
+        body: eventBody.length ? eventBody : [["-", "-", scopeId, "-", "-", "Pass", "No inspection records."]],
+        theme: "grid",
+        styles: { font: "times", fontSize: 8.6, cellPadding: 2.1 },
+        headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: "bold" }
+      });
+
+      // Section 3: 8D SCAR Status
+      nextY = doc.lastAutoTable.finalY + 9;
+      if (nextY > 245) {
+        doc.addPage();
+        nextY = 20;
+      }
+      doc.setFontSize(11.5);
+      doc.setFont("times", "bold");
+      doc.text("3. 8D SCAR Corrective Action Register (" + scopeId + ")", 14, nextY);
+
+      const scarBody = data.scars.map(function (sc) {
+        return [
+          sc.id,
+          sc.supplier,
+          "D" + sc.stage + "/D8",
+          sc.dueDate,
+          sc.status,
+          sc.response.replace(/[^\x20-\x7E]/g, "").trim()
+        ];
+      });
+
+      doc.autoTable({
+        startY: nextY + 3,
+        head: [["SCAR", "Supplier", "Stage", "Due Date", "Status", "Corrective Action Summary"]],
+        body: scarBody.length ? scarBody : [["-", scopeId, "-", "-", "Clean", "No active SCARs."]],
+        theme: "grid",
+        styles: { font: "times", fontSize: 8.6, cellPadding: 2.1 },
+        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: "bold" }
+      });
+
+      // Footer
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text("HYD Manufacturing Company © All Rights Reserved — Controlled Quality Summary", 14, 290);
+        doc.text("Page " + i + " of " + pageCount, 182, 290);
+      }
+
+      const pdfBlob = doc.output("blob");
+      const fileName = "HYD_Supplier_Performance_Summary_" + scopeId + "_" + todayStr(0) + ".pdf";
+      await saveBlobToTarget(pdfBlob, fileName);
+    }
+
+    // =========================================================
+    // 5. USER ACCOUNT CRUD (ADD / EDIT / DELETE)
+    // =========================================================
+    function toggleSupplierScopeField() {
+      const role = document.getElementById("usrRole").value;
+      const scopeEl = document.getElementById("usrSupplierScope");
+      if (role === "SQR" && scopeEl.value === "ALL") {
+        scopeEl.value = "SUP-001";
+      } else if (role !== "SQR") {
+        scopeEl.value = "ALL";
+      }
+    }
+
+    function saveUserAccount(e) {
+      e.preventDefault();
+      const db = getDB();
+      const origId = document.getElementById("editUserOriginalId").value.trim();
+      const newId = document.getElementById("usrId").value.trim().toUpperCase();
+      const fullName = document.getElementById("usrFullName").value.trim();
+      const role = document.getElementById("usrRole").value;
+      const passcode = document.getElementById("usrPasscode").value.trim() || "1234";
+      const supplierScope = role === "SQR" ? document.getElementById("usrSupplierScope").value : "ALL";
+      const active = document.getElementById("usrStatus").value === "true";
+
+      if (!newId || !fullName) return;
+
+      const existingIdx = db.users.findIndex(function (u) {
+        return u.userId.toUpperCase() === (origId ? origId.toUpperCase() : newId);
+      });
+
+      const userObj = {
+        userId: newId,
+        fullName: fullName,
+        role: role,
+        passcode: passcode,
+        supplierScope: supplierScope,
+        active: active
+      };
+
+      if (existingIdx !== -1) {
+        db.users[existingIdx] = userObj;
+      } else {
+        db.users.push(userObj);
+      }
+
+      saveDB(db);
+      resetUserForm();
+      renderUsersTable();
+      alert("User account [" + newId + "] saved successfully 使用者帳號已儲存！");
+    }
+
+    function editUserAccount(userId) {
+      const db = getDB();
+      const u = db.users.find(function (item) { return item.userId === userId; });
+      if (!u) return;
+
+      document.getElementById("editUserOriginalId").value = u.userId;
+      document.getElementById("usrId").value = u.userId;
+      document.getElementById("usrFullName").value = u.fullName;
+      document.getElementById("usrRole").value = u.role;
+      document.getElementById("usrPasscode").value = u.passcode;
+      document.getElementById("usrSupplierScope").value = u.supplierScope || "ALL";
+      document.getElementById("usrStatus").value = u.active ? "true" : "false";
+
+      document.getElementById("userFormTitle").textContent = "Edit User Account 編輯帳號: " + u.userId;
+      document.getElementById("saveUserBtn").textContent = "Update User Account 更新帳號資料";
+    }
+
+    function deleteUserAccount(userId) {
+      const db = getDB();
+      if (userId === "HYD-QM01" || userId === db.userId) {
+        alert("Protected Account 受保護帳號: Cannot delete the primary Quality Manager or currently signed-in account.");
+        return;
+      }
+      if (!confirm("Delete user account [" + userId + "]? 確定刪除此使用者帳號？")) return;
+
+      db.users = db.users.filter(function (u) { return u.userId !== userId; });
+      saveDB(db);
+      renderUsersTable();
+    }
+
+    function resetUserForm() {
+      document.getElementById("editUserOriginalId").value = "";
+      document.getElementById("usrId").value = "";
+      document.getElementById("usrFullName").value = "";
+      document.getElementById("usrRole").value = "IQC";
+      document.getElementById("usrPasscode").value = "1234";
+      document.getElementById("usrSupplierScope").value = "ALL";
+      document.getElementById("usrStatus").value = "true";
+      document.getElementById("userFormTitle").textContent = "Add / Edit User Account 新增或編輯系統帳號";
+      document.getElementById("saveUserBtn").textContent = "Save User Account 儲存使用者帳號";
+    }
+
+    function renderUsersTable() {
+      const db = getDB();
+      document.getElementById("userCountBadge").textContent = db.users.length + " Accounts";
+
+      document.getElementById("usersTableBody").innerHTML = db.users.map(function (u) {
+        const statusBadge = u.active
+          ? '<span class="badge badge-emerald">Active 啟用</span>'
+          : '<span class="badge badge-rose">Disabled 停用</span>';
+        const roleBadge = u.role === "QM" ? "badge-purple" : (u.role === "SQR" ? "badge-amber" : "badge-blue");
+
+        return (
+          "<tr>" +
+          "<td><strong>" + u.userId + "</strong></td>" +
+          "<td>" + u.fullName + "</td>" +
+          "<td><span class='badge " + roleBadge + "'>" + u.role + "</span> · <span style='font-size:11.5px; color:#475569;'>" + (u.supplierScope || "ALL") + "</span></td>" +
+          "<td><code>" + u.passcode + "</code></td>" +
+          "<td>" + statusBadge + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button type='button' onclick=\"editUserAccount('" + u.userId + "')\" class='btn btn-outline btn-sm' style='margin-right:4px;'>Edit 編輯</button>" +
+            "<button type='button' onclick=\"deleteUserAccount('" + u.userId + "')\" class='btn btn-rose btn-sm'>Delete 刪除</button>" +
+          "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    initAdminQmPage();
+  </script>
+</body>
+</html>

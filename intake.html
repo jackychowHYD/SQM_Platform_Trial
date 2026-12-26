@@ -1,291 +1,497 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2. QA & Audit Intake | HYD Manufacturing Company</title>
+  <title>HYD Manufacturing Company — 2. QA / Audit Intake 檢驗與稽核紀錄</title>
   <style>
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .toast { padding: 14px 18px; border-radius: 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 18px; display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .toast.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-    .toast.err { display: flex; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
-    @media (max-width: 1024px) { .two-col { grid-template-columns: 1fr; } }
+    .intake-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+    .locked-section {
+      position: relative;
+      opacity: 0.68;
+      background: #f8fafc;
+    }
+    .section-lock-banner {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      border-bottom: 1px solid #fde68a;
+      display: none;
+    }
+    .readonly-banner {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: none;
+    }
+    @media (max-width: 1060px) {
+      .intake-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <aside id="sidebarMount"></aside>
+  <aside id="sidebarMount" class="hyd-sidebar">
+    <div class="hyd-brand">
+      <div class="hyd-brand-logo">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="hyd-brand-title">HYD Manufacturing Company<br>供應商品質管理系統</div>
+        <div class="hyd-brand-sub">ISO 9001:2026 SQM Platform</div>
+      </div>
+    </div>
+    <div class="hyd-nav-group">
+      <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
+      <a href="index.html" class="hyd-nav-link"><span>0. Home & Role Login 首頁與登入</span></a>
+      <a href="dashboard.html" class="hyd-nav-link"><span>1. KPI Dashboard 供應商績效儀表板</span></a>
+      <a href="intake.html" class="hyd-nav-link active"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span></a>
+      <a href="docs-scar.html" class="hyd-nav-link"><span>3. Docs, RTV & SCAR 文件退貨與矯正</span></a>
+      <a href="comms.html" class="hyd-nav-link"><span>4. Quality Comms 品質溝通與議程</span></a>
+      <a href="print-scar-rtv.html" class="hyd-nav-link"><span>5. Print A4 Forms 列印正式表單</span></a>
+    </div>
+    <div class="hyd-sidebar-footer">
+      <strong>HYD Manufacturing Company</strong><br>
+      Est. 1984 · Global SQM & Audit Hub<br>
+      ISO 9001:2026 Certified Framework
+    </div>
+  </aside>
 
   <div class="hyd-main-wrap">
     <header id="headerMount"></header>
 
     <main class="hyd-container">
-      <div id="toastBanner" class="toast"></div>
-
-      <div class="two-col">
-        <!-- FORM A: INSPECTION -->
-        <div class="hyd-card hyd-card-pad">
-          <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
-            <h2 style="font-size:15px; font-weight:800;">Inspection & Defect Log | IQC / 產線 / 客訴提報</h2>
-            <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Recording a Fail verdict automatically issues a 7-day 8D SCAR & 48h RTV notice</p>
-          </div>
-
-          <form onsubmit="submitEvent(event)">
-            <div class="form-grid-2">
-              <div>
-                <label class="form-label">Event Source 事件來源</label>
-                <select id="inSource" class="form-control">
-                  <option value="IQC">IQC Receiving 進料檢驗</option>
-                  <option value="Production QC">Production QC 產線品管</option>
-                  <option value="Customer Complaint">Customer Complaint 客戶客訴</option>
-                </select>
-              </div>
-              <div>
-                <label class="form-label">Supplier 供應商</label>
-                <select id="inSupplier" class="form-control"></select>
-              </div>
-            </div>
-
-            <div class="form-grid-3">
-              <div>
-                <label class="form-label">Part ID 零件編號</label>
-                <input id="inPart" type="text" value="PRT-108" required class="form-control" />
-              </div>
-              <div>
-                <label class="form-label">Lot Qty 批量</label>
-                <input id="inLot" type="number" value="500" min="1" required class="form-control" />
-              </div>
-              <div>
-                <label class="form-label">Defect Qty 不良數</label>
-                <input id="inDefect" type="number" value="0" min="0" required class="form-control" />
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div>
-                <label class="form-label">Defect Category 缺陷類別</label>
-                <select id="inCategory" class="form-control">
-                  <option value="None">None (Pass 合格無異常)</option>
-                  <option value="Dimensional">Dimensional 尺寸超差</option>
-                  <option value="Cosmetic">Cosmetic 外觀刮傷/髒污</option>
-                  <option value="Material">Material 材質/硬度異常</option>
-                  <option value="Function">Function 功能測試失效</option>
-                  <option value="Packaging">Packaging 包裝/標籤錯誤</option>
-                </select>
-              </div>
-              <div>
-                <label class="form-label">Verdict 檢驗判定</label>
-                <select id="inResult" class="form-control" style="font-weight:800;">
-                  <option value="Pass">Pass 合格</option>
-                  <option value="Fail">Fail 不合格 (Auto-SCAR & RTV)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Inspection Notes / Batch # 備註與批號</label>
-              <input id="inNotes" type="text" placeholder="e.g., Lot #20261225-B; Verified per HYD Drawing Rev C" class="form-control" />
-            </div>
-
-            <button type="submit" class="btn btn-blue" style="width:100%; padding:11px;">
-              Submit Inspection & Sync Dashboard 提交檢驗紀錄
-            </button>
-          </form>
-        </div>
-
-        <!-- FORM B: ON-SITE AUDIT -->
-        <div class="hyd-card hyd-card-pad">
-          <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
-            <h2 style="font-size:15px; font-weight:800;">On-Site Supplier Audit | 供應商現場稽核登錄</h2>
-            <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Directly updates the 25% Factory Audit KPI weighting on Dashboard</p>
-          </div>
-
-          <form onsubmit="submitAudit(event)">
-            <div class="form-grid-2">
-              <div>
-                <label class="form-label">Supplier 供應商</label>
-                <select id="auSupplier" class="form-control"></select>
-              </div>
-              <div>
-                <label class="form-label">Audit Type 稽核類型</label>
-                <select id="auType" class="form-control">
-                  <option value="Annual QMS">Annual QMS 年度系統稽核</option>
-                  <option value="Process Audit">Process Audit 製程專案稽核</option>
-                  <option value="New Vendor">New Vendor 新供應商評鑑</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-grid-3">
-              <div>
-                <label class="form-label">Audit Score (0–100)</label>
-                <input id="auScore" type="number" value="90" min="0" max="100" required class="form-control" />
-              </div>
-              <div>
-                <label class="form-label">Major NCs 主要缺失</label>
-                <input id="auMajor" type="number" value="0" min="0" required class="form-control" />
-              </div>
-              <div>
-                <label class="form-label">Minor NCs 次要缺失</label>
-                <input id="auMinor" type="number" value="1" min="0" required class="form-control" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Audit Findings & Recommendations 稽核發現與建議</label>
-              <textarea id="auNotes" rows="3" required placeholder="e.g., Calibration records verified; incoming material quarantine zone properly labeled." class="form-control"></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-emerald" style="width:100%; padding:11px;">
-              Record Factory Audit & Update Score 儲存現場稽核
-            </button>
-          </form>
-        </div>
+      <div id="supplierReadonlyNotice" class="readonly-banner">
+        Supplier Read-Only View 供應商唯讀檢視模式 (SUP-001 — Shenzhen Precision Metal Co., Ltd.): Data entry forms are locked. Showing incoming inspection & factory audit logs for SUP-001 only. 僅顯示貴司專屬檢驗與稽核歷史紀錄。
       </div>
 
-      <!-- AUDIT HISTORY -->
-      <div class="hyd-card">
+      <div class="intake-grid">
+        <!-- LEFT CARD: QA LOT & DEFECT INTAKE -->
+        <section class="hyd-card" id="qaIntakeCard">
+          <div class="hyd-card-header">
+            <div>
+              <h3>Log QA Inspection / Defect 登錄進料或產線檢驗紀錄</h3>
+              <p>Defect &gt; 0 or Fail verdict automatically issues 8D SCAR &amp; RTV notice</p>
+            </div>
+            <span class="badge badge-emerald" id="qaSectionBadge">IQC / PROD Active</span>
+          </div>
+          <div id="qaLockBanner" class="section-lock-banner">
+            🔒 Locked for Current Role 目前登入身份無權限登錄檢驗異常（僅限 IQC、Production QC 與品質經理操作）。
+          </div>
+
+          <form onsubmit="submitQaEvent(event)" class="hyd-card-pad" id="qaIntakeForm">
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="qaDate">Inspection Date 檢驗日期</label>
+                <input id="qaDate" type="date" required class="form-control" />
+              </div>
+              <div>
+                <label class="form-label" for="qaSource">Inspection Stage 檢驗階段</label>
+                <select id="qaSource" class="form-control">
+                  <option value="IQC 進料檢驗">IQC 進料檢驗 (Incoming Receiving)</option>
+                  <option value="Production QC 產線品管">Production QC 產線品管 (In-Process Line)</option>
+                  <option value="Customer Complaint 客戶客訴">Customer Complaint 客戶客訴 (Field RMA)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="qaSupplier">Supplier 供應商</label>
+                <select id="qaSupplier" class="form-control"></select>
+              </div>
+              <div>
+                <label class="form-label" for="qaPart">Part Number 料號</label>
+                <input id="qaPart" type="text" required class="form-control" placeholder="e.g., PRT-108 / PCB-402" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div>
+                <label class="form-label" for="qaLot">Lot Qty 批量</label>
+                <input id="qaLot" type="number" min="1" required class="form-control" value="500" />
+              </div>
+              <div>
+                <label class="form-label" for="qaDefect">Defect Qty 不良數</label>
+                <input id="qaDefect" type="number" min="0" required class="form-control" value="0" />
+              </div>
+              <div>
+                <label class="form-label" for="qaCategory">Defect Category 不良類別</label>
+                <select id="qaCategory" class="form-control">
+                  <option value="None 無異常">None 無異常</option>
+                  <option value="Dimensional 尺寸超差">Dimensional 尺寸超差</option>
+                  <option value="Function 功能失效">Function 功能失效</option>
+                  <option value="Cosmetic 外觀缺陷">Cosmetic 外觀缺陷</option>
+                  <option value="Packaging 包裝標籤">Packaging 包裝標籤</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="qaNotes">Inspection Findings & Measurement Notes 檢驗數據與異常描述</label>
+              <textarea id="qaNotes" rows="2" required class="form-control" placeholder="Enter CMM/AOI measurements, AQL sample findings, or lot batch number 輸入檢驗數據與批號..."></textarea>
+            </div>
+
+            <button type="submit" id="qaSubmitBtn" class="btn btn-emerald" style="width:100%; padding:10px;">
+              Submit QA Record (Auto-Trigger SCAR/RTV on Fail) 提交檢驗紀錄
+            </button>
+          </form>
+        </section>
+
+        <!-- RIGHT CARD: ON-SITE SUPPLIER AUDIT INTAKE (LOCKED FOR IQC & PROD) -->
+        <section class="hyd-card" id="auditIntakeCard">
+          <div class="hyd-card-header">
+            <div>
+              <h3>Log On-Site Supplier Audit 登錄現場供應商稽核</h3>
+              <p>ISO 9001:2026 QMS &amp; Process Audit Scorecard (25% KPI Weighting)</p>
+            </div>
+            <span class="badge badge-blue" id="auditSectionBadge">Auditor / QM Only</span>
+          </div>
+          <div id="auditLockBanner" class="section-lock-banner">
+            🔒 Section Locked 現場供應商稽核區塊已鎖定：此區塊僅限「On-Site Auditor 駐廠稽核員」與「Quality Manager 品質經理」填報，IQC / 產線品管員僅可檢視下方稽核紀錄。
+          </div>
+
+          <form onsubmit="submitAuditRecord(event)" class="hyd-card-pad" id="auditIntakeForm">
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="audDate">Audit Date 稽核日期</label>
+                <input id="audDate" type="date" required class="form-control" />
+              </div>
+              <div>
+                <label class="form-label" for="audSupplier">Supplier 供應商</label>
+                <select id="audSupplier" class="form-control"></select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="audType">Audit Type 稽核類型</label>
+                <select id="audType" class="form-control">
+                  <option value="Process Audit 製程稽核">Process Audit 製程稽核</option>
+                  <option value="Annual QMS 年度稽核">Annual QMS 年度稽核</option>
+                  <option value="New Vendor 新廠評鑑">New Vendor 新廠評鑑</option>
+                  <option value="Special Follow-Up 專案複查">Special Follow-Up 專案複查</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="audScore">Audit Score 稽核總分 (0–100)</label>
+                <input id="audScore" type="number" min="0" max="100" required class="form-control" value="88" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="audMajor">Major NCs 嚴重缺失數</label>
+                <input id="audMajor" type="number" min="0" required class="form-control" value="0" />
+              </div>
+              <div>
+                <label class="form-label" for="audMinor">Minor NCs 次要缺失數</label>
+                <input id="audMinor" type="number" min="0" required class="form-control" value="2" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="audNotes">Audit Summary & Key Observations 稽核結論與主要缺失說明</label>
+              <textarea id="audNotes" rows="2" required class="form-control" placeholder="Enter ISO 9001:2026 clause observations, SPC status & follow-up notes 輸入稽核條文觀察與追蹤要求..."></textarea>
+            </div>
+
+            <button type="submit" id="audSubmitBtn" class="btn btn-blue" style="width:100%; padding:10px;">
+              Submit On-Site Supplier Audit Score 提交現場稽核評分
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- QA INSPECTION HISTORY TABLE -->
+      <section class="hyd-card">
         <div class="hyd-card-header">
           <div>
-            <h3>Recent Factory Audit History | 近期現場稽核紀錄</h3>
-            <p>Latest audit score drives 25% of Supplier Composite Rating</p>
+            <h3>QA Inspection & Defect Log 進料與產線檢驗歷史明細</h3>
+            <p>Real-time log synchronized with KPI Dashboard &amp; 8D SCAR module</p>
           </div>
-          <a href="dashboard.html" class="btn btn-blue btn-sm">View KPI Dashboard →</a>
+          <span class="badge badge-emerald" id="qaCountBadge">0 Records</span>
         </div>
         <div class="table-wrap">
           <table class="hyd-table">
             <thead>
               <tr>
-                <th>Audit ID</th>
-                <th>Date</th>
-                <th>Supplier</th>
-                <th>Audit Scope</th>
-                <th style="text-align:center;">Score</th>
-                <th style="text-align:center;">Major / Minor</th>
-                <th>Executive Findings</th>
+                <th>Event / QCR No.<br>事件與檢驗單號</th>
+                <th>Date<br>日期</th>
+                <th>Stage<br>檢驗階段</th>
+                <th>Supplier &amp; Part<br>供應商與料號</th>
+                <th>Lot / Defect<br>批量與不良</th>
+                <th>Category<br>異常類別</th>
+                <th>Verdict<br>判定</th>
+                <th>Inspection Notes<br>檢驗備註</th>
               </tr>
             </thead>
-            <tbody id="auditTableBody"></tbody>
+            <tbody id="qaLogBody"></tbody>
           </table>
         </div>
-      </div>
+      </section>
+
+      <!-- ON-SITE AUDIT HISTORY TABLE -->
+      <section class="hyd-card">
+        <div class="hyd-card-header">
+          <div>
+            <h3>On-Site Supplier Audit Register 現場供應商稽核紀錄總表</h3>
+            <p>ISO 9001:2026 audit scores feeding supplier tier &amp; composite rating</p>
+          </div>
+          <span class="badge badge-blue" id="auditCountBadge">0 Audits</span>
+        </div>
+        <div class="table-wrap">
+          <table class="hyd-table">
+            <thead>
+              <tr>
+                <th>Audit ID<br>稽核編號</th>
+                <th>Date<br>稽核日期</th>
+                <th>Supplier<br>供應商</th>
+                <th>Audit Type<br>稽核類型</th>
+                <th>Score<br>總分</th>
+                <th>Major / Minor<br>嚴重 / 次要缺失</th>
+                <th>Audit Findings<br>稽核結論</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogBody"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
-  <script src="sqm-core.js?v=5"></script>
+  <script src="sqm-core.js?v=10"></script>
   <script>
-    mountCorporateChrome("intake.html", "2. QA Inspection & Factory Audit Intake | 檢驗異常與現場稽核輸入中心", renderAudits);
+    mountCorporateChrome("intake.html", "2. QA / Audit Intake 檢驗與稽核紀錄 | ISO 9001:2026");
 
-    function initPage() {
+    function lockCardControls(cardId, bannerId, badgeId, lockedBtnLabel) {
+      const card = document.getElementById(cardId);
+      const banner = document.getElementById(bannerId);
+      const badge = document.getElementById(badgeId);
+      if (!card) return;
+      card.classList.add("locked-section");
+      if (banner) banner.style.display = "block";
+      if (badge) {
+        badge.className = "badge badge-amber";
+        badge.textContent = "🔒 Locked 已鎖定";
+      }
+      card.querySelectorAll("input, select, textarea, button").forEach(function (el) {
+        el.disabled = true;
+        if (el.tagName === "BUTTON" && lockedBtnLabel) {
+          el.textContent = lockedBtnLabel;
+          el.className = "btn btn-outline";
+        }
+      });
+    }
+
+    function initIntakePage() {
       const db = getDB();
-      const opts = db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
-      document.getElementById("inSupplier").innerHTML = opts;
-      document.getElementById("auSupplier").innerHTML = opts;
-      renderAudits();
+      const supCtx = getSupplierContext(db);
+      const role = db.role || "QM";
+
+      document.getElementById("qaDate").value = todayStr(0);
+      document.getElementById("audDate").value = todayStr(0);
+
+      const qaSup = document.getElementById("qaSupplier");
+      const audSup = document.getElementById("audSupplier");
+      db.suppliers.forEach(function (s) {
+        const opt1 = document.createElement("option");
+        opt1.value = s.id;
+        opt1.textContent = s.id + " — " + s.name;
+        qaSup.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = s.id;
+        opt2.textContent = s.id + " — " + s.name;
+        audSup.appendChild(opt2);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get("mode");
+      if (mode === "PROD" || role === "PROD") {
+        document.getElementById("qaSource").value = "Production QC 產線品管";
+      } else if (mode === "IQC" || role === "IQC") {
+        document.getElementById("qaSource").value = "IQC 進料檢驗";
+      }
+
+      // Role-based section locks
+      if (supCtx.isSupplier) {
+        document.getElementById("supplierReadonlyNotice").style.display = "block";
+        lockCardControls("qaIntakeCard", "qaLockBanner", "qaSectionBadge", "🔒 Locked (Supplier Read-Only) 供應商唯讀模式");
+        lockCardControls("auditIntakeCard", "auditLockBanner", "auditSectionBadge", "🔒 Locked (Supplier Read-Only) 供應商唯讀模式");
+      } else if (role === "IQC" || role === "PROD") {
+        // Lock On-Site Supplier Audit section for IQC & Production QC
+        lockCardControls("auditIntakeCard", "auditLockBanner", "auditSectionBadge", "🔒 Locked (Auditor / QM Only) 僅限稽核員與品質經理");
+      } else if (role === "AUDIT") {
+        // Lock QA Lot Inspection form for On-Site Auditor
+        lockCardControls("qaIntakeCard", "qaLockBanner", "qaSectionBadge", "🔒 Locked (IQC / PROD / QM Only) 僅限檢驗與品質經理");
+      }
+
+      renderTables();
     }
 
-    function showToast(html, isAlert) {
-      const box = document.getElementById("toastBanner");
-      box.className = "toast " + (isAlert ? "err" : "ok");
-      box.innerHTML = html;
-    }
-
-    function submitEvent(e) {
+    function submitQaEvent(e) {
       e.preventDefault();
       const db = getDB();
-      const evtId = "EVT-" + (1001 + db.events.length);
-      const supplier = document.getElementById("inSupplier").value;
-      const part = document.getElementById("inPart").value.trim();
-      const lot = Number(document.getElementById("inLot").value);
-      const defect = Number(document.getElementById("inDefect").value);
-      const result = document.getElementById("inResult").value;
-      const category = document.getElementById("inCategory").value;
-      const source = document.getElementById("inSource").value;
-      const notes = document.getElementById("inNotes").value.trim() || "Logged via HYD QA Intake";
+      if (db.role === "SQR" || db.role === "AUDIT") {
+        alert("Access Denied 權限不足: Your role cannot submit QA inspection records.");
+        return;
+      }
 
-      db.events.push({ id: evtId, date: todayStr(0), source, supplier, part, lot, defect, category, result, notes });
+      const lot = parseInt(document.getElementById("qaLot").value, 10) || 100;
+      const defect = parseInt(document.getElementById("qaDefect").value, 10) || 0;
+      const cat = document.getElementById("qaCategory").value;
+      const isFail = defect > 0 || cat !== "None 無異常";
+      const nextNum = 1001 + db.events.length;
+      const evtId = "EVT-" + nextNum;
+      const qcrNo = "QCR-2026-" + nextNum;
+      const supplier = document.getElementById("qaSupplier").value;
+      const part = document.getElementById("qaPart").value.trim().toUpperCase();
+      const date = document.getElementById("qaDate").value;
+      const notes = document.getElementById("qaNotes").value.trim();
 
-      if (result === "Fail") {
-        const scarId = "SCAR-" + String(db.scars.length + 1).padStart(3, "0");
-        const rtvNo = "RTV-" + (201 + db.rtvs.length);
-        db.scars.push({
+      db.events.unshift({
+        id: evtId,
+        qcReportNo: qcrNo,
+        date: date,
+        source: document.getElementById("qaSource").value,
+        supplier: supplier,
+        part: part,
+        lot: lot,
+        defect: defect,
+        category: isFail && cat === "None 無異常" ? "Dimensional 尺寸超差" : cat,
+        result: isFail ? "Fail" : "Pass",
+        notes: notes
+      });
+
+      let extraMsg = "Verdict: PASS 允收合格。";
+      if (isFail) {
+        const scarNum = String(db.scars.length + 1).padStart(3, "0");
+        const rtvNum = 201 + db.rtvs.length;
+        const scarId = "SCAR-" + scarNum;
+        const rtvNo = "RTV-" + rtvNum;
+
+        db.scars.unshift({
           id: scarId,
-          linked: `${evtId} / ${rtvNo}`,
-          supplier,
-          issueDate: todayStr(0),
+          linked: evtId + " (" + qcrNo + ") / " + rtvNo,
+          supplier: supplier,
+          issueDate: date,
           dueDate: todayStr(7),
-          stage: 1,
-          response: "Pending supplier D3 containment (24h) & D4 5-Why root cause.",
+          stage: 2,
+          response: "Auto-issued from " + qcrNo + ": " + notes + ". Awaiting supplier D3 containment & root cause. 已自動開立矯正單，等待供應商圍堵與真因回覆。",
           status: "Open"
         });
-        db.rtvs.push({
-          rtvNo,
+
+        db.rtvs.unshift({
+          rtvNo: rtvNo,
           linkedEvent: evtId,
-          supplier,
-          partQty: `${part} / ${defect || 1} pcs`,
-          issueDate: todayStr(0),
+          supplier: supplier,
+          partQty: part + " / " + (defect || 1) + " pcs",
+          issueDate: date,
           status: "Pending RMA"
         });
-        saveDB(db);
-        showToast(
-          `<span>Nonconformance <strong>${evtId}</strong> logged. Auto-issued <strong>${scarId}</strong> & <strong>${rtvNo}</strong>.</span>
-           <div style="display:flex; gap:8px;">
-             <a href="docs-scar.html" class="btn btn-amber btn-sm">Open SCAR Hub →</a>
-             <a href="print-scar-rtv.html?type=SCAR&id=${scarId}" class="btn btn-dark btn-sm">Print 8D PDF →</a>
-           </div>`,
-          true
-        );
-      } else {
-        saveDB(db);
-        showToast(
-          `<span>Inspection <strong>${evtId}</strong> (Pass) recorded and synced to HYD KPI Dashboard.</span>
-           <a href="dashboard.html" class="btn btn-emerald btn-sm">View KPI Dashboard →</a>`,
-          false
-        );
+
+        extraMsg = "Verdict: FAIL 不合格 — Auto-issued " + scarId + " & " + rtvNo + " 已自動開立矯正與退貨單！";
       }
-      document.getElementById("inNotes").value = "";
+
+      saveDB(db);
+      document.getElementById("qaPart").value = "";
+      document.getElementById("qaDefect").value = "0";
+      document.getElementById("qaCategory").value = "None 無異常";
+      document.getElementById("qaNotes").value = "";
+      renderTables();
+      alert("QA Inspection Saved 檢驗紀錄已儲存！\n" + extraMsg);
     }
 
-    function submitAudit(e) {
+    function submitAuditRecord(e) {
       e.preventDefault();
       const db = getDB();
-      const audId = "AUD-" + (301 + db.audits.length);
-      db.audits.push({
-        id: audId,
-        date: todayStr(0),
-        supplier: document.getElementById("auSupplier").value,
-        type: document.getElementById("auType").value,
-        score: Number(document.getElementById("auScore").value),
-        major: Number(document.getElementById("auMajor").value),
-        minor: Number(document.getElementById("auMinor").value),
-        notes: document.getElementById("auNotes").value.trim()
+      if (db.role !== "QM" && db.role !== "AUDIT") {
+        alert("Access Denied 權限不足: Only On-Site Auditor and Quality Manager can submit supplier audits.");
+        return;
+      }
+
+      const nextAud = 301 + db.audits.length;
+      db.audits.unshift({
+        id: "AUD-" + nextAud,
+        date: document.getElementById("audDate").value,
+        supplier: document.getElementById("audSupplier").value,
+        type: document.getElementById("audType").value,
+        score: parseInt(document.getElementById("audScore").value, 10) || 85,
+        major: parseInt(document.getElementById("audMajor").value, 10) || 0,
+        minor: parseInt(document.getElementById("audMinor").value, 10) || 0,
+        notes: document.getElementById("audNotes").value.trim()
       });
+
       saveDB(db);
-      document.getElementById("auNotes").value = "";
-      renderAudits();
-      showToast(
-        `<span>Factory Audit <strong>${audId}</strong> saved. Supplier composite score recalculated.</span>
-         <a href="dashboard.html" class="btn btn-emerald btn-sm">View KPI Scorecard →</a>`,
-        false
-      );
+      document.getElementById("audNotes").value = "";
+      renderTables();
+      alert("On-Site Supplier Audit Saved 現場供應商稽核評分已儲存！");
     }
 
-    function renderAudits() {
+    function renderTables() {
       const db = getDB();
-      document.getElementById("auditTableBody").innerHTML = db.audits.slice().reverse().map(a => `
-        <tr>
-          <td><strong>${a.id}</strong></td>
-          <td style="color:#64748b;">${a.date}</td>
-          <td style="font-weight:700; color:#1e3a8a;">${a.supplier}</td>
-          <td>${a.type}</td>
-          <td style="text-align:center; font-weight:800; color:${a.score >= 85 ? "#059669" : "#d97706"};">${a.score}</td>
-          <td style="text-align:center;">${a.major} Major / ${a.minor} Minor</td>
-          <td style="color:#475569;">${a.notes}</td>
-        </tr>
-      `).join("");
+      const supCtx = getSupplierContext(db);
+
+      const events = db.events.filter(function (ev) {
+        return !supCtx.isSupplier || ev.supplier === supCtx.supplierId;
+      });
+      document.getElementById("qaCountBadge").textContent = events.length + " Records";
+
+      document.getElementById("qaLogBody").innerHTML = events.map(function (ev) {
+        const badgeCls = ev.result === "Pass" ? "badge-emerald" : "badge-rose";
+        return (
+          "<tr>" +
+          "<td><strong>" + ev.id + "</strong><br><span style='font-size:11px; color:#64748b;'>" + (ev.qcReportNo || "") + "</span></td>" +
+          "<td style='white-space:nowrap;'>" + ev.date + "</td>" +
+          "<td>" + ev.source + "</td>" +
+          "<td><strong>" + ev.supplier + "</strong> · " + ev.part + "</td>" +
+          "<td>" + ev.lot + " / <strong style='color:" + (ev.defect > 0 ? "#be123c" : "#059669") + ";'>" + ev.defect + "</strong></td>" +
+          "<td>" + ev.category + "</td>" +
+          "<td><span class='badge " + badgeCls + "'>" + ev.result + "</span></td>" +
+          "<td>" + ev.notes + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      const audits = db.audits.filter(function (a) {
+        return !supCtx.isSupplier || a.supplier === supCtx.supplierId;
+      });
+      document.getElementById("auditCountBadge").textContent = audits.length + " Audits";
+
+      document.getElementById("auditLogBody").innerHTML = audits.map(function (a) {
+        const scoreCls = a.score >= 90 ? "badge-emerald" : (a.score >= 80 ? "badge-blue" : "badge-amber");
+        return (
+          "<tr>" +
+          "<td><strong>" + a.id + "</strong></td>" +
+          "<td style='white-space:nowrap;'>" + a.date + "</td>" +
+          "<td><strong>" + a.supplier + "</strong></td>" +
+          "<td>" + a.type + "</td>" +
+          "<td><span class='badge " + scoreCls + "'>" + a.score + " / 100</span></td>" +
+          "<td>Major: <strong>" + a.major + "</strong> · Minor: <strong>" + a.minor + "</strong></td>" +
+          "<td>" + a.notes + "</td>" +
+          "</tr>"
+        );
+      }).join("");
     }
 
-    initPage();
+    initIntakePage();
   </script>
 </body>
 </html>

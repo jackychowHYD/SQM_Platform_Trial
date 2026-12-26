@@ -1,123 +1,337 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4. Quality Communication | HYD Manufacturing Company</title>
+  <title>HYD Manufacturing Company — 4. Quality Comms 品質溝通與議程</title>
   <style>
-    .comms-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
-    .comm-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-    @media (max-width: 1024px) { .comms-grid { grid-template-columns: 1fr; } }
+    .comms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .agenda-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .readonly-banner {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: none;
+    }
+    @media (max-width: 1060px) {
+      .comms-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <aside id="sidebarMount"></aside>
+  <aside id="sidebarMount" class="hyd-sidebar">
+    <div class="hyd-brand">
+      <div class="hyd-brand-logo">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="hyd-brand-title">HYD Manufacturing Company<br>供應商品質管理系統</div>
+        <div class="hyd-brand-sub">ISO 9001:2026 SQM Platform</div>
+      </div>
+    </div>
+    <div class="hyd-nav-group">
+      <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
+      <a href="index.html" class="hyd-nav-link"><span>0. Home & Role Login 首頁與登入</span></a>
+      <a href="dashboard.html" class="hyd-nav-link"><span>1. KPI Dashboard 供應商績效儀表板</span></a>
+      <a href="intake.html" class="hyd-nav-link"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span></a>
+      <a href="docs-scar.html" class="hyd-nav-link"><span>3. Docs, RTV & SCAR 文件退貨與矯正</span></a>
+      <a href="comms.html" class="hyd-nav-link active"><span>4. Quality Comms 品質溝通與議程</span></a>
+      <a href="print-scar-rtv.html" class="hyd-nav-link"><span>5. Print A4 Forms 列印正式表單</span></a>
+    </div>
+    <div class="hyd-sidebar-footer">
+      <strong>HYD Manufacturing Company</strong><br>
+      Est. 1984 · Global SQM & Audit Hub<br>
+      ISO 9001:2026 Certified Framework
+    </div>
+  </aside>
 
   <div class="hyd-main-wrap">
     <header id="headerMount"></header>
 
     <main class="hyd-container">
+      <div id="supplierReadonlyNotice" class="readonly-banner">
+        Supplier Read-Only View 供應商唯讀檢視模式 (SUP-001 — Shenzhen Precision Metal Co., Ltd.): Showing quality review meetings, uploaded agendas, and agreed commitments for SUP-001 only. 僅顯示貴司專屬品質檢討會議、議程附件與改善承諾紀錄。
+      </div>
+
       <div class="comms-grid">
-        <!-- LOG FORM -->
-        <div class="hyd-card hyd-card-pad">
-          <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
-            <h2 style="font-size:15px; font-weight:800;">Log Quality Review | 登錄會議與通話</h2>
-            <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Audit-ready supplier escalation records</p>
+        <!-- LEFT COLUMN: LOG NEW MEETING / AGENDA -->
+        <section class="hyd-card" id="logMeetingCard">
+          <div class="hyd-card-header">
+            <div>
+              <h3>Log Quality Review & Agenda 登錄品質會議與議程</h3>
+              <p>Record supplier review calls, upload agenda files, and track CAPA commitments</p>
+            </div>
+            <span class="badge badge-purple">ISO 9001:2026 §7.4</span>
           </div>
 
-          <form onsubmit="addComm(event)">
-            <div class="form-group">
-              <label class="form-label">Supplier 供應商</label>
-              <select id="cmSupplier" class="form-control"></select>
+          <form onsubmit="submitCommLog(event)" class="hyd-card-pad">
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="commDate">Meeting Date & Time 會議日期時間</label>
+                <input id="commDate" type="text" required class="form-control" value="2026-12-26 15:00" />
+              </div>
+              <div>
+                <label class="form-label" for="commSupplier">Supplier 供應商</label>
+                <select id="commSupplier" class="form-control"></select>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label">Channel 溝通方式</label>
-              <select id="cmChannel" class="form-control">
-                <option value="Video Conference (Teams)">Video Conference 視訊會議</option>
-                <option value="Phone Call">Phone Call 電話追蹤</option>
-                <option value="On-Site Review">On-Site Meeting 現場檢討會</option>
-              </select>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label" for="commChannel">Channel 溝通方式</label>
+                <select id="commChannel" class="form-control">
+                  <option value="Video Conference 視訊會議">Video Conference 視訊會議</option>
+                  <option value="On-Site Review 現場檢討會">On-Site Review 現場檢討會</option>
+                  <option value="Executive QBR 季度品質經營會議">Executive QBR 季度品質經營會議</option>
+                  <option value="Official CAPA Notice 正式矯正通知書">Official CAPA Notice 正式矯正通知書</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="commAgendaFile">Attach Agenda File 上傳會議議程 (.pdf/.docx/.txt)</label>
+                <input id="commAgendaFile" type="file" accept=".pdf,.doc,.docx,.txt,.xlsx" onchange="handleAgendaFileSelect(event)" class="form-control" style="padding:5px 8px;" />
+              </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label">Topic & Linked SCAR/RTV 主題與單號</label>
-              <input id="cmTopic" type="text" required placeholder="e.g., SCAR-002 D4 Root Cause Review" class="form-control" />
+              <label class="form-label" for="commTopic">Meeting Topic / Linked SCAR 會議主題或關聯矯正單</label>
+              <input id="commTopic" type="text" required class="form-control" placeholder="e.g., SCAR-004 CNC Chamfer 8D Root Cause Review 倒角真因審查會議" />
             </div>
+
             <div class="form-group">
-              <label class="form-label">Agreed Decisions & Next Steps 決議事項</label>
-              <textarea id="cmSummary" rows="4" required placeholder="Vendor agreed to 100% sorting before shipment; updated PFMEA due Friday." class="form-control"></textarea>
+              <label class="form-label" for="commAgendaText">Structured Agenda Items 會議議程大綱</label>
+              <textarea id="commAgendaText" rows="3" class="form-control" placeholder="1. Containment & 100% sorting verification 圍堵篩選確認&#10;2. 5-Why root cause & poka-yoke corrective actions 真因與防呆對策&#10;3. Target closure date & sign-off 預計結案日期確認"></textarea>
             </div>
-            <button type="submit" class="btn btn-purple" style="width:100%; padding:11px;">
-              Save Meeting Record 儲存溝通紀錄
+
+            <div class="form-group">
+              <label class="form-label" for="commSummary">Agreed Commitments & Minutes 會議結論與改善承諾</label>
+              <textarea id="commSummary" rows="3" required class="form-control" placeholder="Enter agreed actions, owners, and target completion dates 輸入雙方確認之改善行動、負責人與完成期限..."></textarea>
+            </div>
+
+            <button type="submit" id="commSubmitBtn" class="btn btn-purple" style="width:100%; padding:10px;">
+              Save Meeting Minutes & Publish Agenda 儲存會議紀錄並發布議程
             </button>
           </form>
-        </div>
+        </section>
 
-        <!-- TIMELINE -->
-        <div class="hyd-card hyd-card-pad">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+        <!-- RIGHT COLUMN: COMMUNICATION & AGENDA ARCHIVE -->
+        <section class="hyd-card">
+          <div class="hyd-card-header">
             <div>
-              <h2 style="font-size:15px; font-weight:800;">4. Supplier Quality Communication Timeline | 供應商品質溝通歷程</h2>
-              <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Official HYD Manufacturing Company quality review & escalation log</p>
+              <h3>Quality Communication & Agenda Register 品質溝通與議程總表</h3>
+              <p>Click "Download Agenda" to export agenda/minutes or "Print A4 Minutes" for sign-off</p>
             </div>
-            <a href="https://teams.microsoft.com" target="_blank" rel="noopener" class="btn btn-blue">Launch Video Call 啟動視訊 →</a>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="filterCommSupplier" onchange="renderCommsTable()" class="form-control" style="padding:5px 10px; font-size:12px; width:auto;">
+                <option value="ALL">All Suppliers 全部供應商</option>
+              </select>
+              <a href="print-scar-rtv.html?type=MEETING" class="btn btn-emerald btn-sm">Print A4 Minutes 列印會議紀錄 →</a>
+            </div>
           </div>
-          <div id="commsFeed"></div>
-        </div>
+
+          <div class="table-wrap">
+            <table class="hyd-table">
+              <thead>
+                <tr>
+                  <th>Date & Channel<br>日期與方式</th>
+                  <th>Supplier<br>供應商</th>
+                  <th>Topic & Agenda<br>會議主題與議程</th>
+                  <th>Commitments & Minutes<br>結論與承諾事項</th>
+                  <th>Actions<br>操作</th>
+                </tr>
+              </thead>
+              <tbody id="commsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </main>
   </div>
 
-  <script src="sqm-core.js?v=5"></script>
+  <script src="sqm-core.js?v=10"></script>
   <script>
-    mountCorporateChrome("comms.html", "4. Supplier Quality Communication & Escalation Log | 視訊會議與品質溝通紀錄", render);
+    mountCorporateChrome("comms.html", "4. Quality Comms 品質溝通與議程 | ISO 9001:2026");
 
-    function initComms() {
+    let pendingAgendaFileName = "";
+    let pendingAgendaContent = "";
+
+    function initCommsPage() {
       const db = getDB();
-      document.getElementById("cmSupplier").innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
-      render();
+      const supCtx = getSupplierContext(db);
+
+      const supSelect = document.getElementById("commSupplier");
+      const filterSelect = document.getElementById("filterCommSupplier");
+
+      db.suppliers.forEach(function (s) {
+        const opt1 = document.createElement("option");
+        opt1.value = s.id;
+        opt1.textContent = s.id + " — " + s.name;
+        supSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = s.id;
+        opt2.textContent = s.id + " — " + s.name.split(" ")[0];
+        filterSelect.appendChild(opt2);
+      });
+
+      if (supCtx.isSupplier) {
+        document.getElementById("supplierReadonlyNotice").style.display = "block";
+        filterSelect.value = supCtx.supplierId;
+        filterSelect.disabled = true;
+
+        const formCard = document.getElementById("logMeetingCard");
+        formCard.querySelectorAll("input, select, textarea, button").forEach(function (el) {
+          el.disabled = true;
+        });
+        document.getElementById("commSubmitBtn").textContent = "Read-Only Mode (Supplier View) 供應商唯讀模式不可新增";
+      }
+
+      renderCommsTable();
     }
 
-    function render() {
-      const db = getDB();
-      const filterSup = db.role === "SQR" ? "SUP-001" : null;
-      const list = filterSup ? db.comms.filter(c => c.supplier === filterSup) : db.comms;
-      document.getElementById("commsFeed").innerHTML = list.slice().reverse().map(c => `
-        <div class="comm-item">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
-            <strong style="font-size:13px;">${c.supplier} — ${c.topic}</strong>
-            <span class="badge badge-purple">${c.channel}</span>
-          </div>
-          <div style="font-size:11px; color:#64748b; margin-bottom:6px;">${c.date}</div>
-          <p style="font-size:12.5px; color:#334155; line-height:1.5;">${c.summary}</p>
-        </div>
-      `).join("");
+    function handleAgendaFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        pendingAgendaFileName = "";
+        pendingAgendaContent = "";
+        return;
+      }
+      pendingAgendaFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        pendingAgendaContent = typeof ev.target.result === "string" ? ev.target.result.slice(0, 2000) : "";
+      };
+      reader.readAsText(file);
     }
 
-    function addComm(e) {
+    function submitCommLog(e) {
       e.preventDefault();
       const db = getDB();
-      const now = new Date();
-      const timestamp = now.getFullYear() + "-" +
-        String(now.getMonth() + 1).padStart(2, "0") + "-" +
-        String(now.getDate()).padStart(2, "0") + " " +
-        String(now.getHours()).padStart(2, "0") + ":" +
-        String(now.getMinutes()).padStart(2, "0");
+      const supCtx = getSupplierContext(db);
+      if (supCtx.isReadOnly) {
+        alert("Read-Only Access 唯讀權限: Suppliers cannot add communication records.");
+        return;
+      }
 
-      db.comms.push({
-        date: timestamp,
-        supplier: document.getElementById("cmSupplier").value,
-        channel: document.getElementById("cmChannel").value,
-        topic: document.getElementById("cmTopic").value.trim(),
-        summary: document.getElementById("cmSummary").value.trim()
-      });
+      const newEntry = {
+        date: document.getElementById("commDate").value.trim(),
+        supplier: document.getElementById("commSupplier").value,
+        channel: document.getElementById("commChannel").value,
+        topic: document.getElementById("commTopic").value.trim(),
+        agenda: document.getElementById("commAgendaText").value.trim() || "1. Quality KPI & SCAR Review 品質與矯正單檢討\n2. Containment & Root Cause Verification 圍堵與真因確認",
+        agendaFile: pendingAgendaFileName || "HYD_Agenda_" + Date.now() + ".txt",
+        summary: document.getElementById("commSummary").value.trim()
+      };
+
+      db.comms.unshift(newEntry);
       saveDB(db);
-      document.getElementById("cmTopic").value = "";
-      document.getElementById("cmSummary").value = "";
-      render();
+
+      document.getElementById("commTopic").value = "";
+      document.getElementById("commAgendaText").value = "";
+      document.getElementById("commSummary").value = "";
+      document.getElementById("commAgendaFile").value = "";
+      pendingAgendaFileName = "";
+      pendingAgendaContent = "";
+
+      renderCommsTable();
+      alert("Quality Communication & Agenda saved 品質會議紀錄與議程已儲存！");
     }
 
-    initComms();
+    function downloadAgenda(idx) {
+      const db = getDB();
+      const item = db.comms[idx];
+      if (!item) return;
+
+      const lines = [
+        "HYD MANUFACTURING COMPANY — SUPPLIER QUALITY REVIEW AGENDA & MINUTES",
+        "ISO 9001:2026 Quality Management System",
+        "====================================================================",
+        "Date & Time 日期時間: " + item.date,
+        "Supplier 供應商:      " + item.supplier,
+        "Channel 溝通方式:     " + item.channel,
+        "Topic 會議主題:       " + item.topic,
+        "--------------------------------------------------------------------",
+        "AGENDA ITEMS 會議議程:",
+        item.agenda || "1. Containment & 100% Sorting Verification 圍堵篩選驗證\n2. 8D Root Cause & Corrective Action Review 8D 真因與改善對策審查\n3. Target Closure & Follow-Up Schedule 結案與追蹤時程",
+        "--------------------------------------------------------------------",
+        "AGREED COMMITMENTS & MINUTES 會議結論與承諾:",
+        item.summary,
+        "====================================================================",
+        "HYD Manufacturing Company © All Rights Reserved"
+      ];
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "HYD_Agenda_" + item.supplier + "_" + item.date.slice(0, 10) + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderCommsTable() {
+      const db = getDB();
+      const supCtx = getSupplierContext(db);
+      const selectedSup = supCtx.isSupplier ? supCtx.supplierId : document.getElementById("filterCommSupplier").value;
+      const tbody = document.getElementById("commsTableBody");
+
+      const rows = db.comms.map(function (c, idx) {
+        return { item: c, origIdx: idx };
+      }).filter(function (entry) {
+        return selectedSup === "ALL" || entry.item.supplier === selectedSup;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">No communication records found 查無符合條件之品質會議紀錄。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (entry) {
+        const c = entry.item;
+        const supObj = db.suppliers.find(function (s) { return s.id === c.supplier; });
+        const supName = supObj ? supObj.name : c.supplier;
+        const agendaPreview = c.agenda ? '<div class="agenda-box"><strong>Agenda 議程:</strong><br>' + c.agenda.replace(/\n/g, "<br>") + '</div>' : "";
+
+        return (
+          "<tr>" +
+          "<td style='white-space:nowrap;'><strong>" + c.date + "</strong><br><span class='badge badge-purple' style='margin-top:4px;'>" + c.channel + "</span></td>" +
+          "<td><strong>" + c.supplier + "</strong><br><span style='font-size:11.5px; color:#475569;'>" + supName + "</span></td>" +
+          "<td><strong>" + c.topic + "</strong>" + agendaPreview + "</td>" +
+          "<td style='max-width:340px;'>" + c.summary + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button type='button' onclick='downloadAgenda(" + entry.origIdx + ")' class='btn btn-outline btn-sm' style='margin-bottom:5px; width:100%;'>Download Agenda 下載議程</button><br>" +
+            "<a href='print-scar-rtv.html?type=MEETING&idx=" + entry.origIdx + "' class='btn btn-dark btn-sm' style='width:100%;'>Print A4 列印正式單</a>" +
+          "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    initCommsPage();
   </script>
 </body>
 </html>

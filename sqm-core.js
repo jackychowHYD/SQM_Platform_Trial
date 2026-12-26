@@ -1,518 +1,542 @@
-// sqm-core.js — HYD Manufacturing Company | Self-Contained Enterprise Quality Core & SVG Charts
 const SQM_DB_KEY = "hyd_mfg_eqms_v4";
+const SQM_GH_CFG_KEY = "hyd_mfg_gh_sync_cfg_v1";
 
-const HYD_LOGO_SVG = `
-  <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
-    <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-`;
+const HYD_LOGO_SVG = '<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/><path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const ROLE_PERMS = {
+  QM: {
+    label: "Quality Manager 品質經理 (Admin)",
+    allowed: ["index.html", "dashboard.html", "intake.html", "docs-scar.html", "comms.html", "print-scar-rtv.html", "admin-qm.html"]
+  },
+  IQC: {
+    label: "IQC Receiving 進料檢驗員",
+    allowed: ["index.html", "dashboard.html", "intake.html", "docs-scar.html"]
+  },
+  PROD: {
+    label: "Production QC 產線品管員",
+    allowed: ["index.html", "dashboard.html", "intake.html", "docs-scar.html"]
+  },
+  AUDIT: {
+    label: "On-Site Auditor 駐廠稽核員",
+    allowed: ["index.html", "dashboard.html", "intake.html", "comms.html"]
+  },
+  SQR: {
+    label: "Supplier Portal 供應商代表 (SUP-001 · Read-Only 唯讀)",
+    supplierId: "SUP-001",
+    readOnly: true,
+    allowed: ["index.html", "dashboard.html", "intake.html", "docs-scar.html", "comms.html", "print-scar-rtv.html"]
+  }
+};
+
+function todayStr(offsetDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + (offsetDays || 0));
+  return d.toISOString().split("T")[0];
+}
 
 const DEFAULT_SQM_DB = {
   role: "QM",
+  loggedIn: true,
+  userId: "HYD-QM01",
+  lastUpdated: "2026-12-26T00:00:00Z",
+  users: [
+    { userId: "HYD-QM01", fullName: "Jacky Chow 周柏全 (Quality Manager)", role: "QM", passcode: "1234", supplierScope: "ALL", active: true },
+    { userId: "HYD-IQC02", fullName: "Kelvin Wong 黃家明 (IQC Inspector)", role: "IQC", passcode: "1234", supplierScope: "ALL", active: true },
+    { userId: "HYD-PQC03", fullName: "May Chan 陳美玲 (Production QC)", role: "PROD", passcode: "1234", supplierScope: "ALL", active: true },
+    { userId: "HYD-AUD04", fullName: "Simon Cheung 張志強 (Lead Auditor)", role: "AUDIT", passcode: "1234", supplierScope: "ALL", active: true },
+    { userId: "SUP-001-REP", fullName: "Li Wei 李偉 (Shenzhen Precision Metal)", role: "SQR", passcode: "1234", supplierScope: "SUP-001", active: true }
+  ],
   suppliers: [
-    { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd.", category: "CNC & Stamping", tier: "Strategic", baseAudit: 92 },
-    { id: "SUP-002", name: "Dongguan Apex Electronics Ltd.", category: "PCBA & Harness", tier: "Approved", baseAudit: 86 },
-    { id: "SUP-003", name: "Ningbo SinoPlast Molding Corp.", category: "Injection Molding", tier: "Conditional", baseAudit: 74 },
-    { id: "SUP-004", name: "Suzhou OptoTech Components", category: "Optical & Sensors", tier: "Strategic", baseAudit: 95 },
-    { id: "SUP-005", name: "Huizhou EverBright Packaging", category: "Cartons & Labels", tier: "Approved", baseAudit: 81 }
+    { id": "SUP-001", name: "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", category: "CNC & Stamping 五金沖壓", tier: "Strategic 策略夥伴", baseAudit: 92 },
+    { id: "SUP-002", name: "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司", category: "PCBA & Harness 電路板組裝", tier: "Approved 合格供應商", baseAudit: 86 },
+    { id: "SUP-003", name: "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司", category: "Injection Molding 精密射出", tier: "Conditional 條件合格", baseAudit: 74 },
+    { id: "SUP-004", name: "Suzhou OptoTech Components 蘇州光電元件科技", category: "Optical & Sensors 光學感測", tier: "Strategic 策略夥伴", baseAudit: 95 },
+    { id: "SUP-005", name: "Huizhou EverBright Packaging 惠州永輝包裝材料廠", category: "Cartons & Labels 包材標籤", tier: "Approved 合格供應商", baseAudit: 81 }
   ],
   events: [
-    { id: "EVT-1001", date: "2026-12-10", source: "IQC", supplier: "SUP-001", part: "PRT-108", lot: 500, defect: 0, category: "None", result: "Pass", notes: "Lot #20261210-A; Full CMM dimension check OK" },
-    { id: "EVT-1002", date: "2026-12-12", source: "Production QC", supplier: "SUP-002", part: "PCB-402", lot: 300, defect: 14, category: "Function", result: "Fail", notes: "Cold solder joint detected on J4 connector" },
-    { id: "EVT-1003", date: "2026-12-15", source: "IQC", supplier: "SUP-003", part: "HSG-210", lot: 1000, defect: 48, category: "Dimensional", result: "Fail", notes: "Warpage > 0.35mm on mounting boss" },
-    { id: "EVT-1004", date: "2026-12-18", source: "Customer Complaint", supplier: "SUP-003", part: "HSG-210", lot: 200, defect: 9, category: "Cosmetic", result: "Fail", notes: "Field RMA sink marks reported by EU client" },
-    { id: "EVT-1005", date: "2026-12-20", source: "IQC", supplier: "SUP-004", part: "SNS-901", lot: 400, defect: 0, category: "None", result: "Pass", notes: "Batch #OPT-882; CoA & RoHS verified" },
-    { id: "EVT-1006", date: "2026-12-22", source: "IQC", supplier: "SUP-005", part: "BOX-019", lot: 2000, defect: 12, category: "Packaging", result: "Fail", notes: "Barcode smudging on outer carton labels" }
+    { id: "EVT-1001", qcReportNo: "QCR-2026-1001", date: "2026-12-10", source: "IQC 進料檢驗", supplier: "SUP-001", part: "PRT-108", lot: 500, defect: 0, category: "None 無異常", result: "Pass", notes: "Lot #20261210-A; Full CMM dimension check OK 三次元全尺寸檢驗合格" },
+    { id: "EVT-1002", qcReportNo: "QCR-2026-1002", date: "2026-12-12", source: "Production QC 產線品管", supplier: "SUP-002", part: "PCB-402", lot: 300, defect: 14, category: "Function 功能失效", result: "Fail", notes: "Cold solder joint detected on J4 connector J4 連接器冷焊不良" },
+    { id: "EVT-1003", qcReportNo: "QCR-2026-1003", date: "2026-12-15", source: "IQC 進料檢驗", supplier: "SUP-003", part: "HSG-210", lot: 1000, defect: 48, category: "Dimensional 尺寸超差", result: "Fail", notes: "Warpage > 0.35mm on mounting boss 安裝柱翹曲超差" },
+    { id: "EVT-1004", qcReportNo: "QCR-2026-1004", date: "2026-12-18", source: "Customer Complaint 客戶客訴", supplier: "SUP-003", part: "HSG-210", lot: 200, defect: 9, category: "Cosmetic 外觀缺陷", result: "Fail", notes: "Field RMA sink marks reported by EU client 歐洲客戶退貨縮水痕跡" },
+    { id: "EVT-1005", qcReportNo: "QCR-2026-1005", date: "2026-12-20", source: "IQC 進料檢驗", supplier: "SUP-004", part: "SNS-901", lot: 400, defect: 0, category: "None 無異常", result: "Pass", notes: "Batch #OPT-882; CoA & RoHS verified 材質證明與環保規範合格" },
+    { id: "EVT-1006", qcReportNo: "QCR-2026-1006", date: "2026-12-22", source: "IQC 進料檢驗", supplier: "SUP-005", part: "BOX-019", lot: 2000, defect: 12, category: "Packaging 包裝標籤", result: "Fail", notes: "Barcode smudging on outer carton labels 外箱條碼印刷模糊" },
+    { id: "EVT-1007", qcReportNo: "QCR-2026-1007", date: "2026-12-24", source: "IQC 進料檢驗", supplier: "SUP-001", part: "PRT-108", lot: 600, defect: 18, category: "Dimensional 尺寸超差", result: "Fail", notes: "CNC chamfer depth out of tolerance by +0.12mm on 18 pcs 倒角深度超差" }
   ],
   audits: [
-    { id: "AUD-301", date: "2026-11-18", supplier: "SUP-001", type: "Annual QMS", score: 92, major: 0, minor: 2, notes: "ISO 9001:2015 compliant; strong SPC controls" },
-    { id: "AUD-302", date: "2026-11-25", supplier: "SUP-002", type: "Process Audit", score: 86, major: 0, minor: 4, notes: "AOI calibration log updated & verified" },
-    { id: "AUD-303", date: "2026-12-04", supplier: "SUP-003", type: "Process Audit", score: 74, major: 2, minor: 5, notes: "Mold temperature controller drift; follow-up required" },
-    { id: "AUD-304", date: "2026-12-09", supplier: "SUP-004", type: "Annual QMS", score: 95, major: 0, minor: 1, notes: "Benchmark cleanroom traceability" },
-    { id: "AUD-305", date: "2026-12-14", supplier: "SUP-005", type: "New Vendor", score: 81, major: 1, minor: 3, notes: "Ink adhesion rub-test added to outgoing QC" }
+    { id: "AUD-301", date: "2026-11-18", supplier: "SUP-001", type: "Annual QMS 年度稽核", score: 92, major: 0, minor: 2, notes: "ISO 9001:2026 compliant; strong SPC controls 符合標準且製程管制優良" },
+    { id: "AUD-302", date: "2026-11-25", supplier: "SUP-002", type: "Process Audit 製程稽核", score: 86, major: 0, minor: 4, notes: "AOI calibration log updated & verified 光學檢測校準紀錄已更新驗證" },
+    { id: "AUD-303", date: "2026-12-04", supplier: "SUP-003", type: "Process Audit 製程稽核", score: 74, major: 2, minor: 5, notes: "Mold temperature controller drift; follow-up required 模溫機溫控飄移需複查" },
+    { id: "AUD-304", date: "2026-12-09", supplier: "SUP-004", type: "Annual QMS 年度稽核", score: 95, major: 0, minor: 1, notes: "Benchmark cleanroom traceability 無塵室追溯性表現標竿" },
+    { "id": "AUD-305", date: "2026-12-14", supplier: "SUP-005", type: "New Vendor 新廠評鑑", score: 81, major: 1, minor: 3, notes: "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試" }
   ],
   scars: [
-    { id: "SCAR-001", linked: "EVT-1002 / RTV-201", supplier: "SUP-002", issueDate: "2026-12-12", dueDate: "2026-12-19", stage: 8, response: "D4: Reflow profile zone 4 temp low by 8°C. D5: Updated profile & added 100% AOI check.", status: "Closed-OnTime" },
-    { id: "SCAR-002", linked: "EVT-1003 / RTV-202", supplier: "SUP-003", issueDate: "2026-12-15", dueDate: "2026-12-22", stage: 4, response: "D3 Containment completed (1,200 pcs sorted). D4 5-Why on cooling channel blockage under review.", status: "Overdue" },
-    { id: "SCAR-003", linked: "EVT-1006 / RTV-203", supplier: "SUP-005", issueDate: "2026-12-22", dueDate: "2026-12-29", stage: 2, response: "Awaiting supplier D3 containment confirmation & thermal printhead replacement.", status: "Open" }
+    { id: "SCAR-001", linked: "EVT-1002 / RTV-201", supplier: "SUP-002", issueDate: "2026-12-12", dueDate: "2026-12-19", stage: 8, response: "D4: Reflow profile zone 4 temp low by 8C. D5: Updated profile & added 100% AOI check. 回焊爐溫區調整並增設全檢", status: "Closed-OnTime" },
+    { id: "SCAR-002", linked: "EVT-1003 / RTV-202", supplier: "SUP-003", issueDate: "2026-12-15", dueDate: "2026-12-22", stage: 4, response: "D3 Containment completed (1,200 pcs sorted). D4 5-Why on cooling channel blockage under review. 圍堵全檢完成，冷卻水路堵塞原因審核中", status: "Overdue" },
+    { id: "SCAR-003", linked: "EVT-1006 / RTV-203", supplier: "SUP-005", issueDate: "2026-12-22", dueDate: "2026-12-29", stage: 2, response: "Awaiting supplier D3 containment confirmation & thermal printhead replacement. 等待供應商圍堵確認與更換列印頭", status": "Open" },
+    { id: "SCAR-004", linked: "EVT-1007 (QCR-2026-1007) / RTV-204", supplier: "SUP-001", issueDate: "2026-12-24", dueDate: "2026-12-31", stage: 2, response: "D3 Containment completed (600 pcs sorted). CNC tool offset 5-Why root cause under review. 庫存全檢完成，刀具補正真因分析審查中", status: "Open" }
   ],
   rtvs: [
     { rtvNo: "RTV-201", linkedEvent: "EVT-1002", supplier: "SUP-002", partQty: "PCB-402 / 14 pcs", issueDate: "2026-12-12", status: "RMA Closed" },
     { rtvNo: "RTV-202", linkedEvent: "EVT-1003", supplier: "SUP-003", partQty: "HSG-210 / 48 pcs", issueDate: "2026-12-15", status: "RMA Issued" },
-    { rtvNo: "RTV-203", linkedEvent: "EVT-1006", supplier: "SUP-005", partQty: "BOX-019 / 12 pcs", issueDate: "2026-12-22", status: "Pending RMA" }
+    { rtvNo: "RTV-203", linkedEvent: "EVT-1006", supplier: "SUP-005", partQty: "BOX-019 / 12 pcs", issueDate: "2026-12-22", status: "Pending RMA" },
+    { rtvNo: "RTV-204", linkedEvent: "EVT-1007", supplier: "SUP-001", partQty: "PRT-108 / 18 pcs", issueDate: "2026-12-24", status: "Pending RMA" }
   ],
   docs: [
-    { id: "DOC-01", code: "DWG-PRT-108", title: "CNC Housing Mechanical Drawing", rev: "Rev C", supplier: "SUP-001", updated: "2026-12-01" },
-    { id: "DOC-02", code: "SPEC-PCB-402", title: "IPC-A-610 Class 2 Soldering Standard", rev: "Rev B", supplier: "SUP-002", updated: "2026-12-05" },
-    { id: "DOC-03", code: "CTQ-HSG-210", title: "Injection Molding Critical-to-Quality Spec", rev: "Rev D", supplier: "SUP-003", updated: "2026-12-16" },
-    { id: "DOC-04", code: "SOP-QA-HYD-001", title: "HYD Manufacturing Supplier Quality Manual", rev: "Rev 4.0", supplier: "ALL", updated: "2026-12-20" }
+    { id: "DOC-01", code: "DWG-108 Rev C", title: "CNC Aluminum Housing Tolerance Spec 鋁合金外殼公差圖面", rev: "Rev C", supplier: "SUP-001", updated: "2026-11-15" },
+    { id: "DOC-02", code: "WI-PCBA-04", title: "IPC-A-610 Class 3 Soldering Standard 焊點允收標準作業書", rev: "Rev B", supplier: "SUP-002", updated: "2026-12-01" },
+    { id: "DOC-03", code: "SPEC-MOLD-09", title: "ABS Resin Drying & Gate Cosmetic Criteria 塑膠烘料與外觀規範", rev: "Rev D", supplier: "SUP-003", updated: "2026-12-16" },
+    { id: "DOC-04", code: "SOP-QA-HYD-001", title: "HYD Manufacturing ISO 9001:2026 SQM Manual 供應商品質管理手冊", rev: "v5.0", supplier: "ALL 全部供應商", updated: "2026-12-20" }
   ],
   comms: [
-    { date: "2026-12-16 14:30", supplier: "SUP-003", channel: "Video Conference (Teams)", topic: "SCAR-002 D3 Containment & Warpage Review", summary: "Vendor agreed to 100% flatness gauge sorting before shipment; updated PFMEA and cooling maintenance log due Friday." },
-    { date: "2026-12-19 10:15", supplier: "SUP-002", channel: "Phone Call", topic: "SCAR-001 Verification & Closure", summary: "Verified 3 consecutive lots of PCB-402 with zero solder defects. Approved SCAR-001 closure." },
-    { date: "2026-12-23 16:00", supplier: "SUP-005", channel: "On-Site Review", topic: "RTV-203 Barcode Print Quality", summary: "Audited thermal transfer ribbon tension; supplier switching to high-durability resin ribbon for BOX-019." }
+    { date: "2026-12-16 14:30", supplier: "SUP-003", channel: "Video Conference 視訊會議", topic: "SCAR-002 Warpage Containment Review 翹曲異常圍堵會議", summary: "Reviewed 1,200 pcs sorting progress; vendor to submit mold cooling pressure log by 18:00. 已確認 1,200 件篩選進度，供應商需於今日 18:00 前提交冷卻水壓紀錄。" },
+    { date: "2026-12-19 10:00", supplier: "SUP-002", channel: "On-Site Review 現場檢討會", "topic": "SCAR-001 8D Verification Closure 8D 改善驗證結案會議", summary: "Verified reflow thermal profile and 3 consecutive defect-free lots; SCAR-001 approved closed. 已驗證回焊爐溫曲線及連續三批零不良，核准 SCAR-001 結案。" },
+    { date: "2026-12-25 11:00", supplier: "SUP-001", channel: "Video Conference 視訊會議", topic: "SCAR-004 CNC Chamfer Tolerance Containment Review 倒角公差異常檢討會議", summary: "Verified 600 pcs sorting isolation; SUP-001 to submit updated CNC tool-wear check sheet by Dec 28. 已確認 600 件庫存隔離全檢，供應商需於 12 月 28 日前提交新版刀具磨耗點檢表。" }
   ]
 };
 
-function getDB() {
-  const raw = localStorage.getItem(SQM_DB_KEY);
-  if (!raw) {
-    localStorage.setItem(SQM_DB_KEY, JSON.stringify(DEFAULT_SQM_DB));
-    return JSON.parse(JSON.stringify(DEFAULT_SQM_DB));
+// =========================================================
+// GITHUB REPOSITORY JSON SYNC ADAPTER (OPTION 1 FIELD TEST)
+// =========================================================
+function getGitHubSyncConfig() {
+  let cfg = { owner: "", repo: "SQM_Platform_Trial", branch: "main", path: "sqm_db.json", token: "" };
+  try {
+    const raw = localStorage.getItem(SQM_GH_CFG_KEY);
+    if (raw) cfg = Object.assign(cfg, JSON.parse(raw));
+  } catch (e) {}
+
+  // Auto-detect GitHub owner & repo if hosted on *.github.io/<repo>/
+  if (!cfg.owner && window.location.hostname.endsWith(".github.io")) {
+    cfg.owner = window.location.hostname.split(".")[0];
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    if (pathParts.length > 0) cfg.repo = pathParts[0];
   }
-  return JSON.parse(raw);
+  return cfg;
+}
+
+function saveGitHubSyncConfig(cfg) {
+  try {
+    localStorage.setItem(SQM_GH_CFG_KEY, JSON.stringify(cfg));
+  } catch (e) {}
+}
+
+function updateSyncStatusBadge(text, isCloud) {
+  const el = document.getElementById("hydSyncBadge");
+  if (!el) return;
+  el.textContent = text;
+  el.style.background = isCloud ? "#d1fae5" : "#f1f5f9";
+  el.style.color = isCloud ? "#065f46" : "#475569";
+  el.style.borderColor = isCloud ? "#a7f3d0" : "#cbd5e1";
+}
+
+function utf8ToBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function base64ToUtf8(b64) {
+  return decodeURIComponent(escape(atob(b64.replace(/\s/g, ""))));
+}
+
+async function pullRemoteSqmDb(silent) {
+  const cfg = getGitHubSyncConfig();
+  const isHttp = window.location.protocol.indexOf("http") === 0;
+  let remoteData = null;
+
+  try {
+    if (cfg.owner && cfg.repo && cfg.token) {
+      const apiUrl = "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + "/contents/" + cfg.path + "?ref=" + encodeURIComponent(cfg.branch || "main") + "&t=" + Date.now();
+      const res = await fetch(apiUrl, {
+        headers: {
+          "Authorization": "Bearer " + cfg.token,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (res.ok) {
+        const meta = await res.json();
+        remoteData = JSON.parse(base64ToUtf8(meta.content));
+      }
+    } else if (isHttp) {
+      const res = await fetch("./" + cfg.path + "?t=" + Date.now());
+      if (res.ok) {
+        remoteData = await res.json();
+      }
+    }
+
+    if (remoteData && Array.isArray(remoteData.suppliers)) {
+      const localCurrent = getDB();
+      // Preserve current browser's active user session while updating shared business records
+      remoteData.role = localCurrent.role;
+      remoteData.userId = localCurrent.userId;
+      remoteData.loggedIn = localCurrent.loggedIn;
+      localStorage.setItem(SQM_DB_KEY, JSON.stringify(remoteData));
+      updateSyncStatusBadge(cfg.token ? "☁️ GitHub Read/Write Synced" : "☁️ GitHub JSON Loaded", true);
+      if (!silent) {
+        window.location.reload();
+      }
+      return true;
+    }
+  } catch (e) {
+    updateSyncStatusBadge("💾 Local Cache Mode", false);
+  }
+  return false;
+}
+
+async function pushRemoteSqmDb(dbSnapshot) {
+  const cfg = getGitHubSyncConfig();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    updateSyncStatusBadge("💾 Saved Locally (No GH Token)", false);
+    return false;
+  }
+
+  updateSyncStatusBadge("⏳ Syncing to GitHub...", true);
+  const apiUrl = "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) + "/contents/" + cfg.path;
+  const branch = cfg.branch || "main";
+
+  try {
+    // 1. Fetch latest file SHA first so concurrent edits never fail with 409 conflict
+    let currentSha = null;
+    const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch) + "&t=" + Date.now(), {
+      headers: {
+        "Authorization": "Bearer " + cfg.token,
+        "Accept": "application/vnd.github+json"
+      }
+    });
+    if (getRes.ok) {
+      const meta = await getRes.json();
+      currentSha = meta.sha;
+    }
+
+    const payload = Object.assign({}, dbSnapshot, { lastUpdated: new Date().toISOString() });
+    const bodyObj = {
+      message: "SQM Update by " + (dbSnapshot.userId || "HYD-Staff") + " (" + todayStr(0) + ")",
+      content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+      branch: branch
+    };
+    if (currentSha) bodyObj.sha = currentSha;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + cfg.token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(bodyObj)
+    });
+
+    if (putRes.ok) {
+      updateSyncStatusBadge("☁️ Synced to GitHub", true);
+      return true;
+    } else {
+      updateSyncStatusBadge("⚠️ GitHub Sync Error (" + putRes.status + ")", false);
+      return false;
+    }
+  } catch (err) {
+    updateSyncStatusBadge("⚠️ Offline / Local Saved", false);
+    return false;
+  }
+}
+
+function openGitHubSyncModal() {
+  let modal = document.getElementById("hydGhSyncModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "hydGhSyncModal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML =
+      '<div style="background:#ffffff;border-radius:14px;max-width:520px;width:100%;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.25);">' +
+        '<div style="background:#0f172a;color:#ffffff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">' +
+          '<strong style="font-size:15px;">☁️ GitHub Repository Data Sync (Option 1 Field Test)</strong>' +
+          '<button type="button" onclick="document.getElementById(\'hydGhSyncModal\').style.display=\'none\'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div style="padding:18px 20px;font-size:12.5px;color:#334155;line-height:1.5;">' +
+          '<p style="margin-bottom:12px;">Enter your GitHub repository details and Fine-Grained Personal Access Token (with <strong>Contents: Read &amp; Write</strong> permission) so all inspections, SCARs, and users sync across PCs &amp; phones via <code>sqm_db.json</code>.</p>' +
+          '<div class="form-grid-2">' +
+            '<div><label class="form-label">GitHub Username / Owner</label><input id="ghCfgOwner" type="text" class="form-control" placeholder="e.g., jackychow" /></div>' +
+            '<div><label class="form-label">Repository Name</label><input id="ghCfgRepo" type="text" class="form-control" placeholder="SQM_Platform_Trial" /></div>' +
+          '</div>' +
+          '<div class="form-grid-2">' +
+            '<div><label class="form-label">Branch</label><input id="ghCfgBranch" type="text" class="form-control" value="main" /></div>' +
+            '<div><label class="form-label">Database JSON File</label><input id="ghCfgPath" type="text" class="form-control" value="sqm_db.json" /></div>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">GitHub Personal Access Token (Stored only in this browser)</label>' +
+            '<input id="ghCfgToken" type="password" class="form-control" placeholder="github_pat_..." />' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" onclick="applyGitHubSyncSettings()" class="btn btn-blue" style="flex:1;">Save &amp; Sync Now 儲存並立即同步</button>' +
+            '<button type="button" onclick="pullRemoteSqmDb(false)" class="btn btn-emerald">Pull Latest 拉取最新資料</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+  const cfg = getGitHubSyncConfig();
+  document.getElementById("ghCfgOwner").value = cfg.owner || "";
+  document.getElementById("ghCfgRepo").value = cfg.repo || "SQM_Platform_Trial";
+  document.getElementById("ghCfgBranch").value = cfg.branch || "main";
+  document.getElementById("ghCfgPath").value = cfg.path || "sqm_db.json";
+  document.getElementById("ghCfgToken").value = cfg.token || "";
+  modal.style.display = "flex";
+}
+
+async function applyGitHubSyncSettings() {
+  const cfg = {
+    owner: document.getElementById("ghCfgOwner").value.trim(),
+    repo: document.getElementById("ghCfgRepo").value.trim() || "SQM_Platform_Trial",
+    branch: document.getElementById("ghCfgBranch").value.trim() || "main",
+    path: document.getElementById("ghCfgPath").value.trim() || "sqm_db.json",
+    token: document.getElementById("ghCfgToken").value.trim()
+  };
+  saveGitHubSyncConfig(cfg);
+  document.getElementById("hydGhSyncModal").style.display = "none";
+  const pulled = await pullRemoteSqmDb(false);
+  if (!pulled && cfg.token) {
+    await pushRemoteSqmDb(getDB());
+  }
+}
+
+// =========================================================
+// CORE STATE & NAVIGATION FUNCTIONS
+// =========================================================
+function syncRoleFromUrl(db) {
+  const params = new URLSearchParams(window.location.search);
+  const urlRole = params.get("role");
+  const urlUser = params.get("user");
+  if (urlRole && ROLE_PERMS[urlRole]) {
+    db.role = urlRole;
+    db.loggedIn = true;
+    if (urlUser) db.userId = urlUser;
+    try {
+      localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+    } catch (e) {}
+  }
+  return db;
+}
+
+function getDB() {
+  let db;
+  try {
+    const raw = localStorage.getItem(SQM_DB_KEY);
+    if (!raw) {
+      db = JSON.parse(JSON.stringify(DEFAULT_SQM_DB));
+      localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+    } else {
+      db = Object.assign({}, DEFAULT_SQM_DB, JSON.parse(raw));
+      if (!Array.isArray(db.users) || !db.users.length) {
+        db.users = JSON.parse(JSON.stringify(DEFAULT_SQM_DB.users));
+      }
+    }
+  } catch (e) {
+    db = JSON.parse(JSON.stringify(DEFAULT_SQM_DB));
+  }
+  return syncRoleFromUrl(db);
 }
 
 function saveDB(db) {
-  localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+  try {
+    localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+  } catch (e) {}
+  // Asynchronously push updated JSON to GitHub repo if PAT is configured
+  pushRemoteSqmDb(db);
 }
 
-function resetSQMDemo() {
-  if (confirm("Reset all HYD Manufacturing Company demo records back to factory defaults?")) {
-    localStorage.setItem(SQM_DB_KEY, JSON.stringify(DEFAULT_SQM_DB));
-    window.location.reload();
+function withRoleQuery(href, db) {
+  const state = db || getDB();
+  if (!href || href.indexOf("http") === 0 || href.indexOf("#") === 0) return href;
+  const hashParts = href.split("#");
+  const baseParts = hashParts[0].split("?");
+  const params = new URLSearchParams(baseParts[1] || "");
+  if (state.role && ROLE_PERMS[state.role]) params.set("role", state.role);
+  if (state.userId) params.set("user", state.userId);
+  const qs = params.toString();
+  return baseParts[0] + (qs ? "?" + qs : "") + (hashParts[1] ? "#" + hashParts[1] : "");
+}
+
+function getSupplierContext(db) {
+  const state = db || getDB();
+  const isSupplier = state.role === "SQR";
+  let boundSup = "SUP-001";
+  if (isSupplier && Array.isArray(state.users)) {
+    const found = state.users.find(function (u) { return u.userId === state.userId; });
+    if (found && found.supplierScope && found.supplierScope !== "ALL") {
+      boundSup = found.supplierScope;
+    }
   }
+  return { isSupplier: isSupplier, isReadOnly: isSupplier, supplierId: isSupplier ? boundSup : null };
 }
 
-function todayStr(offsetDays = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().split("T")[0];
+function normalizePageName(href) {
+  return String(href || "").split("?")[0].split("#")[0].split("/").pop() || "index.html";
 }
 
-function computeSupplierMetrics(db) {
-  return db.suppliers.map(sup => {
-    const supEvents = db.events.filter(e => e.supplier === sup.id && e.source !== "Customer Complaint");
-    const passCount = supEvents.filter(e => e.result === "Pass").length;
-    const inspScore = supEvents.length ? Math.round((passCount / supEvents.length) * 100) : 100;
-
-    const supAudits = db.audits.filter(a => a.supplier === sup.id);
-    const auditScore = supAudits.length ? supAudits[supAudits.length - 1].score : sup.baseAudit;
-
-    const complaints = db.events.filter(e => e.supplier === sup.id && e.source === "Customer Complaint").length;
-    const complaintScore = Math.max(0, 100 - complaints * 25);
-
-    const supScars = db.scars.filter(s => s.supplier === sup.id);
-    let scarScore = 100;
-    if (supScars.length > 0) {
-      const overdue = supScars.filter(s => s.status === "Overdue").length;
-      const open = supScars.filter(s => s.status === "Open" || s.status === "In Review").length;
-      scarScore = Math.max(0, 100 - overdue * 40 - open * 15);
-    }
-
-    const composite = Math.round(
-      inspScore * 0.40 +
-      auditScore * 0.25 +
-      complaintScore * 0.20 +
-      scarScore * 0.15
-    );
-
-    let grade = "D", badgeClass = "badge-rose";
-    if (composite >= 90) { grade = "A"; badgeClass = "badge-emerald"; }
-    else if (composite >= 80) { grade = "B"; badgeClass = "badge-blue"; }
-    else if (composite >= 70) { grade = "C"; badgeClass = "badge-amber"; }
-
-    return {
-      ...sup,
-      inspScore,
-      auditScore,
-      complaintScore,
-      scarScore,
-      composite,
-      grade,
-      badgeClass,
-      openScars: supScars.filter(s => s.status !== "Closed-OnTime").length
-    };
-  });
+function signOutToHome() {
+  const db = getDB();
+  db.loggedIn = false;
+  try {
+    localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+  } catch (e) {}
+  window.location.href = "index.html?logout=1";
 }
 
-// Injects 100% self-contained CSS so layout & sidebar work identically on ALL pages without external CDNs
-function injectHYDStyles() {
-  if (document.getElementById("hydMasterStyles")) return;
+function guardRoleLink(event, targetHref) {
+  const db = getDB();
+  const cfg = ROLE_PERMS[db.role] || ROLE_PERMS.QM;
+  const cleanPage = normalizePageName(targetHref);
+  if (cfg.allowed.indexOf(cleanPage) === -1) {
+    if (event) event.preventDefault();
+    alert("Access Denied 權限不足: " + cfg.label);
+    return false;
+  }
+  if (event && event.currentTarget && event.currentTarget.tagName === "A") {
+    event.currentTarget.href = withRoleQuery(targetHref, db);
+  }
+  return true;
+}
+
+function injectSharedStyles() {
+  if (document.getElementById("hyd-shared-css")) return;
+  const cssRules = [
+    "* { box-sizing: border-box; margin: 0; padding: 0; }",
+    "body { font-family: 'Times New Roman', '標楷體', 'DFKai-SB', Georgia, serif; background-color: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }",
+    "a { text-decoration: none; color: inherit; }",
+    "button, input, select, textarea { font-family: 'Times New Roman', '標楷體', 'DFKai-SB', Georgia, serif; }",
+    ".hyd-sidebar { width: 268px; background: #0f172a; color: #ffffff; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid #1e293b; }",
+    ".hyd-brand { padding: 18px 20px; background: #020617; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 12px; }",
+    ".hyd-brand-logo { width: 42px; height: 42px; flex-shrink: 0; }",
+    ".hyd-brand-title { font-size: 13.5px; font-weight: 800; line-height: 1.35; }",
+    ".hyd-brand-sub { font-size: 10.5px; color: #38bdf8; margin-top: 3px; font-weight: 700; }",
+    ".hyd-nav-group { padding: 14px 12px; flex: 1; }",
+    ".hyd-nav-section { font-size: 10.5px; font-weight: 800; color: #64748b; padding: 6px 10px 8px; }",
+    ".hyd-nav-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; margin-bottom: 5px; border-radius: 8px; font-size: 13px; color: #cbd5e1; }",
+    ".hyd-nav-link:hover { background: #1e293b; color: #ffffff; }",
+    ".hyd-nav-link.active { background: #2563eb; color: #ffffff; font-weight: 700; }",
+    ".hyd-nav-link.locked { opacity: 0.45; cursor: not-allowed; }",
+    ".hyd-sidebar-footer { padding: 14px 18px; border-top: 1px solid #1e293b; font-size: 11px; color: #94a3b8; line-height: 1.5; }",
+    ".hyd-main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }",
+    ".hyd-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }",
+    ".hyd-page-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }",
+    ".hyd-role-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }",
+    ".hyd-role-badge { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }",
+    ".hyd-role-badge.ro { background: #fef3c7; color: #92400e; border-color: #fde68a; }",
+    ".hyd-sync-badge { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer; }",
+    ".hyd-signout-btn { border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }",
+    ".hyd-container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 20px 24px; }",
+    ".hyd-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); overflow: hidden; margin-bottom: 20px; }",
+    ".hyd-card-pad { padding: 20px 22px; }",
+    ".hyd-card-header { background: #0f172a; color: #ffffff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }",
+    ".hyd-card-header h2, .hyd-card-header h3 { font-size: 15px; font-weight: 800; }",
+    ".hyd-card-header p { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }",
+    ".table-wrap { width: 100%; overflow-x: auto; }",
+    ".hyd-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }",
+    ".hyd-table th { background: #f8fafc; color: #475569; font-weight: 800; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }",
+    ".hyd-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; line-height: 1.45; }",
+    ".hyd-table tr:hover td { background: #f8fafc; }",
+    ".form-group { margin-bottom: 14px; }",
+    ".form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }",
+    ".form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }",
+    ".form-label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }",
+    ".form-control { width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; color: #0f172a; background: #ffffff; }",
+    ".btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; }",
+    ".btn-sm { padding: 5px 10px; font-size: 11.5px; }",
+    ".btn-blue { background: #2563eb; color: #ffffff; }",
+    ".btn-emerald { background: #059669; color: #ffffff; }",
+    ".btn-amber { background: #d97706; color: #ffffff; }",
+    ".btn-purple { background: #7c3aed; color: #ffffff; }",
+    ".btn-rose { background: #e11d48; color: #ffffff; }",
+    ".btn-dark { background: #0f172a; color: #ffffff; }",
+    ".btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }",
+    ".badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }",
+    ".badge-emerald { background: #d1fae5; color: #065f46; }",
+    ".badge-blue { background: #dbeafe; color: #1e40af; }",
+    ".badge-amber { background: #fef3c7; color: #92400e; }",
+    ".badge-rose { background: #ffe4e6; color: #9f1239; }",
+    ".badge-purple { background: #ede9fe; color: #5b21b6; }",
+    ".hyd-footer { background: #ffffff; border-top: 1px solid #e2e8f0; padding: 14px 24px; margin-top: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #64748b; }",
+    "@media (max-width: 960px) { body { flex-direction: column; } .hyd-sidebar { width: 100%; } .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } }",
+    "@media print { .hyd-sidebar, .hyd-topbar, .hyd-footer, .no-print { display: none !important; } body { background: #ffffff; display: block; } }"
+  ];
   const style = document.createElement("style");
-  style.id = "hydMasterStyles";
-  style.textContent = `
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
-    }
-    a { text-decoration: none; color: inherit; }
-
-    /* LEFT SIDEBAR (IDENTICAL ACROSS ALL PAGES) */
-    .hyd-sidebar {
-      width: 260px;
-      background: #020617;
-      color: #94a3b8;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
-      border-right: 1px solid #1e293b;
-    }
-    .hyd-brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 20px;
-      border-bottom: 1px solid #1e293b;
-      background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-    }
-    .hyd-brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
-    .hyd-brand-title { color: #ffffff; font-weight: 800; font-size: 13px; line-height: 1.3; }
-    .hyd-brand-sub { color: #38bdf8; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; margin-top: 2px; }
-    .hyd-brand-cn { color: #94a3b8; font-size: 10px; margin-top: 1px; }
-    .hyd-nav-section { padding: 18px 12px; }
-    .hyd-nav-heading {
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1px; color: #64748b; padding: 0 10px 8px;
-    }
-    .hyd-nav-link {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 10px; margin-bottom: 6px;
-      border-left: 3px solid transparent; transition: background 0.15s;
-    }
-    .hyd-nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
-    .hyd-nav-link.active {
-      background: rgba(37, 99, 235, 0.22);
-      border-left-color: #38bdf8;
-      color: #ffffff;
-    }
-    .hyd-nav-icon {
-      width: 30px; height: 30px; border-radius: 8px; background: #0f172a;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; color: #38bdf8; flex-shrink: 0;
-    }
-    .hyd-nav-link.active .hyd-nav-icon { background: #2563eb; color: #ffffff; }
-    .hyd-nav-title { font-size: 12px; font-weight: 700; color: #e2e8f0; }
-    .hyd-nav-link.active .hyd-nav-title { color: #ffffff; }
-    .hyd-nav-desc { font-size: 10px; color: #94a3b8; }
-    .hyd-sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 11px; }
-    .hyd-weight-box {
-      background: #0f172a; border: 1px solid #1e293b;
-      border-radius: 10px; padding: 12px; margin-bottom: 10px;
-    }
-    .hyd-weight-row { display: flex; justify-content: space-between; margin-top: 5px; }
-    .hyd-copyright { text-align: center; font-size: 10px; color: #64748b; }
-
-    /* MAIN WORKSPACE & TOPBAR */
-    .hyd-main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .hyd-topbar {
-      background: #ffffff; border-bottom: 1px solid #e2e8f0;
-      padding: 14px 24px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 12px;
-      position: sticky; top: 0; z-index: 20;
-    }
-    .hyd-topbar-left { display: flex; align-items: center; gap: 12px; }
-    .hyd-topbar-title { font-size: 17px; font-weight: 800; color: #0f172a; }
-    .hyd-topbar-sub { font-size: 12px; color: #64748b; }
-    .hyd-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .hyd-home-btn {
-      background: #0f172a; color: #ffffff; padding: 7px 13px;
-      border-radius: 9px; font-size: 12px; font-weight: 700; display: inline-block;
-    }
-    .hyd-home-btn:hover { background: #1d4ed8; }
-    .hyd-role-pill {
-      background: #f1f5f9; border: 1px solid #cbd5e1;
-      border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600;
-    }
-    .hyd-role-pill select { border: none; background: transparent; font-weight: 700; color: #0f172a; outline: none; }
-
-    .hyd-container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px; }
-    .hyd-card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 22px; overflow: hidden;
-    }
-    .hyd-card-pad { padding: 22px; }
-    .hyd-card-header {
-      background: #0f172a; color: #ffffff; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .hyd-card-header h2, .hyd-card-header h3 { font-size: 14px; font-weight: 800; }
-    .hyd-card-header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-
-    /* BUTTONS & BADGES */
-    .btn {
-      display: inline-block; padding: 8px 14px; border-radius: 9px;
-      font-size: 12px; font-weight: 700; cursor: pointer; border: none;
-    }
-    .btn-blue { background: #2563eb; color: #ffffff; }
-    .btn-blue:hover { background: #1d4ed8; }
-    .btn-emerald { background: #059669; color: #ffffff; }
-    .btn-emerald:hover { background: #047857; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
-    .btn-purple { background: #7c3aed; color: #ffffff; }
-    .btn-dark { background: #0f172a; color: #ffffff; }
-    .btn-dark:hover { background: #334155; }
-    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
-
-    .badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .badge-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-    .badge-purple { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
-
-    /* TABLES & FORMS */
-    .table-wrap { overflow-x: auto; width: 100%; }
-    table.hyd-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
-    table.hyd-table th {
-      background: #f8fafc; border-bottom: 1px solid #e2e8f0;
-      padding: 11px 14px; font-size: 10.5px; font-weight: 800;
-      text-transform: uppercase; color: #475569;
-    }
-    table.hyd-table td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    table.hyd-table tr:hover td { background: #f8fafc; }
-
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    .form-control {
-      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1;
-      border-radius: 9px; font-size: 12.5px; background: #ffffff; color: #0f172a;
-    }
-    .form-control:focus { outline: none; border-color: #2563eb; }
-
-    @media (max-width: 1024px) {
-      body { flex-direction: column; }
-      .hyd-sidebar { width: 100%; }
-      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
-    }
-    @media print {
-      .no-print, .hyd-sidebar, .hyd-topbar { display: none !important; }
-      body { display: block; background: #ffffff; }
-    }
-  `;
+  style.id = "hyd-shared-css";
+  style.textContent = cssRules.join("\n");
   document.head.appendChild(style);
 }
 
-// Mounts identical Left Navigation Panel & Top Header on every webpage
-function mountCorporateChrome(activePage, pageSubtitle, onRoleChanged) {
-  injectHYDStyles();
+function mountCorporateChrome(activePage, pageTitle) {
+  injectSharedStyles();
+  const db = getDB();
+  const currentRole = ROLE_PERMS[db.role] ? db.role : "QM";
+  const perm = ROLE_PERMS[currentRole];
+  const supCtx = getSupplierContext(db);
+  const cleanActivePage = normalizePageName(activePage);
+  const ghCfg = getGitHubSyncConfig();
 
-  const navItems = [
-    { id: "index.html", num: "0", title: "HYD Home Page", sub: "公司簡介與系統入口總覽" },
-    { id: "dashboard.html", num: "1", title: "1. KPI Dashboard", sub: "戰情儀表板與績效總覽" },
-    { id: "intake.html", num: "2", title: "2. QA / Audit Intake", sub: "檢驗異常與現場稽核輸入" },
-    { id: "docs-scar.html", num: "3", title: "3. Docs, RTV & SCAR", sub: "文件分享、退貨與矯正追蹤" },
-    { id: "comms.html", num: "4", title: "4. Quality Comms", sub: "視訊會議與品質溝通紀錄" },
-    { id: "print-scar-rtv.html", num: "5", title: "5. Print A4 Forms", sub: "列印正式 SCAR / RTV PDF" }
-  ];
-
-  const sidebarEl = document.getElementById("sidebarMount");
-  if (sidebarEl) {
-    sidebarEl.className = "hyd-sidebar no-print";
-    sidebarEl.innerHTML = `
-      <div>
-        <a href="index.html" class="hyd-brand-box">
-          <div class="hyd-brand-logo">${HYD_LOGO_SVG}</div>
-          <div>
-            <div class="hyd-brand-title">HYD Manufacturing Company</div>
-            <div class="hyd-brand-sub">EST. 1984 · PRECISION & QUALITY</div>
-            <div class="hyd-brand-cn">供應商品質管理數位平台</div>
-          </div>
-        </a>
-
-        <nav class="hyd-nav-section">
-          <div class="hyd-nav-heading">Corporate Portal 系統導覽</div>
-          ${navItems.map(item => `
-            <a href="${item.id}" class="hyd-nav-link ${item.id === activePage ? "active" : ""}">
-              <div class="hyd-nav-icon">${item.num}</div>
-              <div>
-                <div class="hyd-nav-title">${item.title}</div>
-                <div class="hyd-nav-desc">${item.sub}</div>
-              </div>
-            </a>
-          `).join("")}
-        </nav>
-      </div>
-
-      <div class="hyd-sidebar-footer">
-        <div class="hyd-weight-box">
-          <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">KPI Weighting 權重 (ISO 9001)</div>
-          <div class="hyd-weight-row"><span>IQC / Prod QC</span><strong style="color:#60a5fa;">40%</strong></div>
-          <div class="hyd-weight-row"><span>Factory Audit</span><strong style="color:#34d399;">25%</strong></div>
-          <div class="hyd-weight-row"><span>Cust. Complaints</span><strong style="color:#c084fc;">20%</strong></div>
-          <div class="hyd-weight-row"><span>SCAR On-Time</span><strong style="color:#fbbf24;">15%</strong></div>
-        </div>
-        <div class="hyd-copyright">HYD Manufacturing Company © All Rights Reserved</div>
-      </div>
-    `;
-  }
-
-  const headerEl = document.getElementById("headerMount");
-  if (headerEl) {
-    const db = getDB();
-    headerEl.className = "hyd-topbar no-print";
-    headerEl.innerHTML = `
-      <a href="index.html" class="hyd-topbar-left">
-        <div style="width:38px; height:38px; flex-shrink:0;">${HYD_LOGO_SVG}</div>
-        <div>
-          <div class="hyd-topbar-title">HYD Manufacturing Company</div>
-          <div class="hyd-topbar-sub">${pageSubtitle}</div>
-        </div>
-      </a>
-
-      <div class="hyd-topbar-actions">
-        ${activePage !== "index.html" ? `<a href="index.html" class="hyd-home-btn">← HYD Home</a>` : ""}
-        <div class="hyd-role-pill">
-          Role:
-          <select id="globalRoleSelect">
-            <option value="QM">Quality Manager 品質經理</option>
-            <option value="IQC">IQC Receiving 進料檢驗</option>
-            <option value="PROD">Production QC 產線品管</option>
-            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
-            <option value="SQR">Supplier SQR (SUP-001)</option>
-          </select>
-        </div>
-        <div id="headerExtraActions" style="display:flex; gap:8px;"></div>
-      </div>
-    `;
-
-    const sel = document.getElementById("globalRoleSelect");
-    sel.value = db.role || "QM";
-    sel.addEventListener("change", () => {
-      const latest = getDB();
-      latest.role = sel.value;
-      saveDB(latest);
-      if (typeof onRoleChanged === "function") onRoleChanged();
-    });
-  }
-}
-
-// ==================== NATIVE SVG CHARTS (WORKS 100% OFFLINE WITHOUT CHART.JS) ====================
-function renderSVGBarChart(containerId, metrics) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const W = 440, H = 220, padL = 36, padB = 30, padT = 18, padR = 16;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const count = metrics.length || 1;
-  const slotW = plotW / count;
-  const barW = Math.min(34, slotW * 0.55);
-
-  let gridLines = "";
-  [0, 25, 50, 75, 100].forEach(val => {
-    const y = padT + plotH - (val / 100) * plotH;
-    gridLines += `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
-      <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val}</text>
-    `;
-  });
-
-  // Target 85 line
-  const targetY = padT + plotH - (85 / 100) * plotH;
-  const targetLine = `<line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-
-  let bars = "";
-  metrics.forEach((m, i) => {
-    const x = padL + i * slotW + (slotW - barW) / 2;
-    const h = (m.composite / 100) * plotH;
-    const y = padT + plotH - h;
-    const color = m.composite >= 90 ? "#10b981" : m.composite >= 80 ? "#2563eb" : m.composite >= 70 ? "#f59e0b" : "#e11d48";
-    bars += `
-      <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${color}"/>
-      <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${m.composite}</text>
-      <text x="${x + barW / 2}" y="${H - 10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">${m.id}</text>
-    `;
-  });
-
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="220">${gridLines}${targetLine}${bars}</svg>`;
-}
-
-function renderSVGLineChart(containerId, currentPassRate) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const vals = [91.2, 92.5, 91.8, 93.6, 94.1, Number(currentPassRate)];
-  const W = 400, H = 220, padL = 38, padB = 30, padT = 20, padR = 20;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const minV = 75, maxV = 100;
-
-  let grid = "";
-  [75, 80, 85, 90, 95, 100].forEach(v => {
-    const y = padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-    grid += `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
-      <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${v}%</text>
-    `;
-  });
-
-  const pts = vals.map((v, i) => {
-    const clamped = Math.max(minV, Math.min(maxV, v));
-    const x = padL + (i / (vals.length - 1)) * plotW;
-    const y = padT + plotH - ((clamped - minV) / (maxV - minV)) * plotH;
-    return { x, y, v, label: months[i] };
-  });
-
-  const polyPts = pts.map(p => `${p.x},${p.y}`).join(" ");
-  const areaPts = `${pts[0].x},${padT + plotH} ${polyPts} ${pts[pts.length - 1].x},${padT + plotH}`;
-
-  const nodes = pts.map(p => `
-    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
-    <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a">${p.v}%</text>
-    <text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">${p.label}</text>
-  `).join("");
-
-  el.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" width="100%" height="220">
-      ${grid}
-      <polygon points="${areaPts}" fill="rgba(37, 99, 235, 0.12)"/>
-      <polyline points="${polyPts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      ${nodes}
-    </svg>
-  `;
-}
-
-function renderSVGDonutChart(containerId, events) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const catCounts = {};
-  events.filter(e => e.category && e.category !== "None").forEach(e => {
-    catCounts[e.category] = (catCounts[e.category] || 0) + Number(e.defect || 1);
-  });
-  const entries = Object.entries(catCounts);
-  if (!entries.length) {
-    el.innerHTML = `<div style="text-align:center; padding:60px 10px; color:#10b981; font-weight:800; font-size:13px;">Zero Defect Units Logged</div>`;
+  if (perm.allowed.indexOf(cleanActivePage) === -1) {
+    window.location.href = withRoleQuery("index.html", db);
     return;
   }
 
-  const total = entries.reduce((s, [, v]) => s + v, 0);
-  const colors = ["#e11d48", "#f59e0b", "#2563eb", "#7c3aed", "#10b981"];
-  const cx = 90, cy = 90, r = 56, circ = 2 * Math.PI * r;
-  let offset = 0;
+  const navItems = [
+    { href: "index.html", label: "0. Home & Role Login 首頁與登入" },
+    { href: "dashboard.html", label: "1. KPI Dashboard 供應商績效儀表板" },
+    { href: "intake.html", label: "2. QA / Audit Intake 檢驗與稽核紀錄" },
+    { href: "docs-scar.html", label: "3. Docs, RTV & SCAR 文件退貨與矯正" },
+    { href: "comms.html", label: "4. Quality Comms 品質溝通與議程" },
+    { href: "print-scar-rtv.html", label: "5. Print A4 Forms 列印正式表單" },
+    { href: "admin-qm.html", label: "6. QM Admin & Exports 品質經理專區" }
+  ];
 
-  const rings = entries.map(([label, val], idx) => {
-    const pct = val / total;
-    const dash = pct * circ;
-    const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[idx % colors.length]}" stroke-width="22" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
-    offset += dash;
-    return seg;
-  }).join("");
+  const sidebar = document.getElementById("sidebarMount");
+  if (sidebar) {
+    const linksHtml = navItems.map(function (item) {
+      const isAllowed = perm.allowed.indexOf(item.href) !== -1;
+      const activeCls = item.href === cleanActivePage ? "active" : "";
+      const lockCls = isAllowed ? "" : "locked";
+      const lockIcon = isAllowed ? "" : "🔒";
+      const targetUrl = withRoleQuery(item.href, db);
+      return '<a href="' + targetUrl + '" onclick="return guardRoleLink(event, \'' + item.href + '\')" class="hyd-nav-link ' + activeCls + ' ' + lockCls + '"><span>' + item.label + '</span><span>' + lockIcon + '</span></a>';
+    }).join("");
 
-  const legend = entries.map(([label, val], idx) => `
-    <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px; margin-bottom:6px;">
-      <span style="display:flex; align-items:center; gap:6px; font-weight:600; color:#334155;">
-        <span style="width:10px; height:10px; border-radius:3px; background:${colors[idx % colors.length]}; display:inline-block;"></span>
-        ${label}
-      </span>
-      <strong style="color:#0f172a;">${val} pcs (${Math.round((val / total) * 100)}%)</strong>
-    </div>
-  `).join("");
+    const scopeText = supCtx.isSupplier ? '<span style="color:#fbbf24;">Supplier Read-Only Scope: ' + supCtx.supplierId + '</span>' : "ISO 9001:2026 Certified Framework";
+    sidebar.innerHTML =
+      '<div class="hyd-sidebar">' +
+      '<div class="hyd-brand"><div class="hyd-brand-logo">' + HYD_LOGO_SVG + '</div><div><div class="hyd-brand-title">HYD Manufacturing Company<br>供應商品質管理系統</div><div class="hyd-brand-sub">ISO 9001:2026 SQM Platform</div></div></div>' +
+      '<div class="hyd-nav-group"><div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>' + linksHtml + '</div>' +
+      '<div class="hyd-sidebar-footer"><strong>HYD Manufacturing Company</strong><br>Est. 1984 · Global SQM & Audit Hub<br>' + scopeText + '</div>' +
+      '</div>';
+  }
 
-  el.innerHTML = `
-    <div style="display:flex; flex-direction:column; align-items:center;">
-      <svg viewBox="0 0 180 180" width="165" height="165">
-        ${rings}
-        <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">${total}</text>
-        <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">NG PCS</text>
-      </svg>
-      <div style="width:100%; margin-top:6px;">${legend}</div>
-    </div>
-  `;
+  const header = document.getElementById("headerMount");
+  if (header) {
+    const syncText = ghCfg.token ? "☁️ GitHub Sync Ready" : "☁️ Configure GH Sync";
+    header.innerHTML =
+      '<div class="hyd-topbar">' +
+      '<div class="hyd-page-title">' + pageTitle + '</div>' +
+      '<div class="hyd-role-controls">' +
+      '<button type="button" id="hydSyncBadge" onclick="openGitHubSyncModal()" class="hyd-sync-badge" title="Click to configure GitHub JSON Sync">' + syncText + '</button>' +
+      '<span class="hyd-role-badge ' + (supCtx.isSupplier ? "ro" : "") + '">Signed In 當前身份: ' + perm.label + ' (' + (db.userId || "HYD-QM01") + ')</span>' +
+      '<button type="button" onclick="signOutToHome()" class="hyd-signout-btn">Sign Out / Switch Role 登出切換身份</button>' +
+      '</div></div>';
+  }
+
+  const mainWrap = document.querySelector(".hyd-main-wrap");
+  if (mainWrap && !document.getElementById("hydGlobalFooter")) {
+    const footer = document.createElement("footer");
+    footer.id = "hydGlobalFooter";
+    footer.className = "hyd-footer";
+    footer.innerHTML = '<div><strong>HYD Manufacturing Company © All Rights Reserved</strong> · Supplier Quality Management System (ISO 9001:2026)</div><div>Kowloon Bay, Hong Kong · Shenzhen · Dongguan · Suzhou</div>';
+    mainWrap.appendChild(footer);
+  }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  const db = getDB();
+  const anchors = document.querySelectorAll("a[href$='.html'], a[href*='.html?']");
+  for (let i = 0; i < anchors.length; i++) {
+    const rawHref = anchors[i].getAttribute("href");
+    if (rawHref && rawHref.indexOf("http") !== 0) {
+      anchors[i].setAttribute("href", withRoleQuery(rawHref, db));
+    }
+  }
+  // Silently pull latest shared sqm_db.json when hosted on GitHub Pages
+  pullRemoteSqmDb(true);
+});

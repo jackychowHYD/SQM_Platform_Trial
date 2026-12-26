@@ -1,349 +1,335 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1. KPI Dashboard | HYD Manufacturing Company</title>
+  <title>1. KPI Dashboard 供應商績效儀表板 | HYD Manufacturing Company</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
+    .toolbar {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
     }
-    a { text-decoration: none; color: inherit; }
-
-    /* LEFT SIDEBAR */
-    .hyd-sidebar {
-      width: 260px; background: #020617; color: #94a3b8;
-      display: flex; flex-direction: column; justify-content: space-between;
-      flex-shrink: 0; border-right: 1px solid #1e293b;
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-box {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 16px 18px; border-left: 5px solid #2563eb;
     }
-    .hyd-brand-box {
-      display: flex; align-items: center; gap: 12px; padding: 20px;
-      border-bottom: 1px solid #1e293b;
-      background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-    }
-    .hyd-brand-title { color: #ffffff; font-weight: 800; font-size: 13px; line-height: 1.3; }
-    .hyd-brand-sub { color: #38bdf8; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; margin-top: 2px; }
-    .hyd-brand-cn { color: #94a3b8; font-size: 10px; margin-top: 1px; }
-    .hyd-nav-section { padding: 18px 12px; }
-    .hyd-nav-heading { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 0 10px 8px; }
-    .hyd-nav-link {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      border-radius: 10px; margin-bottom: 6px; border-left: 3px solid transparent;
-    }
-    .hyd-nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
-    .hyd-nav-link.active { background: rgba(37, 99, 235, 0.22); border-left-color: #38bdf8; color: #ffffff; }
-    .hyd-nav-icon {
-      width: 30px; height: 30px; border-radius: 8px; background: #0f172a;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; color: #38bdf8; flex-shrink: 0;
-    }
-    .hyd-nav-link.active .hyd-nav-icon { background: #2563eb; color: #ffffff; }
-    .hyd-nav-title { font-size: 12px; font-weight: 700; color: #e2e8f0; }
-    .hyd-nav-link.active .hyd-nav-title { color: #ffffff; }
-    .hyd-nav-desc { font-size: 10px; color: #94a3b8; }
-    .hyd-sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 11px; }
-    .hyd-weight-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .hyd-weight-row { display: flex; justify-content: space-between; margin-top: 5px; }
+    .kpi-label { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    .kpi-val { font-size: 27px; font-weight: 800; color: #0f172a; margin: 5px 0; }
+    .kpi-sub { font-size: 11.5px; color: #64748b; }
 
-    /* MAIN WORKSPACE & TOPBAR */
-    .hyd-main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .hyd-topbar {
-      background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; position: sticky; top: 0; z-index: 20;
-    }
-    .hyd-topbar-left { display: flex; align-items: center; gap: 12px; }
-    .hyd-topbar-title { font-size: 17px; font-weight: 800; color: #0f172a; }
-    .hyd-topbar-sub { font-size: 12px; color: #64748b; }
-    .hyd-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .hyd-home-btn { background: #0f172a; color: #ffffff; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; }
-    .hyd-home-btn:hover { background: #1d4ed8; }
-    .hyd-role-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
-    .hyd-role-pill select { border: none; background: transparent; font-weight: 700; color: #0f172a; outline: none; }
+    .chart-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
 
-    .hyd-container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px; }
-    .dash-banner {
-      background: linear-gradient(135deg, #020617 0%, #172554 60%, #0f172a 100%);
-      color: #ffffff; border-radius: 16px; padding: 24px 28px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 20px; margin-bottom: 22px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
-    }
-    .dash-banner h1 { font-size: 24px; font-weight: 900; margin: 6px 0; }
-    .dash-banner p { font-size: 13px; color: #cbd5e1; max-width: 620px; line-height: 1.5; }
-    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .quick-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); padding: 10px 14px; border-radius: 10px; color: #ffffff; font-size: 12px; font-weight: 700; }
-    .quick-btn:hover { background: rgba(56, 189, 248, 0.22); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px; }
-    .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .kpi-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #475569; }
-    .kpi-val { font-size: 24px; font-weight: 900; color: #0f172a; }
-    .kpi-unit { font-size: 11px; font-weight: 600; color: #94a3b8; }
-    .kpi-label { font-size: 12px; font-weight: 700; color: #334155; margin-top: 4px; }
-    .kpi-sub { font-size: 10.5px; color: #64748b; }
-
-    .charts-grid { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 18px; margin-bottom: 22px; }
-    .chart-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
-    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-    .chart-head h2 { font-size: 14px; font-weight: 800; color: #0f172a; }
-    .chart-head p { font-size: 11px; color: #64748b; }
-
-    .hyd-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 22px; overflow: hidden; }
-    .hyd-card-header { background: #0f172a; color: #ffffff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .hyd-card-header h2 { font-size: 14px; font-weight: 800; }
-    .hyd-card-header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-
-    .table-wrap { overflow-x: auto; width: 100%; }
-    table.hyd-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
-    table.hyd-table th { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 11px 14px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #475569; }
-    table.hyd-table td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    table.hyd-table tr:hover td { background: #f8fafc; }
-
-    .btn { display: inline-block; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; }
-    .btn-emerald { background: #059669; color: #ffffff; }
-    .btn-dark { background: #0f172a; color: #ffffff; }
-    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
-
-    .badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .badge-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-
-    .prog-wrap { display: inline-flex; align-items: center; gap: 8px; }
-    .prog-track { width: 64px; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .prog-fill { height: 100%; border-radius: 999px; }
-
-    @media (max-width: 1200px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .charts-grid { grid-template-columns: 1fr; }
-    }
     @media (max-width: 1024px) {
-      body { flex-direction: column; }
-      .hyd-sidebar { width: 100%; }
-    }
-    @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- LEFT PANEL NAVIGATION BAR (BUILT-IN) -->
-  <aside class="hyd-sidebar">
-    <div>
-      <a href="index.html" class="hyd-brand-box">
-        <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
-          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
-          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div>
-          <div class="hyd-brand-title">HYD Manufacturing Company</div>
-          <div class="hyd-brand-sub">EST. 1984 · PRECISION & QUALITY</div>
-          <div class="hyd-brand-cn">供應商品質管理數位平台</div>
-        </div>
-      </a>
+  <aside id="sidebarMount"></aside>
 
-      <nav class="hyd-nav-section">
-        <div class="hyd-nav-heading">Corporate Portal 系統導覽</div>
-        <a href="index.html" class="hyd-nav-link">
-          <div class="hyd-nav-icon">0</div>
-          <div><div class="hyd-nav-title">HYD Home Page</div><div class="hyd-nav-desc">公司簡介與系統入口總覽</div></div>
-        </a>
-        <a href="dashboard.html" class="hyd-nav-link active">
-          <div class="hyd-nav-icon">1</div>
-          <div><div class="hyd-nav-title">1. KPI Dashboard</div><div class="hyd-nav-desc">戰情儀表板與績效總覽</div></div>
-        </a>
-        <a href="intake.html" class="hyd-nav-link">
-          <div class="hyd-nav-icon">2</div>
-          <div><div class="hyd-nav-title">2. QA / Audit Intake</div><div class="hyd-nav-desc">檢驗異常與現場稽核輸入</div></div>
-        </a>
-        <a href="docs-scar.html" class="hyd-nav-link">
-          <div class="hyd-nav-icon">3</div>
-          <div><div class="hyd-nav-title">3. Docs, RTV & SCAR</div><div class="hyd-nav-desc">文件分享、退貨與矯正追蹤</div></div>
-        </a>
-        <a href="comms.html" class="hyd-nav-link">
-          <div class="hyd-nav-icon">4</div>
-          <div><div class="hyd-nav-title">4. Quality Comms</div><div class="hyd-nav-desc">視訊會議與品質溝通紀錄</div></div>
-        </a>
-        <a href="print-scar-rtv.html" class="hyd-nav-link">
-          <div class="hyd-nav-icon">5</div>
-          <div><div class="hyd-nav-title">5. Print A4 Forms</div><div class="hyd-nav-desc">列印正式 SCAR / RTV PDF</div></div>
-        </a>
-      </nav>
-    </div>
-
-    <div class="hyd-sidebar-footer">
-      <div class="hyd-weight-box">
-        <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">KPI Weighting 權重 (ISO 9001)</div>
-        <div class="hyd-weight-row"><span>IQC / Prod QC</span><strong style="color:#60a5fa;">40%</strong></div>
-        <div class="hyd-weight-row"><span>Factory Audit</span><strong style="color:#34d399;">25%</strong></div>
-        <div class="hyd-weight-row"><span>Cust. Complaints</span><strong style="color:#c084fc;">20%</strong></div>
-        <div class="hyd-weight-row"><span>SCAR On-Time</span><strong style="color:#fbbf24;">15%</strong></div>
-      </div>
-      <div style="text-align:center; font-size:10px; color:#64748b;">HYD Manufacturing Company © All Rights Reserved</div>
-    </div>
-  </aside>
-
-  <!-- MAIN WORKSPACE -->
   <div class="hyd-main-wrap">
-    <header class="hyd-topbar">
-      <a href="index.html" class="hyd-topbar-left">
-        <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#1d4ed8" stroke-width="3.5"/>
-          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div>
-          <div class="hyd-topbar-title">HYD Manufacturing Company</div>
-          <div class="hyd-topbar-sub">1. Executive KPI Dashboard & Supplier Performance Analytics | 供應商品質戰情儀表板</div>
-        </div>
-      </a>
-
-      <div class="hyd-topbar-actions">
-        <a href="index.html" class="hyd-home-btn">← HYD Home</a>
-        <div class="hyd-role-pill">
-          Role:
-          <select id="globalRoleSelect" onchange="changeRole()">
-            <option value="QM">Quality Manager 品質經理</option>
-            <option value="IQC">IQC Receiving 進料檢驗</option>
-            <option value="PROD">Production QC 產線品管</option>
-            <option value="AUDIT">On-Site Audit 駐廠稽核</option>
-            <option value="SQR">Supplier SQR (SUP-001)</option>
-          </select>
-        </div>
-        <button onclick="exportCSV()" class="btn btn-outline">Export CSV</button>
-        <button onclick="resetDemo()" class="btn btn-dark">Reset Demo</button>
-      </div>
-    </header>
+    <header id="headerMount"></header>
 
     <main class="hyd-container">
-      <!-- BANNER -->
-      <section class="dash-banner">
-        <div>
-          <span style="font-size:11px; font-weight:800; color:#38bdf8; letter-spacing:1px;">1. KPI DASHBOARD · ISO 9001:2015 / ISO 14001</span>
-          <h1>Supplier Quality & Performance Command Center</h1>
-          <p>Real-time supplier performance indexing, incoming inspection telemetry, 8D corrective action SLAs, and executive audit readiness across HYD Manufacturing Company.</p>
+      <!-- FILTER & ACTION BAR 篩選與操作工具列 -->
+      <div class="toolbar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <label style="font-size:12.5px; font-weight:800;">Supplier Scope 供應商篩選範圍:</label>
+          <select id="supplierFilter" onchange="renderDashboard()" class="form-control" style="width:auto; min-width:290px;"></select>
+          <span id="roSupplierTag" class="badge badge-amber" style="display:none;">Supplier Read-Only Scope 供應商專屬唯讀視角</span>
         </div>
-        <div class="quick-grid">
-          <a href="intake.html" class="quick-btn">+ Log QA / Audit</a>
-          <a href="docs-scar.html" class="quick-btn">8D SCAR & RTV</a>
-          <a href="comms.html" class="quick-btn">Quality Comms</a>
-          <a href="print-scar-rtv.html" class="quick-btn">Print A4 PDF</a>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnLiveDemo" onclick="simulateLiveEvent()" class="btn btn-blue">+ Load Live Demo 模擬即時檢驗</button>
+          <button onclick="exportScorecardCSV()" class="btn btn-emerald">Export CSV 匯出績效報表</button>
+          <button id="btnResetDemo" onclick="resetDemo()" class="btn btn-outline">Reset Demo 重設範例</button>
         </div>
-      </section>
+      </div>
 
-      <!-- 6 KPI CARDS -->
-      <section id="kpiGrid" class="kpi-grid"></section>
+      <!-- KPI CARDS 關鍵績效指標卡片 -->
+      <div class="kpi-grid">
+        <div class="kpi-box" style="border-left-color:#2563eb;">
+          <div class="kpi-label">Composite KPI Score 綜合績效評分</div>
+          <div class="kpi-val" id="kpiComposite">--</div>
+          <div class="kpi-sub">40% Insp 檢驗 + 25% Audit 稽核 + 20% SCAR + 15% OTD 交期</div>
+        </div>
+        <div class="kpi-box" style="border-left-color:#059669;">
+          <div class="kpi-label">Lot Pass Rate 進料檢驗合格率</div>
+          <div class="kpi-val" id="kpiPassRate">--</div>
+          <div class="kpi-sub" id="kpiPassSub">0 / 0 lots accepted 批允收</div>
+        </div>
+        <div class="kpi-box" style="border-left-color:#e11d48;">
+          <div class="kpi-label">Lot Defect Rate 不良率 (PPM)</div>
+          <div class="kpi-val" id="kpiPPM">--</div>
+          <div class="kpi-sub" id="kpiDefectSub">0 defective pcs 不良數</div>
+        </div>
+        <div class="kpi-box" style="border-left-color:#d97706;">
+          <div class="kpi-label">Open / Overdue SCARs 未結案矯正單</div>
+          <div class="kpi-val" id="kpiOpenScar">--</div>
+          <div class="kpi-sub" id="kpiScarSub">On-Time Closure 準時結案率: --</div>
+        </div>
+      </div>
 
-      <!-- 3 GRAPHICS DIAGRAMS (BUILT-IN SVG) -->
-      <section class="charts-grid">
-        <div class="chart-box">
-          <div class="chart-head">
-            <div>
-              <h2>Supplier Rating Index</h2>
-              <p>Composite Score (Red Dashed Line = Target 85 pts)</p>
-            </div>
-            <span class="badge badge-blue">Weighted KPI</span>
-          </div>
-          <div id="barChartMount"></div>
+      <!-- CHARTS 趨勢圖與不良類別柏拉圖 -->
+      <div class="chart-grid">
+        <div class="hyd-card hyd-card-pad">
+          <h3 style="font-size:14.5px; font-weight:800; margin-bottom:4px;">Monthly Lot Pass Rate & Defect Trend | 月度檢驗合格率與不良趨勢</h3>
+          <p style="font-size:11.5px; color:#64748b; margin-bottom:14px;">Jul – Dec 2026 Rolling Performance (Dec updates live from Intake 十二月數據與檢驗輸入即時連動)</p>
+          <div id="trendChart"></div>
         </div>
 
-        <div class="chart-box">
-          <div class="chart-head">
-            <div>
-              <h2>6-Month Quality Trend</h2>
-              <p>Lot Acceptance Rate (%) Progression</p>
-            </div>
-            <span class="badge badge-emerald">Trend</span>
-          </div>
-          <div id="lineChartMount"></div>
+        <div class="hyd-card hyd-card-pad">
+          <h3 style="font-size:14.5px; font-weight:800; margin-bottom:4px;">Pareto Defect Breakdown | 不良缺陷類別分布分析</h3>
+          <p style="font-size:11.5px; color:#64748b; margin-bottom:14px;">Share of rejected units by defect category 各類品質異常佔總不良數比例</p>
+          <div id="paretoChart"></div>
         </div>
+      </div>
 
-        <div class="chart-box">
-          <div class="chart-head">
-            <div>
-              <h2>Defect Pareto Share</h2>
-              <p>Rejected Units by Category</p>
-            </div>
-            <span class="badge badge-rose">Pareto</span>
-          </div>
-          <div id="donutChartMount"></div>
-        </div>
-      </section>
-
-      <!-- SUPPLIER SCORECARD TABLE -->
-      <section class="hyd-card">
+      <!-- EXECUTIVE SCORECARD TABLE 供應商綜合績效計分總表 -->
+      <div class="hyd-card">
         <div class="hyd-card-header">
           <div>
-            <h2>Supplier Quality Scorecard | 供應商綜合績效評核總表</h2>
-            <p>Automated composite grading synced across IQC, Audits, Complaints & 8D SCAR closures</p>
+            <h2>Executive Supplier Quality Scorecard | 供應商品質綜合績效計分總表</h2>
+            <p>ISO 9001:2026 Weighted Evaluation Model · Live Synced with Inspection, Audit & SCAR Modules 數據即時連動</p>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="badge badge-emerald">A ≥90</span>
-            <span class="badge badge-blue">B 80–89</span>
-            <span class="badge badge-amber">C 70–79</span>
-            <span class="badge badge-rose">D &lt;70</span>
-          </div>
+          <a href="print-scar-rtv.html" class="btn btn-blue btn-sm">Print SCAR / RTV Forms 列印正式表單 →</a>
         </div>
         <div class="table-wrap">
           <table class="hyd-table">
             <thead>
               <tr>
-                <th>Supplier ID & Organization</th>
-                <th>Commodity</th>
-                <th style="text-align:center;">Insp. (40%)</th>
-                <th style="text-align:center;">Audit (25%)</th>
-                <th style="text-align:center;">Compl. (20%)</th>
-                <th style="text-align:center;">SCAR (15%)</th>
-                <th style="text-align:center;">Composite Score</th>
-                <th style="text-align:center;">Tier Grade</th>
-                <th style="text-align:center;">Active SCARs</th>
+                <th>Supplier ID<br>供應商編號</th>
+                <th>Vendor Name & Commodity<br>供應商名稱與供應類別</th>
+                <th style="text-align:center;">Lots (Pass/Tot)<br>檢驗批數</th>
+                <th style="text-align:center;">Pass Rate (40%)<br>檢驗合格率</th>
+                <th style="text-align:center;">Defect PPM<br>不良百萬分率</th>
+                <th style="text-align:center;">Audit Score (25%)<br>現場稽核分</th>
+                <th style="text-align:center;">SCAR On-Time (20%)<br>矯正準時率</th>
+                <th style="text-align:center;">Composite Score<br>綜合績效總分</th>
+                <th style="text-align:center;">Tier Status<br>供應商評級</th>
               </tr>
             </thead>
             <tbody id="scorecardBody"></tbody>
           </table>
         </div>
-      </section>
-
-      <!-- RECENT EVENTS FEED -->
-      <section class="hyd-card">
-        <div class="hyd-card-header" style="background:#ffffff; color:#0f172a; border-bottom:1px solid #e2e8f0;">
-          <div>
-            <h2>Recent Inspection & Nonconformance Feed | 最新檢驗與異常紀錄</h2>
-            <p style="color:#64748b;">Real-time shop-floor inspection logs across HYD receiving & production lines</p>
-          </div>
-          <a href="intake.html" class="btn btn-emerald">+ Log Inspection</a>
-        </div>
-        <div class="table-wrap">
-          <table class="hyd-table">
-            <thead>
-              <tr>
-                <th>Event ID</th>
-                <th>Date</th>
-                <th>Source</th>
-                <th>Supplier</th>
-                <th>Part / Lot Qty</th>
-                <th>Defect Mode</th>
-                <th style="text-align:center;">Verdict</th>
-                <th>Inspection Notes</th>
-              </tr>
-            </thead>
-            <tbody id="eventsBody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
     </main>
   </div>
 
+  <script src="sqm-core.js?v=8"></script>
   <script>
-    const SQM_DB_KEY = "hyd_mfg_eqms_v4";
-    const DEFAULT_SQM_DB = {
-      role: "QM",
-      suppliers: [
-        { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd.",
+    mountCorporateChrome("dashboard.html", "1. Executive Supplier KPI Dashboard 供應商品質績效儀表板 | ISO 9001:2026");
+
+    function initFilter() {
+      const db = getDB();
+      const supCtx = getSupplierContext(db);
+      const sel = document.getElementById("supplierFilter");
+
+      if (supCtx.isSupplier) {
+        const mySup = db.suppliers.find(s => s.id === supCtx.supplierId);
+        sel.innerHTML = `<option value="${mySup.id}">${mySup.id} — ${mySup.name} (Read-Only 唯讀)</option>`;
+        sel.value = supCtx.supplierId;
+        sel.disabled = true;
+        document.getElementById("roSupplierTag").style.display = "inline-block";
+        document.getElementById("btnLiveDemo").style.display = "none";
+        document.getElementById("btnResetDemo").style.display = "none";
+      } else {
+        sel.disabled = false;
+        document.getElementById("roSupplierTag").style.display = "none";
+        document.getElementById("btnLiveDemo").style.display = "inline-flex";
+        document.getElementById("btnResetDemo").style.display = "inline-flex";
+        sel.innerHTML = `<option value="ALL">All Approved Suppliers 全部合格供應商 (${db.suppliers.length} Vendors)</option>` +
+          db.suppliers.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
+      }
+    }
+
+    function computeSupplierRows(db) {
+      return db.suppliers.map(s => {
+        const evs = db.events.filter(e => e.supplier === s.id);
+        const totalLots = evs.length;
+        const passLots = evs.filter(e => e.result === "Pass").length;
+        const passRate = totalLots ? (passLots / totalLots) * 100 : 100;
+
+        const totalUnits = evs.reduce((sum, e) => sum + Number(e.lot || 0), 0);
+        const defectUnits = evs.reduce((sum, e) => sum + Number(e.defect || 0), 0);
+        const ppm = totalUnits ? Math.round((defectUnits / totalUnits) * 1000000) : 0;
+
+        const supAudits = db.audits.filter(a => a.supplier === s.id);
+        const auditScore = supAudits.length ? supAudits[supAudits.length - 1].score : s.baseAudit;
+
+        const supScars = db.scars.filter(sc => sc.supplier === s.id);
+        const closedOnTime = supScars.filter(sc => sc.status === "Closed-OnTime").length;
+        const scarRate = supScars.length ? (closedOnTime / supScars.length) * 100 : 100;
+        const openScars = supScars.filter(sc => sc.status !== "Closed-OnTime").length;
+
+        const otd = 96;
+        const composite = Math.round((passRate * 0.40) + (auditScore * 0.25) + (scarRate * 0.20) + (otd * 0.15));
+
+        let tierText = "Strategic Partner 策略夥伴";
+        let tierClass = "badge-emerald";
+        if (composite < 75) {
+          tierText = "Probation / Hold 觀察限制";
+          tierClass = "badge-rose";
+        } else if (composite < 85) {
+          tierText = "Conditional 條件合格";
+          tierClass = "badge-amber";
+        } else if (composite < 92) {
+          tierText = "Approved 合格供應商";
+          tierClass = "badge-blue";
+        }
+
+        return {
+          ...s, totalLots, passLots, passRate, totalUnits, defectUnits, ppm,
+          auditScore, scarRate, openScars, composite, tierText, tierClass
+        };
+      });
+    }
+
+    function renderDashboard() {
+      const db = getDB();
+      const supCtx = getSupplierContext(db);
+      const filterVal = supCtx.isSupplier ? supCtx.supplierId : document.getElementById("supplierFilter").value;
+      const allRows = computeSupplierRows(db);
+      const rows = filterVal === "ALL" ? allRows : allRows.filter(r => r.id === filterVal);
+
+      const avgComposite = rows.length ? Math.round(rows.reduce((a, b) => a + b.composite, 0) / rows.length) : 0;
+      const totLots = rows.reduce((a, b) => a + b.totalLots, 0);
+      const passLots = rows.reduce((a, b) => a + b.passLots, 0);
+      const passPct = totLots ? ((passLots / totLots) * 100).toFixed(1) : "100.0";
+
+      const totUnits = rows.reduce((a, b) => a + b.totalUnits, 0);
+      const defUnits = rows.reduce((a, b) => a + b.defectUnits, 0);
+      const ppm = totUnits ? Math.round((defUnits / totUnits) * 1000000) : 0;
+
+      const filteredScars = filterVal === "ALL" ? db.scars : db.scars.filter(s => s.supplier === filterVal);
+      const openScarCnt = filteredScars.filter(s => s.status !== "Closed-OnTime").length;
+      const closedScarCnt = filteredScars.filter(s => s.status === "Closed-OnTime").length;
+      const scarOnTimePct = filteredScars.length ? Math.round((closedScarCnt / filteredScars.length) * 100) : 100;
+
+      document.getElementById("kpiComposite").textContent = `${avgComposite} / 100`;
+      document.getElementById("kpiPassRate").textContent = `${passPct}%`;
+      document.getElementById("kpiPassSub").textContent = `${passLots} / ${totLots} lots accepted 批允收合格`;
+      document.getElementById("kpiPPM").textContent = ppm.toLocaleString();
+      document.getElementById("kpiDefectSub").textContent = `${defUnits.toLocaleString()} rejected / ${totUnits.toLocaleString()} pcs 不良件數`;
+      document.getElementById("kpiOpenScar").textContent = openScarCnt;
+      document.getElementById("kpiScarSub").textContent = `On-Time Closure 準時結案率: ${scarOnTimePct}%`;
+
+      // Monthly Trend SVG 趨勢圖
+      const months = ["Jul 7月", "Aug 8月", "Sep 9月", "Oct 10月", "Nov 11月", "Dec 12月"];
+      const passTrend = [91, 93, 90, 94, 95, Math.round(Number(passPct))];
+      const w = 520, h = 165, pad = 28;
+      const pts = passTrend.map((v, i) => {
+        const x = pad + i * ((w - pad * 2) / 5);
+        const y = h - pad - ((v - 50) / 50) * (h - pad * 2);
+        return `${x},${y}`;
+      }).join(" ");
+
+      document.getElementById("trendChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:175px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+          <polyline fill="none" stroke="#2563eb" stroke-width="3" points="${pts}" />
+          ${passTrend.map((v, i) => {
+            const x = pad + i * ((w - pad * 2) / 5);
+            const y = h - pad - ((v - 50) / 50) * (h - pad * 2);
+            return `
+              <circle cx="${x}" cy="${y}" r="4.5" fill="#2563eb" />
+              <text x="${x}" y="${y - 9}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${v}%</text>
+              <text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#64748b">${months[i]}</text>
+            `;
+          }).join("")}
+        </svg>
+      `;
+
+      // Pareto Chart 不良類別柏拉圖
+      const filteredEvents = filterVal === "ALL" ? db.events : db.events.filter(e => e.supplier === filterVal);
+      const catMap = {};
+      filteredEvents.filter(e => e.defect > 0).forEach(e => {
+        catMap[e.category] = (catMap[e.category] || 0) + Number(e.defect);
+      });
+      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const totDef = entries.reduce((s, x) => s + x[1], 0);
+      const colors = ["#e11d48", "#d97706", "#2563eb", "#7c3aed", "#059669"];
+
+      document.getElementById("paretoChart").innerHTML = entries.length ? entries.map(([cat, cnt], idx) => {
+        const pct = Math.round((cnt / totDef) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${cat}</span><span>${cnt} pcs (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${colors[idx % colors.length]};"></div></div>
+          </div>
+        `;
+      }).join("") : `<div style="padding:28px; text-align:center; color:#059669; font-weight:700;">Zero Defects Recorded in Current Scope 此範圍無不良紀錄</div>`;
+
+      // Scorecard Table 績效總表
+      document.getElementById("scorecardBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td><div style="font-weight:700;">${r.name}</div><div style="font-size:11px; color:#64748b;">${r.category}</div></td>
+          <td style="text-align:center;">${r.passLots} / ${r.totalLots}</td>
+          <td style="text-align:center; font-weight:700;">${r.passRate.toFixed(1)}%</td>
+          <td style="text-align:center; color:#e11d48; font-weight:700;">${r.ppm.toLocaleString()}</td>
+          <td style="text-align:center; font-weight:700;">${r.auditScore} / 100</td>
+          <td style="text-align:center;">${Math.round(r.scarRate)}%</td>
+          <td style="text-align:center; font-size:15px; font-weight:800; color:#1e3a8a;">${r.composite}</td>
+          <td style="text-align:center;"><span class="badge ${r.tierClass}">${r.tierText}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function simulateLiveEvent() {
+      const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
+      const evtId = "EVT-" + (1001 + db.events.length);
+      const qcNo = "QCR-2026-" + (1001 + db.events.length);
+      db.events.push({
+        id: evtId, qcReportNo: qcNo, date: todayStr(0), source: "IQC 進料檢驗", supplier: "SUP-001",
+        part: "PRT-108", lot: 800, defect: 0, category: "None 無異常", result: "Pass",
+        notes: "Live Demo Batch Verified OK 即時模擬進料檢驗合格"
+      });
+      saveDB(db);
+      renderDashboard();
+    }
+
+    function resetDemo() {
+      const db = getDB();
+      if (getSupplierContext(db).isSupplier) return;
+      const keepRole = db.role;
+      const keepLogged = db.loggedIn;
+      const keepUser = db.userId;
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_SQM_DB));
+      fresh.role = keepRole;
+      fresh.loggedIn = keepLogged;
+      fresh.userId = keepUser;
+      saveDB(fresh);
+      initFilter();
+      renderDashboard();
+    }
+
+    function exportScorecardCSV() {
+      const db = getDB();
+      const supCtx = getSupplierContext(db);
+      const allRows = computeSupplierRows(db);
+      const rows = supCtx.isSupplier ? allRows.filter(r => r.id === supCtx.supplierId) : allRows;
+
+      let csv = "Supplier ID,Vendor Name,Category,Lots Passed,Total Lots,Pass Rate %,Defect PPM,Audit Score,SCAR On-Time %,Composite Score,Tier Status\n";
+      rows.forEach(r => {
+        csv += `"${r.id}","${r.name}","${r.category}",${r.passLots},${r.totalLots},${r.passRate.toFixed(1)},${r.ppm},${r.auditScore},${Math.round(r.scarRate)},${r.composite},"${r.tierText}"\n`;
+      });
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `HYD_SQM_Scorecard_${supCtx.isSupplier ? supCtx.supplierId + "_" : ""}${todayStr(0)}.csv`;
+      link.click();
+    }
+
+    initFilter();
+    renderDashboard();
+  </script>
+</body>
+</html>
