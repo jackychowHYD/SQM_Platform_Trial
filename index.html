@@ -50,6 +50,10 @@
       padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
     }
     .hyd-role-badge.ro { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .hyd-sync-badge {
+      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
     .hyd-signout-btn {
       border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239;
       padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
@@ -85,6 +89,7 @@
     .hyd-card-pad { padding: 20px 22px; }
 
     .form-group { margin-bottom: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .form-label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
     .form-control {
       width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1;
@@ -96,6 +101,7 @@
       border: none; cursor: pointer;
     }
     .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-emerald { background: #059669; color: #ffffff; }
     .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-rose { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
 
@@ -128,7 +134,7 @@
     @media (max-width: 1024px) {
       body { flex-direction: column; }
       .hyd-sidebar { width: 100%; }
-      .home-grid, .module-cards { grid-template-columns: 1fr; }
+      .home-grid, .module-cards, .form-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -150,12 +156,12 @@
     <div class="hyd-nav-group">
       <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
       <a href="index.html" class="hyd-nav-link active"><span>0. Home &amp; Role Login 首頁與登入</span><span></span></a>
-      <a href="dashboard.html" onclick="return guardRoleLink(event, 'dashboard.html')" class="hyd-nav-link" data-page="dashboard.html"><span>1. KPI Dashboard 供應商績效儀表板</span><span class="lock-icon"></span></a>
-      <a href="intake.html" onclick="return guardRoleLink(event, 'intake.html')" class="hyd-nav-link" data-page="intake.html"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span><span class="lock-icon"></span></a>
-      <a href="docs-scar.html" onclick="return guardRoleLink(event, 'docs-scar.html')" class="hyd-nav-link" data-page="docs-scar.html"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span><span class="lock-icon"></span></a>
-      <a href="comms.html" onclick="return guardRoleLink(event, 'comms.html')" class="hyd-nav-link" data-page="comms.html"><span>4. Quality Comms 品質溝通與議程</span><span class="lock-icon"></span></a>
-      <a href="print-scar-rtv.html" onclick="return guardRoleLink(event, 'print-scar-rtv.html')" class="hyd-nav-link" data-page="print-scar-rtv.html"><span>5. Print A4 Forms 列印正式表單</span><span class="lock-icon"></span></a>
-      <a href="admin-qm.html" onclick="return guardRoleLink(event, 'admin-qm.html')" class="hyd-nav-link" data-page="admin-qm.html"><span>6. QM Admin &amp; Exports 品質經理專區</span><span class="lock-icon"></span></a>
+      <a href="dashboard.html" onclick="return guardHomeNav(event, 'dashboard.html')" class="hyd-nav-link" data-page="dashboard.html"><span>1. KPI Dashboard 供應商績效儀表板</span><span class="lock-icon"></span></a>
+      <a href="intake.html" onclick="return guardHomeNav(event, 'intake.html')" class="hyd-nav-link" data-page="intake.html"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span><span class="lock-icon"></span></a>
+      <a href="docs-scar.html" onclick="return guardHomeNav(event, 'docs-scar.html')" class="hyd-nav-link" data-page="docs-scar.html"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span><span class="lock-icon"></span></a>
+      <a href="comms.html" onclick="return guardHomeNav(event, 'comms.html')" class="hyd-nav-link" data-page="comms.html"><span>4. Quality Comms 品質溝通與議程</span><span class="lock-icon"></span></a>
+      <a href="print-scar-rtv.html" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="hyd-nav-link" data-page="print-scar-rtv.html"><span>5. Print A4 Forms 列印正式表單</span><span class="lock-icon"></span></a>
+      <a href="admin-qm.html" onclick="return guardHomeNav(event, 'admin-qm.html')" class="hyd-nav-link" data-page="admin-qm.html"><span>6. QM Admin &amp; Exports 品質經理專區</span><span class="lock-icon"></span></a>
     </div>
     <div class="hyd-sidebar-footer">
       <strong>HYD Manufacturing Company</strong><br>
@@ -168,6 +174,7 @@
     <header class="hyd-topbar">
       <div class="hyd-page-title">0. Home &amp; Role Login 首頁與身份權限登入 | ISO 9001:2026</div>
       <div class="hyd-role-controls">
+        <button type="button" id="hydSyncBadge" onclick="openGitHubSyncModal()" class="hyd-sync-badge" title="Click to configure GitHub JSON Sync">☁️ Configure GH Sync</button>
         <span id="topRoleBadge" class="hyd-role-badge">Signed In 當前身份: Quality Manager 品質經理 (Admin)</span>
         <button type="button" onclick="signOutAction()" class="hyd-signout-btn">Sign Out 登出</button>
       </div>
@@ -224,13 +231,13 @@
           <div class="hyd-card-header">
             <div>
               <h3>SQM Platform Modules 系統功能模組總覽</h3>
-              <p>Click any unlocked module below to launch (Locked modules require higher role privileges)</p>
+              <p>Click any unlocked module below to launch (Locked modules require sign-in or higher role privileges)</p>
             </div>
           </div>
 
           <div class="hyd-card-pad">
             <div class="module-cards">
-              <a href="dashboard.html" onclick="return guardRoleLink(event, 'dashboard.html')" class="mod-card" data-page="dashboard.html">
+              <a href="dashboard.html" onclick="return guardHomeNav(event, 'dashboard.html')" class="mod-card" data-page="dashboard.html">
                 <div>
                   <h4>1. KPI Dashboard 供應商績效儀表板</h4>
                   <p>Composite supplier ratings, lot acceptance rate, defect Pareto breakdown, open SCAR tracker, and CSV export.</p>
@@ -238,7 +245,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="intake.html" onclick="return guardRoleLink(event, 'intake.html')" class="mod-card" data-page="intake.html">
+              <a href="intake.html" onclick="return guardHomeNav(event, 'intake.html')" class="mod-card" data-page="intake.html">
                 <div>
                   <h4>2. QA / Audit Intake 檢驗與稽核紀錄</h4>
                   <p>Log IQC/Production lot inspections (auto-triggering 8D SCAR &amp; RTV on fail) and on-site factory audit scores.</p>
@@ -246,7 +253,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="docs-scar.html" onclick="return guardRoleLink(event, 'docs-scar.html')" class="mod-card" data-page="docs-scar.html">
+              <a href="docs-scar.html" onclick="return guardHomeNav(event, 'docs-scar.html')" class="mod-card" data-page="docs-scar.html">
                 <div>
                   <h4>3. Docs, RTV &amp; SCAR 文件退貨與矯正</h4>
                   <p>Manage 8D SCAR D1–D8 milestones, RTV/RMA return authorizations, and controlled engineering specifications.</p>
@@ -254,7 +261,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="comms.html" onclick="return guardRoleLink(event, 'comms.html')" class="mod-card" data-page="comms.html">
+              <a href="comms.html" onclick="return guardHomeNav(event, 'comms.html')" class="mod-card" data-page="comms.html">
                 <div>
                   <h4>4. Quality Comms 品質溝通與議程</h4>
                   <p>Schedule supplier quality review meetings, upload/download structured agendas, and log CAPA commitments.</p>
@@ -262,7 +269,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="print-scar-rtv.html" onclick="return guardRoleLink(event, 'print-scar-rtv.html')" class="mod-card" data-page="print-scar-rtv.html">
+              <a href="print-scar-rtv.html" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="mod-card" data-page="print-scar-rtv.html">
                 <div>
                   <h4>5. Print A4 Forms 列印正式表單</h4>
                   <p>Generate print-ready A4 8D SCAR reports, RTV/RMA notices, and supplier meeting minutes with sign-off blocks.</p>
@@ -270,7 +277,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="admin-qm.html" onclick="return guardRoleLink(event, 'admin-qm.html')" class="mod-card qm-only" data-page="admin-qm.html">
+              <a href="admin-qm.html" onclick="return guardHomeNav(event, 'admin-qm.html')" class="mod-card qm-only" data-page="admin-qm.html">
                 <div>
                   <h4>6. QM Admin &amp; Exports 品質經理專區</h4>
                   <p>Add/edit/delete user accounts and export supplier dashboards (.pptx) or performance summaries (.pdf) to a selected folder.</p>
@@ -289,7 +296,7 @@
     </footer>
   </div>
 
-  <script src="sqm-core.js?v=12"></script>
+  <script src="sqm-core.js?v=15"></script>
   <script>
     function populateUserDropdown() {
       const db = getDB();
@@ -318,33 +325,61 @@
       document.getElementById("loginRoleDisplay").value = perm.label + " | Scope: " + (u.supplierScope || "ALL");
     }
 
+    function guardHomeNav(event, page) {
+      const db = getDB();
+      if (!db.loggedIn) {
+        if (event) event.preventDefault();
+        alert("Signed Out 未登入: Please select a user account and click 'Sign In' first 請先選擇帳號並登入。");
+        return false;
+      }
+      return guardRoleLink(event, page);
+    }
+
     function refreshHomeAccessUI() {
       const db = getDB();
+      const isLoggedOut = db.loggedIn === false;
       const currentRole = ROLE_PERMS[db.role] ? db.role : "QM";
       const perm = ROLE_PERMS[currentRole];
       const supCtx = getSupplierContext(db);
 
+      if (typeof getGitHubSyncConfig === "function") {
+        const ghCfg = getGitHubSyncConfig();
+        const syncBtn = document.getElementById("hydSyncBadge");
+        if (syncBtn && ghCfg.token) {
+          syncBtn.textContent = "☁️ GitHub Sync Ready";
+        }
+      }
+
       const badge = document.getElementById("topRoleBadge");
-      badge.textContent = "Signed In 當前身份: " + perm.label + " (" + (db.userId || "HYD-QM01") + ")";
-      badge.className = "hyd-role-badge" + (supCtx.isSupplier ? " ro" : "");
+      if (isLoggedOut) {
+        badge.textContent = "Signed Out 未登入 — Please Sign In 請選擇帳號登入";
+        badge.className = "hyd-role-badge ro";
+      } else {
+        badge.textContent = "Signed In 當前身份: " + perm.label + " (" + (db.userId || "HYD-QM01") + ")";
+        badge.className = "hyd-role-badge" + (supCtx.isSupplier ? " ro" : "");
+      }
 
       document.querySelectorAll(".hyd-nav-link[data-page]").forEach(function (link) {
         const page = link.getAttribute("data-page");
-        const allowed = perm.allowed.indexOf(page) !== -1;
+        const allowed = !isLoggedOut && perm.allowed.indexOf(page) !== -1;
         link.classList.toggle("locked", !allowed);
-        link.setAttribute("href", withRoleQuery(page, db));
+        link.setAttribute("href", allowed ? withRoleQuery(page, db) : "#");
+        link.onclick = function (e) { return guardHomeNav(e, page); };
         const iconSpan = link.querySelector(".lock-icon");
         if (iconSpan) iconSpan.textContent = allowed ? "" : "🔒";
       });
 
       document.querySelectorAll(".mod-card[data-page]").forEach(function (card) {
         const page = card.getAttribute("data-page");
-        const allowed = perm.allowed.indexOf(page) !== -1;
+        const allowed = !isLoggedOut && perm.allowed.indexOf(page) !== -1;
         card.classList.toggle("locked", !allowed);
-        card.setAttribute("href", withRoleQuery(page, db));
+        card.setAttribute("href", allowed ? withRoleQuery(page, db) : "#");
+        card.onclick = function (e) { return guardHomeNav(e, page); };
         const tag = card.querySelector(".mod-tag");
         if (tag) {
-          if (!allowed) {
+          if (isLoggedOut) {
+            tag.textContent = "🔒 Sign In Required 請先登入";
+          } else if (!allowed) {
             tag.textContent = "🔒 Locked 權限未開放";
           } else if (page === "admin-qm.html") {
             tag.textContent = "QM Exclusive 品質經理專屬 →";
@@ -378,7 +413,12 @@
       db.role = u.role;
       db.userId = u.userId;
       db.loggedIn = true;
-      saveDB(db);
+      try {
+        localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+      } catch (err) {}
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", withRoleQuery("index.html", db));
+      }
       refreshHomeAccessUI();
       alert("Signed in as " + u.fullName + " (" + u.role + ") 登入成功！");
     }
@@ -386,19 +426,38 @@
     function signOutAction() {
       const db = getDB();
       db.loggedIn = false;
-      saveDB(db);
-      alert("Signed out 己登出。Select any user account and enter its passcode to sign in again.");
+      try {
+        localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+      } catch (err) {}
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", "index.html?logout=1");
+      }
+      document.getElementById("loginPasscode").value = "";
+      refreshHomeAccessUI();
     }
 
     function resetDemoDatabase() {
       if (!confirm("Reset all demo data & user accounts back to default baseline? 確定重設所有測試資料與預設帳號？")) return;
       localStorage.removeItem(SQM_DB_KEY);
       const fresh = getDB();
-      saveDB(fresh);
+      try {
+        localStorage.setItem(SQM_DB_KEY, JSON.stringify(fresh));
+      } catch (err) {}
       populateUserDropdown();
       refreshHomeAccessUI();
       alert("System reset to clean baseline dataset 系統已重設為初始示範資料！");
     }
+
+    (function initLogoutCheck() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("logout") === "1") {
+        const db = getDB();
+        db.loggedIn = false;
+        try {
+          localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
+        } catch (err) {}
+      }
+    })();
 
     populateUserDropdown();
     refreshHomeAccessUI();
