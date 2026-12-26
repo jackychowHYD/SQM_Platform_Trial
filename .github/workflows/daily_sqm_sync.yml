@@ -1,0 +1,37 @@
+name: Daily SQM Excel-to-JSON Sync (18:00 HKT)
+
+on:
+  schedule:
+    # Runs every day at 10:00 UTC = 18:00 Hong Kong / Taipei Time (UTC+8)
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+    # Allows manual 1-click trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync-excel-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install openpyxl
+        run: pip install openpyxl
+
+      - name: Parse 3 SQM Excel Workbooks into sqm_db.json
+        run: python sync_excel_to_json.py
+
+      - name: Commit updated sqm_db.json if changed
+        run: |
+          git config user.name "HYD-SQM-Bot"
+          git config user.email "sqm-bot@hyd-manufacturing.local"
+          git add sqm_db.json
+          git diff --staged --quiet || git commit -m "Auto-sync SQM data from daily Excel files (18:00 HKT)"
+          git push
