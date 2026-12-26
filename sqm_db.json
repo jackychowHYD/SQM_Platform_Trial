@@ -2,58 +2,423 @@
   "role": "QM",
   "loggedIn": true,
   "userId": "HYD-QM01",
-  "lastUpdated": "2026-12-26T00:00:00Z",
+  "lastUpdated": "2026-12-27T00:12:57+08:00",
   "users": [
-    { "userId": "HYD-QM01", "fullName": "Jacky Chow 周柏全 (Quality Manager)", "role": "QM", "passcode": "1234", "supplierScope": "ALL", "active": true },
-    { "userId": "HYD-IQC02", "fullName": "Kelvin Wong 黃家明 (IQC Inspector)", "role": "IQC", "passcode": "1234", "supplierScope": "ALL", "active": true },
-    { "userId": "HYD-PQC03", "fullName": "May Chan 陳美玲 (Production QC)", "role": "PROD", "passcode": "1234", "supplierScope": "ALL", "active": true },
-    { "userId": "HYD-AUD04", "fullName": "Simon Cheung 張志強 (Lead Auditor)", "role": "AUDIT", "passcode": "1234", "supplierScope": "ALL", "active": true },
-    { "userId": "SUP-001-REP", "fullName": "Li Wei 李偉 (Shenzhen Precision Metal)", "role": "SQR", "passcode": "1234", "supplierScope": "SUP-001", "active": true }
+    {
+      "userId": "HYD-QM01",
+      "fullName": "Jacky Chow 周柏全 (Quality Manager)",
+      "role": "QM",
+      "passcode": "1234",
+      "supplierScope": "ALL",
+      "active": true
+    },
+    {
+      "userId": "HYD-IQC02",
+      "fullName": "Kelvin Wong 黃家明 (IQC Inspector)",
+      "role": "IQC",
+      "passcode": "1234",
+      "supplierScope": "ALL",
+      "active": true
+    },
+    {
+      "userId": "HYD-PQC03",
+      "fullName": "May Chan 陳美玲 (Production QC)",
+      "role": "PROD",
+      "passcode": "1234",
+      "supplierScope": "ALL",
+      "active": true
+    },
+    {
+      "userId": "HYD-AUD04",
+      "fullName": "Simon Cheung 張志強 (Lead Auditor)",
+      "role": "AUDIT",
+      "passcode": "1234",
+      "supplierScope": "ALL",
+      "active": true
+    },
+    {
+      "userId": "SUP-001-REP",
+      "fullName": "Li Wei 李偉 (Shenzhen Precision Metal)",
+      "role": "SQR",
+      "passcode": "1234",
+      "supplierScope": "SUP-001",
+      "active": true
+    }
   ],
   "suppliers": [
-    { "id": "SUP-001", "name": "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", "category": "CNC & Stamping 五金沖壓", "tier": "Strategic 策略夥伴", "baseAudit": 92 },
-    { "id": "SUP-002", "name": "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司", "category": "PCBA & Harness 電路板組裝", "tier": "Approved 合格供應商", "baseAudit": 86 },
-    { "id": "SUP-003", "name": "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司", "category": "Injection Molding 精密射出", "tier": "Conditional 條件合格", "baseAudit": 74 },
-    { "id": "SUP-004", "name": "Suzhou OptoTech Components 蘇州光電元件科技", "category": "Optical & Sensors 光學感測", "tier": "Strategic 策略夥伴", "baseAudit": 95 },
-    { "id": "SUP-005", "name": "Huizhou EverBright Packaging 惠州永輝包裝材料廠", "category": "Cartons & Labels 包材標籤", "tier": "Approved 合格供應商", "baseAudit": 81 }
+    {
+      "id": "SUP-001",
+      "name": "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司",
+      "category": "CNC & Stamping 五金沖壓",
+      "tier": "Strategic 策略夥伴",
+      "baseAudit": 92
+    },
+    {
+      "id": "SUP-002",
+      "name": "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司",
+      "category": "PCBA & Harness 電路板組裝",
+      "tier": "Approved 合格供應商",
+      "baseAudit": 86
+    },
+    {
+      "id": "SUP-003",
+      "name": "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司",
+      "category": "Injection Molding 精密射出",
+      "tier": "Conditional 條件合格",
+      "baseAudit": 74
+    },
+    {
+      "id": "SUP-004",
+      "name": "Suzhou OptoTech Components 蘇州光電元件科技",
+      "category": "Optical & Sensors 光學感測",
+      "tier": "Strategic 策略夥伴",
+      "baseAudit": 95
+    },
+    {
+      "id": "SUP-005",
+      "name": "Huizhou EverBright Packaging 惠州永輝包裝材料廠",
+      "category": "Cartons & Labels 包材標籤",
+      "tier": "Approved 合格供應商",
+      "baseAudit": 81
+    }
   ],
   "events": [
-    { "id": "EVT-1001", "qcReportNo": "QCR-2026-1001", "date": "2026-12-10", "source": "IQC 進料檢驗", "supplier": "SUP-001", "part": "PRT-108", "lot": 500, "defect": 0, "category": "None 無異常", "result": "Pass", "notes": "Lot #20261210-A; Full CMM dimension check OK 三次元全尺寸檢驗合格" },
-    { "id": "EVT-1002", "qcReportNo": "QCR-2026-1002", "date": "2026-12-12", "source": "Production QC 產線品管", "supplier": "SUP-002", "part": "PCB-402", "lot": 300, "defect": 14, "category": "Function 功能失效", "result": "Fail", "notes": "Cold solder joint detected on J4 connector J4 連接器冷焊不良" },
-    { "id": "EVT-1003", "qcReportNo": "QCR-2026-1003", "date": "2026-12-15", "source": "IQC 進料檢驗", "supplier": "SUP-003", "part": "HSG-210", "lot": 1000, "defect": 48, "category": "Dimensional 尺寸超差", "result": "Fail", "notes": "Warpage > 0.35mm on mounting boss 安裝柱翹曲超差" },
-    { "id": "EVT-1004", "qcReportNo": "QCR-2026-1004", "date": "2026-12-18", "source": "Customer Complaint 客戶客訴", "supplier": "SUP-003", "part": "HSG-210", "lot": 200, "defect": 9, "category": "Cosmetic 外觀缺陷", "result": "Fail", "notes": "Field RMA sink marks reported by EU client 歐洲客戶退貨縮水痕跡" },
-    { "id": "EVT-1005", "qcReportNo": "QCR-2026-1005", "date": "2026-12-20", "source": "IQC 進料檢驗", "supplier": "SUP-004", "part": "SNS-901", "lot": 400, "defect": 0, "category": "None 無異常", "result": "Pass", "notes": "Batch #OPT-882; CoA & RoHS verified 材質證明與環保規範合格" },
-    { "id": "EVT-1006", "qcReportNo": "QCR-2026-1006", "date": "2026-12-22", "source": "IQC 進料檢驗", "supplier": "SUP-005", "part": "BOX-019", "lot": 2000, "defect": 12, "category": "Packaging 包裝標籤", "result": "Fail", "notes": "Barcode smudging on outer carton labels 外箱條碼印刷模糊" },
-    { "id": "EVT-1007", "qcReportNo": "QCR-2026-1007", "date": "2026-12-24", "source": "IQC 進料檢驗", "supplier": "SUP-001", "part": "PRT-108", "lot": 600, "defect": 18, "category": "Dimensional 尺寸超差", "result": "Fail", "notes": "CNC chamfer depth out of tolerance by +0.12mm on 18 pcs 倒角深度超差" }
+    {
+      "id": "EVT-1002",
+      "qcReportNo": "QCR-2026-1007",
+      "date": "2026-12-24",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-001",
+      "part": "PRT-108",
+      "lot": 600,
+      "defect": 18,
+      "category": "Dimensional 尺寸超差",
+      "result": "Fail",
+      "notes": "CNC chamfer depth out of tolerance by +0.12mm on 18 pcs 倒角深度超差"
+    },
+    {
+      "id": "EVT-1011",
+      "qcReportNo": "PQC-2026-2005",
+      "date": "2026-12-23",
+      "source": "Production QC 產線品管",
+      "supplier": "SUP-005",
+      "part": "BOX-019",
+      "lot": 800,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "Final packing line barcode scan 100% readable 包裝線掃碼正常"
+    },
+    {
+      "id": "EVT-1006",
+      "qcReportNo": "QCR-2026-1006",
+      "date": "2026-12-22",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-005",
+      "part": "BOX-019",
+      "lot": 2000,
+      "defect": 12,
+      "category": "Packaging 包裝標籤",
+      "result": "Fail",
+      "notes": "Barcode smudging on outer carton labels 外箱條碼印刷模糊"
+    },
+    {
+      "id": "EVT-1010",
+      "qcReportNo": "PQC-2026-2004",
+      "date": "2026-12-21",
+      "source": "Production QC 產線品管",
+      "supplier": "SUP-004",
+      "part": "SNS-901",
+      "lot": 350,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "SMT functional burn-in pass 產線燒機測試零不良"
+    },
+    {
+      "id": "EVT-1005",
+      "qcReportNo": "QCR-2026-1005",
+      "date": "2026-12-20",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-004",
+      "part": "SNS-901",
+      "lot": 400,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "Batch #OPT-882; CoA & RoHS verified 材質證明與環保規範合格"
+    },
+    {
+      "id": "EVT-1007",
+      "qcReportNo": "PQC-2026-2001",
+      "date": "2026-12-19",
+      "source": "Production QC 產線品管",
+      "supplier": "SUP-001",
+      "part": "PRT-108",
+      "lot": 400,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "Line 2 assembly fit check OK 產線組裝配合測試合格"
+    },
+    {
+      "id": "EVT-1009",
+      "qcReportNo": "QCR-2026-1004",
+      "date": "2026-12-18",
+      "source": "Customer Complaint 客戶客訴",
+      "supplier": "SUP-003",
+      "part": "HSG-210",
+      "lot": 200,
+      "defect": 9,
+      "category": "Cosmetic 外觀缺陷",
+      "result": "Fail",
+      "notes": "Field RMA sink marks reported by EU client 歐洲客戶退貨縮水痕跡"
+    },
+    {
+      "id": "EVT-1004",
+      "qcReportNo": "QCR-2026-1003",
+      "date": "2026-12-15",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-003",
+      "part": "HSG-210",
+      "lot": 1000,
+      "defect": 48,
+      "category": "Dimensional 尺寸超差",
+      "result": "Fail",
+      "notes": "Warpage > 0.35mm on mounting boss 安裝柱翹曲超差"
+    },
+    {
+      "id": "EVT-1003",
+      "qcReportNo": "QCR-2026-1011",
+      "date": "2026-12-14",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-002",
+      "part": "PCB-402",
+      "lot": 450,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "Incoming AOI & solderability sample pass 進料焊錫性抽檢合格"
+    },
+    {
+      "id": "EVT-1008",
+      "qcReportNo": "QCR-2026-1002",
+      "date": "2026-12-12",
+      "source": "Production QC 產線品管",
+      "supplier": "SUP-002",
+      "part": "PCB-402",
+      "lot": 300,
+      "defect": 14,
+      "category": "Function 功能失效",
+      "result": "Fail",
+      "notes": "Cold solder joint detected on J4 connector J4 連接器冷焊不良"
+    },
+    {
+      "id": "EVT-1001",
+      "qcReportNo": "QCR-2026-1001",
+      "date": "2026-12-10",
+      "source": "IQC 進料檢驗",
+      "supplier": "SUP-001",
+      "part": "PRT-108",
+      "lot": 500,
+      "defect": 0,
+      "category": "None 無異常",
+      "result": "Pass",
+      "notes": "Lot #20261210-A; Full CMM dimension check OK 三次元全尺寸檢驗合格"
+    }
   ],
   "audits": [
-    { "id": "AUD-301", "date": "2026-11-18", "supplier": "SUP-001", "type": "Annual QMS 年度稽核", "score": 92, "major": 0, "minor": 2, "notes": "ISO 9001:2026 compliant; strong SPC controls 符合標準且製程管制優良" },
-    { "id": "AUD-302", "date": "2026-11-25", "supplier": "SUP-002", "type": "Process Audit 製程稽核", "score": 86, "major": 0, "minor": 4, "notes": "AOI calibration log updated & verified 光學檢測校準紀錄已更新驗證" },
-    { "id": "AUD-303", "date": "2026-12-04", "supplier": "SUP-003", "type": "Process Audit 製程稽核", "score": 74, "major": 2, "minor": 5, "notes": "Mold temperature controller drift; follow-up required 模溫機溫控飄移需複查" },
-    { "id": "AUD-304", "date": "2026-12-09", "supplier": "SUP-004", "type": "Annual QMS 年度稽核", "score": 95, "major": 0, "minor": 1, "notes": "Benchmark cleanroom traceability 無塵室追溯性表現標竿" },
-    { "id": "AUD-305", "date": "2026-12-14", "supplier": "SUP-005", "type": "New Vendor 新廠評鑑", "score": 81, "major": 1, "minor": 3, "notes": "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試" }
+    {
+      "id": "AUD-305",
+      "date": "2026-12-14",
+      "supplier": "SUP-005",
+      "type": "New Vendor 新廠評鑑",
+      "score": 81,
+      "major": 1,
+      "minor": 3,
+      "notes": "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試"
+    },
+    {
+      "id": "AUD-304",
+      "date": "2026-12-09",
+      "supplier": "SUP-004",
+      "type": "Annual QMS 年度稽核",
+      "score": 95,
+      "major": 0,
+      "minor": 1,
+      "notes": "Benchmark cleanroom traceability 無塵室追溯性表現標竿"
+    },
+    {
+      "id": "AUD-303",
+      "date": "2026-12-04",
+      "supplier": "SUP-003",
+      "type": "Process Audit 製程稽核",
+      "score": 74,
+      "major": 2,
+      "minor": 5,
+      "notes": "Mold temperature controller drift; follow-up required 模溫機溫控飄移需複查"
+    },
+    {
+      "id": "AUD-302",
+      "date": "2026-11-25",
+      "supplier": "SUP-002",
+      "type": "Process Audit 製程稽核",
+      "score": 86,
+      "major": 0,
+      "minor": 4,
+      "notes": "AOI calibration log updated & verified 光學檢測校準紀錄已更新驗證"
+    },
+    {
+      "id": "AUD-301",
+      "date": "2026-11-18",
+      "supplier": "SUP-001",
+      "type": "Annual QMS 年度稽核",
+      "score": 92,
+      "major": 0,
+      "minor": 2,
+      "notes": "ISO 9001:2026 compliant; strong SPC controls 符合標準且製程管制優良"
+    }
   ],
   "scars": [
-    { "id": "SCAR-001", "linked": "EVT-1002 / RTV-201", "supplier": "SUP-002", "issueDate": "2026-12-12", "dueDate": "2026-12-19", "stage": 8, "response": "D4: Reflow profile zone 4 temp low by 8C. D5: Updated profile & added 100% AOI check. 回焊爐溫區調整並增設全檢", "status": "Closed-OnTime" },
-    { "id": "SCAR-002", "linked": "EVT-1003 / RTV-202", "supplier": "SUP-003", "issueDate": "2026-12-15", "dueDate": "2026-12-22", "stage": 4, "response": "D3 Containment completed (1,200 pcs sorted). D4 5-Why on cooling channel blockage under review. 圍堵全檢完成，冷卻水路堵塞原因審核中", "status": "Overdue" },
-    { "id": "SCAR-003", "linked": "EVT-1006 / RTV-203", "supplier": "SUP-005", "issueDate": "2026-12-22", "dueDate": "2026-12-29", "stage": 2, "response": "Awaiting supplier D3 containment confirmation & thermal printhead replacement. 等待供應商圍堵確認與更換列印頭", "status": "Open" },
-    { "id": "SCAR-004", "linked": "EVT-1007 (QCR-2026-1007) / RTV-204", "supplier": "SUP-001", "issueDate": "2026-12-24", "dueDate": "2026-12-31", "stage": 2, "response": "D3 Containment completed (600 pcs sorted). CNC tool offset 5-Why root cause under review. 庫存全檢完成，刀具補正真因分析審查中", "status": "Open" }
+    {
+      "id": "SCAR-004",
+      "linked": "EVT-1007 (QCR-2026-1007) / RTV-204",
+      "supplier": "SUP-001",
+      "issueDate": "2026-12-24",
+      "dueDate": "2026-12-31",
+      "stage": 2,
+      "response": "D3 Containment completed (600 pcs sorted). CNC tool offset 5-Why root cause under review. 庫存全檢完成，刀具補正真因分析審查中",
+      "status": "Open"
+    },
+    {
+      "id": "SCAR-003",
+      "linked": "EVT-1006 / RTV-203",
+      "supplier": "SUP-005",
+      "issueDate": "2026-12-22",
+      "dueDate": "2026-12-29",
+      "stage": 2,
+      "response": "Awaiting supplier D3 containment confirmation & thermal printhead replacement. 等待供應商圍堵確認與更換列印頭",
+      "status": "Open"
+    },
+    {
+      "id": "SCAR-002",
+      "linked": "EVT-1003 / RTV-202",
+      "supplier": "SUP-003",
+      "issueDate": "2026-12-15",
+      "dueDate": "2026-12-22",
+      "stage": 4,
+      "response": "D3 Containment completed (1,200 pcs sorted). D4 5-Why on cooling channel blockage under review. 圍堵全檢完成，冷卻水路堵塞原因審核中",
+      "status": "Overdue"
+    },
+    {
+      "id": "SCAR-001",
+      "linked": "EVT-1002 / RTV-201",
+      "supplier": "SUP-002",
+      "issueDate": "2026-12-12",
+      "dueDate": "2026-12-19",
+      "stage": 8,
+      "response": "D4: Reflow profile zone 4 temp low by 8C. D5: Updated profile & added 100% AOI check. 回焊爐溫區調整並增設全檢",
+      "status": "Closed-OnTime"
+    }
   ],
   "rtvs": [
-    { "rtvNo": "RTV-201", "linkedEvent": "EVT-1002", "supplier": "SUP-002", "partQty": "PCB-402 / 14 pcs", "issueDate": "2026-12-12", "status": "RMA Closed" },
-    { "rtvNo": "RTV-202", "linkedEvent": "EVT-1003", "supplier": "SUP-003", "partQty": "HSG-210 / 48 pcs", "issueDate": "2026-12-15", "status": "RMA Issued" },
-    { "rtvNo": "RTV-203", "linkedEvent": "EVT-1006", "supplier": "SUP-005", "partQty": "BOX-019 / 12 pcs", "issueDate": "2026-12-22", "status": "Pending RMA" },
-    { "rtvNo": "RTV-204", "linkedEvent": "EVT-1007", "supplier": "SUP-001", "partQty": "PRT-108 / 18 pcs", "issueDate": "2026-12-24", "status": "Pending RMA" }
+    {
+      "rtvNo": "RTV-204",
+      "linkedEvent": "EVT-1007",
+      "supplier": "SUP-001",
+      "partQty": "PRT-108 / 18 pcs",
+      "issueDate": "2026-12-24",
+      "status": "Pending RMA"
+    },
+    {
+      "rtvNo": "RTV-203",
+      "linkedEvent": "EVT-1006",
+      "supplier": "SUP-005",
+      "partQty": "BOX-019 / 12 pcs",
+      "issueDate": "2026-12-22",
+      "status": "Pending RMA"
+    },
+    {
+      "rtvNo": "RTV-202",
+      "linkedEvent": "EVT-1003",
+      "supplier": "SUP-003",
+      "partQty": "HSG-210 / 48 pcs",
+      "issueDate": "2026-12-15",
+      "status": "RMA Issued"
+    },
+    {
+      "rtvNo": "RTV-201",
+      "linkedEvent": "EVT-1002",
+      "supplier": "SUP-002",
+      "partQty": "PCB-402 / 14 pcs",
+      "issueDate": "2026-12-12",
+      "status": "RMA Closed"
+    },
+    {
+      "rtvNo": "RMA-EU09",
+      "linkedEvent": "EVT-1009",
+      "supplier": "SUP-003",
+      "partQty": "HSG-210 / 9 pcs",
+      "issueDate": "2026-12-18",
+      "status": "Pending RMA"
+    }
   ],
   "docs": [
-    { "id": "DOC-01", "code": "DWG-108 Rev C", "title": "CNC Aluminum Housing Tolerance Spec 鋁合金外殼公差圖面", "rev": "Rev C", "supplier": "SUP-001", "updated": "2026-11-15" },
-    { "id": "DOC-02", "code": "WI-PCBA-04", "title": "IPC-A-610 Class 3 Soldering Standard 焊點允收標準作業書", "rev": "Rev B", "supplier": "SUP-002", "updated": "2026-12-01" },
-    { "id": "DOC-03", "code": "SPEC-MOLD-09", "title": "ABS Resin Drying & Gate Cosmetic Criteria 塑膠烘料與外觀規範", "rev": "Rev D", "supplier": "SUP-003", "updated": "2026-12-16" },
-    { "id": "DOC-04", "code": "SOP-QA-HYD-001", "title": "HYD Manufacturing ISO 9001:2026 SQM Manual 供應商品質管理手冊", "rev": "v5.0", "supplier": "ALL 全部供應商", "updated": "2026-12-20" }
+    {
+      "id": "DOC-01",
+      "code": "DWG-108 Rev C",
+      "title": "CNC Aluminum Housing Tolerance Spec 鋁合金外殼公差圖面",
+      "rev": "Rev C",
+      "supplier": "SUP-001",
+      "updated": "2026-11-15"
+    },
+    {
+      "id": "DOC-02",
+      "code": "WI-PCBA-04",
+      "title": "IPC-A-610 Class 3 Soldering Standard 焊點允收標準作業書",
+      "rev": "Rev B",
+      "supplier": "SUP-002",
+      "updated": "2026-12-01"
+    },
+    {
+      "id": "DOC-03",
+      "code": "SPEC-MOLD-09",
+      "title": "ABS Resin Drying & Gate Cosmetic Criteria 塑膠烘料與外觀規範",
+      "rev": "Rev D",
+      "supplier": "SUP-003",
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "DOC-04",
+      "code": "SOP-QA-HYD-001",
+      "title": "HYD Manufacturing ISO 9001:2026 SQM Manual 供應商品質管理手冊",
+      "rev": "v5.0",
+      "supplier": "ALL 全部供應商",
+      "updated": "2026-12-20"
+    }
   ],
   "comms": [
-    { "date": "2026-12-16 14:30", "supplier": "SUP-003", "channel": "Video Conference 視訊會議", "topic": "SCAR-002 Warpage Containment Review 翹曲異常圍堵會議", "summary": "Reviewed 1,200 pcs sorting progress; vendor to submit mold cooling pressure log by 18:00. 已確認 1,200 件篩選進度，供應商需於今日 18:00 前提交冷卻水壓紀錄。" },
-    { "date": "2026-12-19 10:00", "supplier": "SUP-002", "channel": "On-Site Review 現場檢討會", "topic": "SCAR-001 8D Verification Closure 8D 改善驗證結案會議", "summary": "Verified reflow thermal profile and 3 consecutive defect-free lots; SCAR-001 approved closed. 已驗證回焊爐溫曲線及連續三批零不良，核准 SCAR-001 結案。" },
-    { "date": "2026-12-25 11:00", "supplier": "SUP-001", "channel": "Video Conference 視訊會議", "topic": "SCAR-004 CNC Chamfer Tolerance Containment Review 倒角公差異常檢討會議", "summary": "Verified 600 pcs sorting isolation; SUP-001 to submit updated CNC tool-wear check sheet by Dec 28. 已確認 600 件庫存隔離全檢，供應商需於 12 月 28 日前提交新版刀具磨耗點檢表。" }
-  ]
+    {
+      "date": "2026-12-16 14:30",
+      "supplier": "SUP-003",
+      "channel": "Video Conference 視訊會議",
+      "topic": "SCAR-002 Warpage Containment Review 翹曲異常圍堵會議",
+      "summary": "Reviewed 1,200 pcs sorting progress; vendor to submit mold cooling pressure log by 18:00. 已確認 1,200 件篩選進度，供應商需於今日 18:00 前提交冷卻水壓紀錄。"
+    },
+    {
+      "date": "2026-12-19 10:00",
+      "supplier": "SUP-002",
+      "channel": "On-Site Review 現場檢討會",
+      "topic": "SCAR-001 8D Verification Closure 8D 改善驗證結案會議",
+      "summary": "Verified reflow thermal profile and 3 consecutive defect-free lots; SCAR-001 approved closed. 已驗證回焊爐溫曲線及連續三批零不良，核准 SCAR-001 結案。"
+    },
+    {
+      "date": "2026-12-25 11:00",
+      "supplier": "SUP-001",
+      "channel": "Video Conference 視訊會議",
+      "topic": "SCAR-004 CNC Chamfer Tolerance Containment Review 倒角公差異常檢討會議",
+      "summary": "Verified 600 pcs sorting isolation; SUP-001 to submit updated CNC tool-wear check sheet by Dec 28. 已確認 600 件庫存隔離全檢，供應商需於 12 月 28 日前提交新版刀具磨耗點檢表。"
+    }
+  ],
+  "lastExcelSync": "2026-12-27 00:12 HKT"
 }
