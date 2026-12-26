@@ -96,13 +96,16 @@ const DEFAULT_SQM_DB = {
 };
 
 // =========================================================
-// EXPLICIT LOGOUT STATE HELPERS
+// EXPLICIT LOGOUT STATE HELPERS (NO DOUBLE-LOGIN RACE)
 // =========================================================
 function isUserLoggedOut() {
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get("logout") === "1") {
       localStorage.setItem(SQM_LOGOUT_FLAG_KEY, "1");
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
       return true;
     }
     return localStorage.getItem(SQM_LOGOUT_FLAG_KEY) === "1";
@@ -117,12 +120,16 @@ function setLoggedOutFlag(loggedOut) {
       localStorage.setItem(SQM_LOGOUT_FLAG_KEY, "1");
     } else {
       localStorage.removeItem(SQM_LOGOUT_FLAG_KEY);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("logout") === "1" && window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
     }
   } catch (e) {}
 }
 
 // =========================================================
-// GITHUB REPOSITORY JSON SYNC ADAPTER (OPTION 1 FIELD TEST)
+// GITHUB REPOSITORY JSON SYNC ADAPTER
 // =========================================================
 function getGitHubSyncConfig() {
   let cfg = { owner: "", repo: "SQM_Platform_Trial", branch: "main", path: "sqm_db.json", token: "" };
@@ -189,7 +196,10 @@ async function pullRemoteSqmDb(silent) {
 
     if (remoteData && Array.isArray(remoteData.suppliers)) {
       const localCurrent = getDB();
-      const currentlyLoggedOut = isUserLoggedOut();
+      let currentlyLoggedOut = false;
+      try {
+        currentlyLoggedOut = localStorage.getItem(SQM_LOGOUT_FLAG_KEY) === "1";
+      } catch (e) {}
       remoteData.role = localCurrent.role;
       remoteData.userId = localCurrent.userId;
       remoteData.loggedIn = !currentlyLoggedOut;
@@ -507,7 +517,6 @@ function mountCorporateChrome(activePage, pageTitle) {
   const db = getDB();
   const cleanActivePage = normalizePageName(activePage);
 
-  // Enforce login on all non-home modules
   if (cleanActivePage !== "index.html" && (isUserLoggedOut() || db.loggedIn === false)) {
     window.location.href = "index.html?logout=1";
     return;
