@@ -114,7 +114,7 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .mod-card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); background: #ffffff; }
-    .mod-card.locked { opacity: 0.52; background: #f1f5f9; }
+    .mod-card.locked { opacity: 0.52; background: #f1f5f9; cursor: not-allowed; }
     .mod-card h4 { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
     .mod-card p { font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 12px; }
     .mod-tag {
@@ -156,12 +156,12 @@
     <div class="hyd-nav-group">
       <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
       <a href="index.html" class="hyd-nav-link active"><span>0. Home &amp; Role Login 首頁與登入</span><span></span></a>
-      <a href="dashboard.html" onclick="return guardHomeNav(event, 'dashboard.html')" class="hyd-nav-link" data-page="dashboard.html"><span>1. KPI Dashboard 供應商績效儀表板</span><span class="lock-icon"></span></a>
-      <a href="intake.html" onclick="return guardHomeNav(event, 'intake.html')" class="hyd-nav-link" data-page="intake.html"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span><span class="lock-icon"></span></a>
-      <a href="docs-scar.html" onclick="return guardHomeNav(event, 'docs-scar.html')" class="hyd-nav-link" data-page="docs-scar.html"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span><span class="lock-icon"></span></a>
-      <a href="comms.html" onclick="return guardHomeNav(event, 'comms.html')" class="hyd-nav-link" data-page="comms.html"><span>4. Quality Comms 品質溝通與議程</span><span class="lock-icon"></span></a>
-      <a href="print-scar-rtv.html" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="hyd-nav-link" data-page="print-scar-rtv.html"><span>5. Print A4 Forms 列印正式表單</span><span class="lock-icon"></span></a>
-      <a href="admin-qm.html" onclick="return guardHomeNav(event, 'admin-qm.html')" class="hyd-nav-link" data-page="admin-qm.html"><span>6. QM Admin &amp; Exports 品質經理專區</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'dashboard.html')" class="hyd-nav-link" data-page="dashboard.html"><span>1. KPI Dashboard 供應商績效儀表板</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'intake.html')" class="hyd-nav-link" data-page="intake.html"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'docs-scar.html')" class="hyd-nav-link" data-page="docs-scar.html"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'comms.html')" class="hyd-nav-link" data-page="comms.html"><span>4. Quality Comms 品質溝通與議程</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="hyd-nav-link" data-page="print-scar-rtv.html"><span>5. Print A4 Forms 列印正式表單</span><span class="lock-icon"></span></a>
+      <a href="#" onclick="return guardHomeNav(event, 'admin-qm.html')" class="hyd-nav-link" data-page="admin-qm.html"><span>6. QM Admin &amp; Exports 品質經理專區</span><span class="lock-icon"></span></a>
     </div>
     <div class="hyd-sidebar-footer">
       <strong>HYD Manufacturing Company</strong><br>
@@ -190,7 +190,6 @@
       </section>
 
       <div class="home-grid">
-        <!-- LEFT: ROLE & USER SIGN-IN CARD -->
         <section class="hyd-card">
           <div class="hyd-card-header">
             <div>
@@ -226,7 +225,6 @@
           </form>
         </section>
 
-        <!-- RIGHT: MODULE DIRECTORY CARDS -->
         <section class="hyd-card">
           <div class="hyd-card-header">
             <div>
@@ -237,7 +235,7 @@
 
           <div class="hyd-card-pad">
             <div class="module-cards">
-              <a href="dashboard.html" onclick="return guardHomeNav(event, 'dashboard.html')" class="mod-card" data-page="dashboard.html">
+              <a href="#" onclick="return guardHomeNav(event, 'dashboard.html')" class="mod-card" data-page="dashboard.html">
                 <div>
                   <h4>1. KPI Dashboard 供應商績效儀表板</h4>
                   <p>Composite supplier ratings, lot acceptance rate, defect Pareto breakdown, open SCAR tracker, and CSV export.</p>
@@ -245,7 +243,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="intake.html" onclick="return guardHomeNav(event, 'intake.html')" class="mod-card" data-page="intake.html">
+              <a href="#" onclick="return guardHomeNav(event, 'intake.html')" class="mod-card" data-page="intake.html">
                 <div>
                   <h4>2. QA / Audit Intake 檢驗與稽核紀錄</h4>
                   <p>Log IQC/Production lot inspections (auto-triggering 8D SCAR &amp; RTV on fail) and on-site factory audit scores.</p>
@@ -253,7 +251,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="docs-scar.html" onclick="return guardHomeNav(event, 'docs-scar.html')" class="mod-card" data-page="docs-scar.html">
+              <a href="#" onclick="return guardHomeNav(event, 'docs-scar.html')" class="mod-card" data-page="docs-scar.html">
                 <div>
                   <h4>3. Docs, RTV &amp; SCAR 文件退貨與矯正</h4>
                   <p>Manage 8D SCAR D1–D8 milestones, RTV/RMA return authorizations, and controlled engineering specifications.</p>
@@ -261,7 +259,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="comms.html" onclick="return guardHomeNav(event, 'comms.html')" class="mod-card" data-page="comms.html">
+              <a href="#" onclick="return guardHomeNav(event, 'comms.html')" class="mod-card" data-page="comms.html">
                 <div>
                   <h4>4. Quality Comms 品質溝通與議程</h4>
                   <p>Schedule supplier quality review meetings, upload/download structured agendas, and log CAPA commitments.</p>
@@ -269,7 +267,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="print-scar-rtv.html" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="mod-card" data-page="print-scar-rtv.html">
+              <a href="#" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="mod-card" data-page="print-scar-rtv.html">
                 <div>
                   <h4>5. Print A4 Forms 列印正式表單</h4>
                   <p>Generate print-ready A4 8D SCAR reports, RTV/RMA notices, and supplier meeting minutes with sign-off blocks.</p>
@@ -277,7 +275,7 @@
                 <span class="mod-tag">Open Module 進入模組 →</span>
               </a>
 
-              <a href="admin-qm.html" onclick="return guardHomeNav(event, 'admin-qm.html')" class="mod-card qm-only" data-page="admin-qm.html">
+              <a href="#" onclick="return guardHomeNav(event, 'admin-qm.html')" class="mod-card qm-only" data-page="admin-qm.html">
                 <div>
                   <h4>6. QM Admin &amp; Exports 品質經理專區</h4>
                   <p>Add/edit/delete user accounts and export supplier dashboards (.pptx) or performance summaries (.pdf) to a selected folder.</p>
@@ -296,7 +294,7 @@
     </footer>
   </div>
 
-  <script src="sqm-core.js?v=15"></script>
+  <script src="sqm-core.js?v=16"></script>
   <script>
     function populateUserDropdown() {
       const db = getDB();
@@ -326,8 +324,7 @@
     }
 
     function guardHomeNav(event, page) {
-      const db = getDB();
-      if (!db.loggedIn) {
+      if (isUserLoggedOut() || getDB().loggedIn === false) {
         if (event) event.preventDefault();
         alert("Signed Out 未登入: Please select a user account and click 'Sign In' first 請先選擇帳號並登入。");
         return false;
@@ -337,7 +334,7 @@
 
     function refreshHomeAccessUI() {
       const db = getDB();
-      const isLoggedOut = db.loggedIn === false;
+      const isLoggedOut = isUserLoggedOut() || db.loggedIn === false;
       const currentRole = ROLE_PERMS[db.role] ? db.role : "QM";
       const perm = ROLE_PERMS[currentRole];
       const supCtx = getSupplierContext(db);
@@ -410,6 +407,7 @@
         return;
       }
 
+      setLoggedOutFlag(false);
       db.role = u.role;
       db.userId = u.userId;
       db.loggedIn = true;
@@ -424,6 +422,7 @@
     }
 
     function signOutAction() {
+      setLoggedOutFlag(true);
       const db = getDB();
       db.loggedIn = false;
       try {
@@ -438,6 +437,7 @@
 
     function resetDemoDatabase() {
       if (!confirm("Reset all demo data & user accounts back to default baseline? 確定重設所有測試資料與預設帳號？")) return;
+      setLoggedOutFlag(false);
       localStorage.removeItem(SQM_DB_KEY);
       const fresh = getDB();
       try {
@@ -447,17 +447,6 @@
       refreshHomeAccessUI();
       alert("System reset to clean baseline dataset 系統已重設為初始示範資料！");
     }
-
-    (function initLogoutCheck() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("logout") === "1") {
-        const db = getDB();
-        db.loggedIn = false;
-        try {
-          localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
-        } catch (err) {}
-      }
-    })();
 
     populateUserDropdown();
     refreshHomeAccessUI();

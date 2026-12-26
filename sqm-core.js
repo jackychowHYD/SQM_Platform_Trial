@@ -1,4 +1,5 @@
 const SQM_DB_KEY = "hyd_mfg_eqms_v4";
+const SQM_LOGOUT_FLAG_KEY = "hyd_mfg_logged_out_v1";
 const SQM_GH_CFG_KEY = "hyd_mfg_gh_sync_cfg_v1";
 
 const HYD_LOGO_SVG = '<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/><path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -47,7 +48,7 @@ const DEFAULT_SQM_DB = {
     { userId: "SUP-001-REP", fullName: "Li Wei 李偉 (Shenzhen Precision Metal)", role: "SQR", passcode: "1234", supplierScope: "SUP-001", active: true }
   ],
   suppliers: [
-    { id": "SUP-001", name: "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", category: "CNC & Stamping 五金沖壓", tier: "Strategic 策略夥伴", baseAudit: 92 },
+    { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", category: "CNC & Stamping 五金沖壓", tier: "Strategic 策略夥伴", baseAudit: 92 },
     { id: "SUP-002", name: "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司", category: "PCBA & Harness 電路板組裝", tier: "Approved 合格供應商", baseAudit: 86 },
     { id: "SUP-003", name: "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司", category: "Injection Molding 精密射出", tier: "Conditional 條件合格", baseAudit: 74 },
     { id: "SUP-004", name: "Suzhou OptoTech Components 蘇州光電元件科技", category: "Optical & Sensors 光學感測", tier: "Strategic 策略夥伴", baseAudit: 95 },
@@ -67,12 +68,12 @@ const DEFAULT_SQM_DB = {
     { id: "AUD-302", date: "2026-11-25", supplier: "SUP-002", type: "Process Audit 製程稽核", score: 86, major: 0, minor: 4, notes: "AOI calibration log updated & verified 光學檢測校準紀錄已更新驗證" },
     { id: "AUD-303", date: "2026-12-04", supplier: "SUP-003", type: "Process Audit 製程稽核", score: 74, major: 2, minor: 5, notes: "Mold temperature controller drift; follow-up required 模溫機溫控飄移需複查" },
     { id: "AUD-304", date: "2026-12-09", supplier: "SUP-004", type: "Annual QMS 年度稽核", score: 95, major: 0, minor: 1, notes: "Benchmark cleanroom traceability 無塵室追溯性表現標竿" },
-    { "id": "AUD-305", date: "2026-12-14", supplier: "SUP-005", type: "New Vendor 新廠評鑑", score: 81, major: 1, minor: 3, notes: "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試" }
+    { id: "AUD-305", date: "2026-12-14", supplier: "SUP-005", type: "New Vendor 新廠評鑑", score: 81, major: 1, minor: 3, notes: "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試" }
   ],
   scars: [
     { id: "SCAR-001", linked: "EVT-1002 / RTV-201", supplier: "SUP-002", issueDate: "2026-12-12", dueDate: "2026-12-19", stage: 8, response: "D4: Reflow profile zone 4 temp low by 8C. D5: Updated profile & added 100% AOI check. 回焊爐溫區調整並增設全檢", status: "Closed-OnTime" },
     { id: "SCAR-002", linked: "EVT-1003 / RTV-202", supplier: "SUP-003", issueDate: "2026-12-15", dueDate: "2026-12-22", stage: 4, response: "D3 Containment completed (1,200 pcs sorted). D4 5-Why on cooling channel blockage under review. 圍堵全檢完成，冷卻水路堵塞原因審核中", status: "Overdue" },
-    { id: "SCAR-003", linked: "EVT-1006 / RTV-203", supplier: "SUP-005", issueDate: "2026-12-22", dueDate: "2026-12-29", stage: 2, response: "Awaiting supplier D3 containment confirmation & thermal printhead replacement. 等待供應商圍堵確認與更換列印頭", status": "Open" },
+    { id: "SCAR-003", linked: "EVT-1006 / RTV-203", supplier: "SUP-005", issueDate: "2026-12-22", dueDate: "2026-12-29", stage: 2, response: "Awaiting supplier D3 containment confirmation & thermal printhead replacement. 等待供應商圍堵確認與更換列印頭", status: "Open" },
     { id: "SCAR-004", linked: "EVT-1007 (QCR-2026-1007) / RTV-204", supplier: "SUP-001", issueDate: "2026-12-24", dueDate: "2026-12-31", stage: 2, response: "D3 Containment completed (600 pcs sorted). CNC tool offset 5-Why root cause under review. 庫存全檢完成，刀具補正真因分析審查中", status: "Open" }
   ],
   rtvs: [
@@ -89,10 +90,36 @@ const DEFAULT_SQM_DB = {
   ],
   comms: [
     { date: "2026-12-16 14:30", supplier: "SUP-003", channel: "Video Conference 視訊會議", topic: "SCAR-002 Warpage Containment Review 翹曲異常圍堵會議", summary: "Reviewed 1,200 pcs sorting progress; vendor to submit mold cooling pressure log by 18:00. 已確認 1,200 件篩選進度，供應商需於今日 18:00 前提交冷卻水壓紀錄。" },
-    { date: "2026-12-19 10:00", supplier: "SUP-002", channel: "On-Site Review 現場檢討會", "topic": "SCAR-001 8D Verification Closure 8D 改善驗證結案會議", summary: "Verified reflow thermal profile and 3 consecutive defect-free lots; SCAR-001 approved closed. 已驗證回焊爐溫曲線及連續三批零不良，核准 SCAR-001 結案。" },
+    { date: "2026-12-19 10:00", supplier: "SUP-002", channel: "On-Site Review 現場檢討會", topic: "SCAR-001 8D Verification Closure 8D 改善驗證結案會議", summary: "Verified reflow thermal profile and 3 consecutive defect-free lots; SCAR-001 approved closed. 已驗證回焊爐溫曲線及連續三批零不良，核准 SCAR-001 結案。" },
     { date: "2026-12-25 11:00", supplier: "SUP-001", channel: "Video Conference 視訊會議", topic: "SCAR-004 CNC Chamfer Tolerance Containment Review 倒角公差異常檢討會議", summary: "Verified 600 pcs sorting isolation; SUP-001 to submit updated CNC tool-wear check sheet by Dec 28. 已確認 600 件庫存隔離全檢，供應商需於 12 月 28 日前提交新版刀具磨耗點檢表。" }
   ]
 };
+
+// =========================================================
+// EXPLICIT LOGOUT STATE HELPERS
+// =========================================================
+function isUserLoggedOut() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("logout") === "1") {
+      localStorage.setItem(SQM_LOGOUT_FLAG_KEY, "1");
+      return true;
+    }
+    return localStorage.getItem(SQM_LOGOUT_FLAG_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function setLoggedOutFlag(loggedOut) {
+  try {
+    if (loggedOut) {
+      localStorage.setItem(SQM_LOGOUT_FLAG_KEY, "1");
+    } else {
+      localStorage.removeItem(SQM_LOGOUT_FLAG_KEY);
+    }
+  } catch (e) {}
+}
 
 // =========================================================
 // GITHUB REPOSITORY JSON SYNC ADAPTER (OPTION 1 FIELD TEST)
@@ -104,7 +131,6 @@ function getGitHubSyncConfig() {
     if (raw) cfg = Object.assign(cfg, JSON.parse(raw));
   } catch (e) {}
 
-  // Auto-detect GitHub owner & repo if hosted on *.github.io/<repo>/
   if (!cfg.owner && window.location.hostname.endsWith(".github.io")) {
     cfg.owner = window.location.hostname.split(".")[0];
     const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -163,10 +189,10 @@ async function pullRemoteSqmDb(silent) {
 
     if (remoteData && Array.isArray(remoteData.suppliers)) {
       const localCurrent = getDB();
-      // Preserve current browser's active user session while updating shared business records
+      const currentlyLoggedOut = isUserLoggedOut();
       remoteData.role = localCurrent.role;
       remoteData.userId = localCurrent.userId;
-      remoteData.loggedIn = localCurrent.loggedIn;
+      remoteData.loggedIn = !currentlyLoggedOut;
       localStorage.setItem(SQM_DB_KEY, JSON.stringify(remoteData));
       updateSyncStatusBadge(cfg.token ? "☁️ GitHub Read/Write Synced" : "☁️ GitHub JSON Loaded", true);
       if (!silent) {
@@ -192,7 +218,6 @@ async function pushRemoteSqmDb(dbSnapshot) {
   const branch = cfg.branch || "main";
 
   try {
-    // 1. Fetch latest file SHA first so concurrent edits never fail with 409 conflict
     let currentSha = null;
     const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch) + "&t=" + Date.now(), {
       headers: {
@@ -299,6 +324,10 @@ async function applyGitHubSyncSettings() {
 // CORE STATE & NAVIGATION FUNCTIONS
 // =========================================================
 function syncRoleFromUrl(db) {
+  if (isUserLoggedOut()) {
+    db.loggedIn = false;
+    return db;
+  }
   const params = new URLSearchParams(window.location.search);
   const urlRole = params.get("role");
   const urlUser = params.get("user");
@@ -329,6 +358,10 @@ function getDB() {
   } catch (e) {
     db = JSON.parse(JSON.stringify(DEFAULT_SQM_DB));
   }
+  if (isUserLoggedOut()) {
+    db.loggedIn = false;
+    return db;
+  }
   return syncRoleFromUrl(db);
 }
 
@@ -336,13 +369,15 @@ function saveDB(db) {
   try {
     localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
   } catch (e) {}
-  // Asynchronously push updated JSON to GitHub repo if PAT is configured
   pushRemoteSqmDb(db);
 }
 
 function withRoleQuery(href, db) {
   const state = db || getDB();
   if (!href || href.indexOf("http") === 0 || href.indexOf("#") === 0) return href;
+  if (isUserLoggedOut() || state.loggedIn === false) {
+    return href.split("?")[0].split("#")[0];
+  }
   const hashParts = href.split("#");
   const baseParts = hashParts[0].split("?");
   const params = new URLSearchParams(baseParts[1] || "");
@@ -370,6 +405,7 @@ function normalizePageName(href) {
 }
 
 function signOutToHome() {
+  setLoggedOutFlag(true);
   const db = getDB();
   db.loggedIn = false;
   try {
@@ -380,6 +416,11 @@ function signOutToHome() {
 
 function guardRoleLink(event, targetHref) {
   const db = getDB();
+  if (isUserLoggedOut() || db.loggedIn === false) {
+    if (event) event.preventDefault();
+    alert("Signed Out 未登入: Please sign in with your user account and passcode first 請先選擇帳號並登入。");
+    return false;
+  }
   const cfg = ROLE_PERMS[db.role] || ROLE_PERMS.QM;
   const cleanPage = normalizePageName(targetHref);
   if (cfg.allowed.indexOf(cleanPage) === -1) {
@@ -464,10 +505,17 @@ function injectSharedStyles() {
 function mountCorporateChrome(activePage, pageTitle) {
   injectSharedStyles();
   const db = getDB();
+  const cleanActivePage = normalizePageName(activePage);
+
+  // Enforce login on all non-home modules
+  if (cleanActivePage !== "index.html" && (isUserLoggedOut() || db.loggedIn === false)) {
+    window.location.href = "index.html?logout=1";
+    return;
+  }
+
   const currentRole = ROLE_PERMS[db.role] ? db.role : "QM";
   const perm = ROLE_PERMS[currentRole];
   const supCtx = getSupplierContext(db);
-  const cleanActivePage = normalizePageName(activePage);
   const ghCfg = getGitHubSyncConfig();
 
   if (perm.allowed.indexOf(cleanActivePage) === -1) {
@@ -530,13 +578,14 @@ function mountCorporateChrome(activePage, pageTitle) {
 
 document.addEventListener("DOMContentLoaded", function () {
   const db = getDB();
-  const anchors = document.querySelectorAll("a[href$='.html'], a[href*='.html?']");
-  for (let i = 0; i < anchors.length; i++) {
-    const rawHref = anchors[i].getAttribute("href");
-    if (rawHref && rawHref.indexOf("http") !== 0) {
-      anchors[i].setAttribute("href", withRoleQuery(rawHref, db));
+  if (!isUserLoggedOut() && db.loggedIn !== false) {
+    const anchors = document.querySelectorAll("a[href$='.html'], a[href*='.html?']");
+    for (let i = 0; i < anchors.length; i++) {
+      const rawHref = anchors[i].getAttribute("href");
+      if (rawHref && rawHref.indexOf("http") !== 0) {
+        anchors[i].setAttribute("href", withRoleQuery(rawHref, db));
+      }
     }
   }
-  // Silently pull latest shared sqm_db.json when hosted on GitHub Pages
   pullRemoteSqmDb(true);
 });
