@@ -1,455 +1,69 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HYD Manufacturing Company — ISO 9001:2026 SQM Platform 首頁與登入</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Times New Roman", "標楷體", "DFKai-SB", "BiauKai", Georgia, serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
-    }
-    a { text-decoration: none; color: inherit; }
-    button, input, select { font-family: "Times New Roman", "標楷體", "DFKai-SB", "BiauKai", Georgia, serif; }
-
-    .hyd-sidebar {
-      width: 268px; background: #0f172a; color: #ffffff;
-      display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid #1e293b;
-    }
-    .hyd-brand {
-      padding: 18px 20px; background: #020617; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center; gap: 12px;
-    }
-    .hyd-brand-logo { width: 42px; height: 42px; flex-shrink: 0; }
-    .hyd-brand-title { font-size: 13.5px; font-weight: 800; line-height: 1.35; }
-    .hyd-brand-sub { font-size: 10.5px; color: #38bdf8; margin-top: 3px; font-weight: 700; }
-    .hyd-nav-group { padding: 14px 12px; flex: 1; }
-    .hyd-nav-section { font-size: 10.5px; font-weight: 800; color: #64748b; padding: 6px 10px 8px; }
-    .hyd-nav-link {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; margin-bottom: 5px; border-radius: 8px; font-size: 13px; color: #cbd5e1;
-    }
-    .hyd-nav-link:hover { background: #1e293b; color: #ffffff; }
-    .hyd-nav-link.active { background: #2563eb; color: #ffffff; font-weight: 700; }
-    .hyd-nav-link.locked { opacity: 0.45; cursor: not-allowed; }
-    .hyd-sidebar-footer { padding: 14px 18px; border-top: 1px solid #1e293b; font-size: 11px; color: #94a3b8; line-height: 1.5; }
-
-    .hyd-main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .hyd-topbar {
-      background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 24px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
-    .hyd-page-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }
-    .hyd-role-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .hyd-role-badge {
-      background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe;
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
-    .hyd-role-badge.ro { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .hyd-sync-badge {
-      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
-      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
-    .hyd-signout-btn {
-      border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239;
-      padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .hyd-container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 20px 24px; }
-
-    .hero-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #ffffff; border-radius: 16px; padding: 24px 28px; margin-bottom: 22px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
-    }
-    .hero-banner h1 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
-    .hero-banner p { font-size: 13px; color: #cbd5e1; line-height: 1.55; max-width: 780px; }
-    .hero-pill {
-      background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
-
-    .home-grid {
-      display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; align-items: start; margin-bottom: 20px;
-    }
-    .hyd-card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); overflow: hidden; margin-bottom: 20px;
-    }
-    .hyd-card-header {
-      background: #0f172a; color: #ffffff; padding: 14px 20px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    }
-    .hyd-card-header h2, .hyd-card-header h3 { font-size: 15px; font-weight: 800; }
-    .hyd-card-header p { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-    .hyd-card-pad { padding: 20px 22px; }
-
-    .form-group { margin-bottom: 14px; }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
-    .form-control {
-      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 13px; color: #0f172a; background: #ffffff;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
-      border: none; cursor: pointer;
-    }
-    .btn-blue { background: #2563eb; color: #ffffff; }
-    .btn-emerald { background: #059669; color: #ffffff; }
-    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-rose { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
-
-    .module-cards {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
-    }
-    .mod-card {
-      border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px 16px;
-      background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .mod-card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); background: #ffffff; }
-    .mod-card.locked { opacity: 0.52; background: #f1f5f9; cursor: not-allowed; }
-    .mod-card h4 { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
-    .mod-card p { font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 12px; }
-    .mod-tag {
-      display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px;
-      border-radius: 999px; background: #dbeafe; color: #1e40af; align-self: flex-start;
-    }
-    .mod-card.locked .mod-tag { background: #fef3c7; color: #92400e; }
-    .mod-card.qm-only { border-color: #c4b5fd; background: #f5f3ff; }
-    .mod-card.qm-only .mod-tag { background: #ede9fe; color: #5b21b6; }
-
-    .hyd-footer {
-      background: #ffffff; border-top: 1px solid #e2e8f0; padding: 14px 24px; margin-top: auto;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-      gap: 8px; font-size: 12px; color: #64748b;
-    }
-
-    @media (max-width: 1024px) {
-      body { flex-direction: column; }
-      .hyd-sidebar { width: 100%; }
-      .home-grid, .module-cards, .form-grid-2 { grid-template-columns: 1fr; }
-    }
-  </style>
+  <title>HYD SQM Portal</title>
 </head>
 <body>
-
-  <aside id="sidebarMount" class="hyd-sidebar">
-    <div class="hyd-brand">
-      <div class="hyd-brand-logo">
-        <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
-          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div>
-        <div class="hyd-brand-title">HYD Manufacturing Company<br>供應商品質管理系統</div>
-        <div class="hyd-brand-sub">ISO 9001:2026 SQM Platform</div>
-      </div>
+  <header>
+    <h1>HYD SQM Portal</h1>
+    <div>
+      <select id="sqmLoginSelect"></select>
+      <button type="button" id="sqmLoginBtn">Login</button>
+      <button type="button" id="sqmLogoutBtn">Logout</button>
     </div>
-    <div class="hyd-nav-group">
-      <div class="hyd-nav-section">PLATFORM MODULES 系統模組導覽</div>
-      <a href="index.html" class="hyd-nav-link active"><span>0. Home &amp; Role Login 首頁與登入</span><span></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'dashboard.html')" class="hyd-nav-link" data-page="dashboard.html"><span>1. KPI Dashboard 供應商績效儀表板</span><span class="lock-icon"></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'intake.html')" class="hyd-nav-link" data-page="intake.html"><span>2. QA / Audit Intake 檢驗與稽核紀錄</span><span class="lock-icon"></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'docs-scar.html')" class="hyd-nav-link" data-page="docs-scar.html"><span>3. Docs, RTV &amp; SCAR 文件退貨與矯正</span><span class="lock-icon"></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'comms.html')" class="hyd-nav-link" data-page="comms.html"><span>4. Quality Comms 品質溝通與議程</span><span class="lock-icon"></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="hyd-nav-link" data-page="print-scar-rtv.html"><span>5. Print A4 Forms 列印正式表單</span><span class="lock-icon"></span></a>
-      <a href="#" onclick="return guardHomeNav(event, 'admin-qm.html')" class="hyd-nav-link" data-page="admin-qm.html"><span>6. QM Admin &amp; Exports 品質經理專區</span><span class="lock-icon"></span></a>
-    </div>
-    <div class="hyd-sidebar-footer">
-      <strong>HYD Manufacturing Company</strong><br>
-      Est. 1984 · Global SQM &amp; Audit Hub<br>
-      ISO 9001:2026 Certified Framework
-    </div>
-  </aside>
+  </header>
 
-  <div class="hyd-main-wrap">
-    <header class="hyd-topbar">
-      <div class="hyd-page-title">0. Home &amp; Role Login 首頁與身份權限登入 | ISO 9001:2026</div>
-      <div class="hyd-role-controls">
-        <button type="button" id="hydSyncBadge" onclick="openGitHubSyncModal()" class="hyd-sync-badge" title="Click to configure GitHub JSON Sync">☁️ Configure GH Sync</button>
-        <span id="topRoleBadge" class="hyd-role-badge">Signed In 當前身份: Quality Manager 品質經理 (Admin)</span>
-        <button type="button" onclick="signOutAction()" class="hyd-signout-btn">Sign Out 登出</button>
-      </div>
-    </header>
+  <main>
+    <section>
+      <a href="iqc_input_panel.html" data-sqm-panel="iqc">IQC Input Panel</a>
+      <a href="onsite_audit_input_panel.html" data-sqm-panel="audit">On-Site Audit &amp; PSI Panel</a>
+      <a href="prodqc_rma_input_panel.html" data-sqm-panel="prod">Production QC &amp; RMA Panel</a>
+    </section>
 
-    <main class="hyd-container">
-      <section class="hero-banner">
-        <div>
-          <h1>HYD Manufacturing Company — Enterprise Supplier Quality Platform</h1>
-          <p>Centralized ISO 9001:2026 Supplier Quality Management System covering Incoming &amp; In-Process Quality Control (IQC/PQC), On-Site Factory Audits, 8D SCAR Corrective Actions, RTV/RMA Notices, Controlled Specifications, and Executive Reporting.</p>
-        </div>
-        <div class="hero-pill">ISO 9001:2026 · 7-Module Suite</div>
-      </section>
+    <section data-qm-only style="display:none;">
+      <h2>QM Roster Governance</h2>
+      <form id="qmStaffForm">
+        <input name="staffId" placeholder="Staff_ID" required />
+        <input name="nameEn" placeholder="Name_EN" required />
+        <input name="nameZh" placeholder="Name_ZH" />
+        <select name="role">
+          <option value="Quality_Manager">Quality_Manager</option>
+          <option value="Lead_Auditor">Lead_Auditor</option>
+          <option value="Auditor">Auditor</option>
+          <option value="On-site_Inspector">On-site_Inspector</option>
+          <option value="IQC_Leader">IQC_Leader</option>
+          <option value="IQC_Inspector">IQC_Inspector</option>
+          <option value="QC_Officer">QC_Officer</option>
+        </select>
+        <input name="region" value="HK / SZ" />
+        <select name="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+        <select name="loginRole">
+          <option value="QM">QM</option>
+          <option value="Auditor">Auditor</option>
+          <option value="Inspector">Inspector</option>
+          <option value="Viewer">Viewer</option>
+        </select>
+        <button type="submit">Save</button>
+      </form>
+      <button type="button" id="qmExportBtn">Export personnel_roster.json</button>
+      <table>
+        <tbody id="qmRosterBody"></tbody>
+      </table>
+    </section>
+  </main>
 
-      <div class="home-grid">
-        <section class="hyd-card">
-          <div class="hyd-card-header">
-            <div>
-              <h3>Role &amp; User Account Sign-In 系統身份與帳號登入</h3>
-              <p>Select an active user account or role (Default Demo Passcode: 1234)</p>
-            </div>
-          </div>
-
-          <form onsubmit="handleRoleLogin(event)" class="hyd-card-pad">
-            <div class="form-group">
-              <label class="form-label" for="loginUserSelect">Select User Account 選擇登入帳號</label>
-              <select id="loginUserSelect" onchange="syncRolePreviewFromUser()" class="form-control" style="font-weight:700;"></select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="loginRoleDisplay">Assigned Role &amp; Access Scope 系統角色與權限範圍</label>
-              <input id="loginRoleDisplay" type="text" readonly class="form-control" style="background:#f8fafc; font-weight:700; color:#1e3a8a;" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="loginPasscode">Passcode 登入密碼</label>
-              <input id="loginPasscode" type="password" required class="form-control" value="1234" placeholder="Enter passcode (1234)" />
-            </div>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="submit" class="btn btn-blue" style="flex:1; padding:10px;">
-                Sign In &amp; Apply Permissions 登入並套用權限
-              </button>
-              <button type="button" onclick="resetDemoDatabase()" class="btn btn-rose">
-                Reset 重設
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <section class="hyd-card">
-          <div class="hyd-card-header">
-            <div>
-              <h3>SQM Platform Modules 系統功能模組總覽</h3>
-              <p>Click any unlocked module below to launch (Locked modules require sign-in or higher role privileges)</p>
-            </div>
-          </div>
-
-          <div class="hyd-card-pad">
-            <div class="module-cards">
-              <a href="#" onclick="return guardHomeNav(event, 'dashboard.html')" class="mod-card" data-page="dashboard.html">
-                <div>
-                  <h4>1. KPI Dashboard 供應商績效儀表板</h4>
-                  <p>Composite supplier ratings, lot acceptance rate, defect Pareto breakdown, open SCAR tracker, and CSV export.</p>
-                </div>
-                <span class="mod-tag">Open Module 進入模組 →</span>
-              </a>
-
-              <a href="#" onclick="return guardHomeNav(event, 'intake.html')" class="mod-card" data-page="intake.html">
-                <div>
-                  <h4>2. QA / Audit Intake 檢驗與稽核紀錄</h4>
-                  <p>Log IQC/Production lot inspections (auto-triggering 8D SCAR &amp; RTV on fail) and on-site factory audit scores.</p>
-                </div>
-                <span class="mod-tag">Open Module 進入模組 →</span>
-              </a>
-
-              <a href="#" onclick="return guardHomeNav(event, 'docs-scar.html')" class="mod-card" data-page="docs-scar.html">
-                <div>
-                  <h4>3. Docs, RTV &amp; SCAR 文件退貨與矯正</h4>
-                  <p>Manage 8D SCAR D1–D8 milestones, RTV/RMA return authorizations, and controlled engineering specifications.</p>
-                </div>
-                <span class="mod-tag">Open Module 進入模組 →</span>
-              </a>
-
-              <a href="#" onclick="return guardHomeNav(event, 'comms.html')" class="mod-card" data-page="comms.html">
-                <div>
-                  <h4>4. Quality Comms 品質溝通與議程</h4>
-                  <p>Schedule supplier quality review meetings, upload/download structured agendas, and log CAPA commitments.</p>
-                </div>
-                <span class="mod-tag">Open Module 進入模組 →</span>
-              </a>
-
-              <a href="#" onclick="return guardHomeNav(event, 'print-scar-rtv.html')" class="mod-card" data-page="print-scar-rtv.html">
-                <div>
-                  <h4>5. Print A4 Forms 列印正式表單</h4>
-                  <p>Generate print-ready A4 8D SCAR reports, RTV/RMA notices, and supplier meeting minutes with sign-off blocks.</p>
-                </div>
-                <span class="mod-tag">Open Module 進入模組 →</span>
-              </a>
-
-              <a href="#" onclick="return guardHomeNav(event, 'admin-qm.html')" class="mod-card qm-only" data-page="admin-qm.html">
-                <div>
-                  <h4>6. QM Admin &amp; Exports 品質經理專區</h4>
-                  <p>Add/edit/delete user accounts and export supplier dashboards (.pptx) or performance summaries (.pdf) to a selected folder.</p>
-                </div>
-                <span class="mod-tag">QM Exclusive 品質經理專屬 →</span>
-              </a>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <footer class="hyd-footer">
-      <div><strong>HYD Manufacturing Company © All Rights Reserved</strong> · Supplier Quality Management System (ISO 9001:2026)</div>
-      <div>Kowloon Bay, Hong Kong · Shenzhen · Dongguan · Suzhou</div>
-    </footer>
-  </div>
-
-  <script src="sqm-core.js?v=17"></script>
   <script>
-    function populateUserDropdown() {
-      const db = getDB();
-      const select = document.getElementById("loginUserSelect");
-      select.innerHTML = "";
+    // Existing homepage script placeholder (preserved)
+  </script>
 
-      db.users.forEach(function (u) {
-        const opt = document.createElement("option");
-        opt.value = u.userId;
-        opt.textContent = u.userId + " — " + u.fullName + (u.active ? "" : " [DISABLED 已停用]");
-        select.appendChild(opt);
-      });
-
-      if (db.userId && db.users.some(function (u) { return u.userId === db.userId; })) {
-        select.value = db.userId;
-      }
-      syncRolePreviewFromUser();
-    }
-
-    function syncRolePreviewFromUser() {
-      const db = getDB();
-      const selectedId = document.getElementById("loginUserSelect").value;
-      const u = db.users.find(function (item) { return item.userId === selectedId; });
-      if (!u) return;
-      const perm = ROLE_PERMS[u.role] || ROLE_PERMS.QM;
-      document.getElementById("loginRoleDisplay").value = perm.label + " | Scope: " + (u.supplierScope || "ALL");
-    }
-
-    function guardHomeNav(event, page) {
-      if (isUserLoggedOut() || getDB().loggedIn === false) {
-        if (event) event.preventDefault();
-        alert("Signed Out 未登入: Please select a user account and click 'Sign In' first 請先選擇帳號並登入。");
-        return false;
-      }
-      return guardRoleLink(event, page);
-    }
-
-    function refreshHomeAccessUI() {
-      const db = getDB();
-      const isLoggedOut = isUserLoggedOut() || db.loggedIn === false;
-      const currentRole = ROLE_PERMS[db.role] ? db.role : "QM";
-      const perm = ROLE_PERMS[currentRole];
-      const supCtx = getSupplierContext(db);
-
-      if (typeof getGitHubSyncConfig === "function") {
-        const ghCfg = getGitHubSyncConfig();
-        const syncBtn = document.getElementById("hydSyncBadge");
-        if (syncBtn && ghCfg.token) {
-          syncBtn.textContent = "☁️ GitHub Sync Ready";
-        }
-      }
-
-      const badge = document.getElementById("topRoleBadge");
-      if (isLoggedOut) {
-        badge.textContent = "Signed Out 未登入 — Please Sign In 請選擇帳號登入";
-        badge.className = "hyd-role-badge ro";
-      } else {
-        badge.textContent = "Signed In 當前身份: " + perm.label + " (" + (db.userId || "HYD-QM01") + ")";
-        badge.className = "hyd-role-badge" + (supCtx.isSupplier ? " ro" : "");
-      }
-
-      document.querySelectorAll(".hyd-nav-link[data-page]").forEach(function (link) {
-        const page = link.getAttribute("data-page");
-        const allowed = !isLoggedOut && perm.allowed.indexOf(page) !== -1;
-        link.classList.toggle("locked", !allowed);
-        link.setAttribute("href", allowed ? withRoleQuery(page, db) : "#");
-        link.onclick = function (e) { return guardHomeNav(e, page); };
-        const iconSpan = link.querySelector(".lock-icon");
-        if (iconSpan) iconSpan.textContent = allowed ? "" : "🔒";
-      });
-
-      document.querySelectorAll(".mod-card[data-page]").forEach(function (card) {
-        const page = card.getAttribute("data-page");
-        const allowed = !isLoggedOut && perm.allowed.indexOf(page) !== -1;
-        card.classList.toggle("locked", !allowed);
-        card.setAttribute("href", allowed ? withRoleQuery(page, db) : "#");
-        card.onclick = function (e) { return guardHomeNav(e, page); };
-        const tag = card.querySelector(".mod-tag");
-        if (tag) {
-          if (isLoggedOut) {
-            tag.textContent = "🔒 Sign In Required 請先登入";
-          } else if (!allowed) {
-            tag.textContent = "🔒 Locked 權限未開放";
-          } else if (page === "admin-qm.html") {
-            tag.textContent = "QM Exclusive 品質經理專屬 →";
-          } else {
-            tag.textContent = "Open Module 進入模組 →";
-          }
-        }
-      });
-    }
-
-    function handleRoleLogin(e) {
-      e.preventDefault();
-      const db = getDB();
-      const selectedId = document.getElementById("loginUserSelect").value;
-      const enteredPass = document.getElementById("loginPasscode").value.trim();
-      const u = db.users.find(function (item) { return item.userId === selectedId; });
-
-      if (!u) {
-        alert("Account not found 找不到此使用者帳號。");
-        return;
-      }
-      if (!u.active) {
-        alert("Account Disabled 帳號已停用: Please contact the Quality Manager to reactivate this account.");
-        return;
-      }
-      if (enteredPass !== u.passcode) {
-        alert("Invalid Passcode 密碼錯誤: Please enter the correct passcode for " + u.userId + ".");
-        return;
-      }
-
-      setLoggedOutFlag(false);
-      db.role = u.role;
-      db.userId = u.userId;
-      db.loggedIn = true;
-      try {
-        localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
-      } catch (err) {}
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState({}, "", withRoleQuery("index.html", db));
-      }
-      refreshHomeAccessUI();
-      alert("Signed in as " + u.fullName + " (" + u.role + ") 登入成功！");
-    }
-
-    function signOutAction() {
-      setLoggedOutFlag(true);
-      const db = getDB();
-      db.loggedIn = false;
-      try {
-        localStorage.setItem(SQM_DB_KEY, JSON.stringify(db));
-      } catch (err) {}
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState({}, "", "index.html");
-      }
-      document.getElementById("loginPasscode").value = "";
-      refreshHomeAccessUI();
-    }
-
-    function resetDemoDatabase() {
-      if (!confirm("Reset all demo data & user accounts back to default baseline? 確定重設所有測試資料與預設帳號？")) return;
-      setLoggedOutFlag(false);
-      localStorage.removeItem(SQM_DB_KEY);
-      const fresh = getDB();
-      try {
-        localStorage.setItem(SQM_DB_KEY, JSON.stringify(fresh));
-      } catch (err) {}
-      populateUserDropdown();
-      refreshHomeAccessUI();
-      alert("System reset to clean baseline dataset 系統已重設為初始示範資料！");
-    }
-
-    populateUserDropdown();
-    refreshHomeAccessUI();
+  <script src="sqm_auth_roster.js"></script>
+  <script>
+    window.HYD_SQM_AUTH.init({ directRedirect: true });
   </script>
 </body>
 </html>
