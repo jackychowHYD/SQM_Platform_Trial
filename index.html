@@ -84,6 +84,28 @@
       font-size: 14.5px;
       background: #fff;
     }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap input {
+      padding-right: 78px;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      background: #e2e8f0;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .pw-toggle:hover {
+      background: #cbd5e1;
+    }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
     button {
       padding: 10px 16px;
@@ -149,7 +171,10 @@
           </div>
           <div class="field">
             <label for="sqmPasswordInput">Staff Password 員工密碼</label>
-            <input id="sqmPasswordInput" type="password" autocomplete="current-password" placeholder="Enter staff password" />
+            <div class="pw-wrap">
+              <input id="sqmPasswordInput" type="password" autocomplete="current-password" placeholder="Enter staff password" />
+              <button type="button" class="pw-toggle" data-toggle-pw="sqmPasswordInput" aria-label="Show or hide password">Show 顯示</button>
+            </div>
           </div>
           <div class="actions">
             <button type="button" class="btn-primary" id="sqmLoginBtn">Staff Sign In 員工登入</button>
@@ -176,7 +201,10 @@
           </div>
           <div class="field">
             <label for="supPasswordInput">Supplier Passcode 供應商密碼</label>
-            <input id="supPasswordInput" type="password" autocomplete="current-password" placeholder="Enter supplier passcode" />
+            <div class="pw-wrap">
+              <input id="supPasswordInput" type="password" autocomplete="current-password" placeholder="Enter supplier passcode" />
+              <button type="button" class="pw-toggle" data-toggle-pw="supPasswordInput" aria-label="Show or hide passcode">Show 顯示</button>
+            </div>
           </div>
           <div class="actions">
             <button type="button" class="btn-supplier" id="supLoginBtn">Supplier Sign In 供應商登入</button>
@@ -236,7 +264,7 @@
           <option value="Inspector">Inspector</option>
           <option value="Viewer">Viewer</option>
         </select>
-        <input name="password" type="password" placeholder="Password (optional)" />
+        <div class="pw-wrap"><input id="qmStaffPwInput" name="password" type="password" placeholder="Password (optional)" /><button type="button" class="pw-toggle" data-toggle-pw="qmStaffPwInput">Show</button></div>
         <button type="submit" class="btn-primary">Save Staff</button>
       </form>
       <div class="actions">
@@ -272,7 +300,7 @@
           <option value="Inactive">Inactive</option>
         </select>
         <input name="targetUrl" value="supplier_portal.html" placeholder="Target Page" />
-        <input name="password" type="password" placeholder="Supplier Passcode" />
+        <div class="pw-wrap"><input id="qmSupPwInput" name="password" type="password" placeholder="Supplier Passcode" /><button type="button" class="pw-toggle" data-toggle-pw="qmSupPwInput">Show</button></div>
         <button type="submit" class="btn-supplier">Save Supplier</button>
       </form>
       <div class="actions">
@@ -307,6 +335,18 @@
       directRedirect: true,
       resetOnStart: true,
       clearRosterCache: true
+    });
+  </script>
+  <script>
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-toggle-pw]");
+      if (!btn) return;
+      const target = document.getElementById(btn.getAttribute("data-toggle-pw"));
+      if (!target) return;
+      const isHidden = target.type === "password";
+      target.type = isHidden ? "text" : "password";
+      const bilingual = btn.textContent.includes("顯示") || btn.textContent.includes("隱藏");
+      btn.textContent = isHidden ? (bilingual ? "Hide 隱藏" : "Hide") : (bilingual ? "Show 顯示" : "Show");
     });
   </script>
 </body>
