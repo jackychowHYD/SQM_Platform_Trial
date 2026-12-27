@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYD Manufacturing Company — On-Site Supplier Audit &amp; Inspection Panel 供應商現場稽核與檢驗數據錄入面板</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Times New Roman", "標楷體", "DFKai-SB", "BiauKai", Georgia, serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select, textarea {
+      font-family: "Times New Roman", "標楷體", "DFKai-SB", "BiauKai", Georgia, serif;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 3px solid #38bdf8;
+    }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .topbar h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .topbar p { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+    .pill-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .container {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px;
+      flex: 1;
+    }
+    .status-strip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-card .lbl { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    .kpi-card .val { font-size: 21px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1.38fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 800; }
+    .card-header span { font-size: 11.5px; color: #94a3b8; }
+    .card-body { padding: 18px 20px; }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* AUDIT SCORING & VERDICT ENGINE PANEL */
+    .audit-eval-box {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+    }
+    .audit-eval-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .audit-eval-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .tier-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .tier-a { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .tier-b { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .tier-c { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+    .verdict-banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 8px;
+      border: 1px solid #a7f3d0;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .verdict-banner.cond {
+      border-color: #fde68a;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .verdict-banner.fail {
+      border-color: #fecdd3;
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-emerald { background: #059669; color: #ffffff; }
+    .btn-amber { background: #d97706; color: #ffffff; }
+    .btn-purple { background: #7c3aed; color: #ffffff; }
+    .btn-rose { background: #e11d48; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+
+    .export-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .export-panel h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .export-panel p {
+      font-size: 11.5px;
+      color: #475569;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .export-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; max-height: 590px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+    tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-pass { background: #d1fae5; color: #065f46; }
+    .badge-cond { background: #fef3c7; color: #92400e; }
+    .badge-fail { background: #ffe4e6; color: #9f1239; }
+    .badge-sup { background: #dbeafe; color: #1e40af; }
+
+    .footer {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .form-row-2, .form-row-3, .export-btns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="brand-logo">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M18 21V43M18 32H28M28 21V32M36 21L32 32L28 21M32 32V44M41 21H46C49.5 21 51 24 51 32C51 40 49.5 43 46 43H41V21Z" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>HYD Manufacturing Company — On-Site Supplier Audit &amp; Inspection Panel</h1>
+        <p>供應商現場稽核與檢驗數據錄入與雙檔匯出系統 · ISO 9001:2026 (HYD_OnSite_Audit_2026.xlsx)</p>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <label class="btn btn-amber btn-sm" style="cursor:pointer;">
+        📂 Import Existing .xlsx / .csv 匯入現有檔案
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFileImport(event)" />
+      </label>
+      <span class="pill-badge">ISO 9001:2026 · Dual Backup Ready</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-strip">
+      <div>
+        <strong>📋 現場稽核與雙檔備份說明：</strong>
+        Add or edit supplier audit records (SUP-001 to SUP-005). Exporting downloads both <code>HYD_OnSite_Audit_2026.xlsx</code> (or <code>.csv</code>) for GitHub SQM system sync <strong>AND</strong> a timestamped archive copy (<code>_YYYYMMDD_HHMM</code>).
+      </div>
+      <div id="lastActionBanner" style="font-weight:800; color:#065f46;">Ready · ISO 9001:2026 Audit Engine Active</div>
+    </div>
+
+    <!-- KPI SUMMARY STRIP -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="lbl">Total On-Site Audits 稽核總次數</div>
+        <div id="kpiTotalAudits" class="val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Average Audit Score 平均稽核總分</div>
+        <div id="kpiAvgScore" class="val" style="color:#1e40af;">0.0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Passed Audits (Pass) 通過稽核數</div>
+        <div id="kpiPassAudits" class="val" style="color:#059669;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Total Major NCs 嚴重缺失總數</div>
+        <div id="kpiMajorNcs" class="val" style="color:#e11d48;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Total Minor NCs 次要缺失總數</div>
+        <div id="kpiMinorNcs" class="val" style="color:#d97706;">0</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- LEFT: DATA ENTRY FORM & DUAL EXPORT CONTROLS -->
+      <section class="card">
+        <div class="card-header">
+          <h2 id="formModeTitle">1. Add New On-Site Audit Record 新增現場稽核紀錄</h2>
+          <span>SUP-001 to SUP-005</span>
+        </div>
+
+        <div class="card-body">
+          <form id="auditForm" onsubmit="saveAuditRecord(event)">
+            <input type="hidden" id="editRecordUid" value="" />
+
+            <div class="form-group">
+              <label class="form-label" for="inpSupplier">Supplier ID &amp; Name 供應商編號與名稱 *</label>
+              <select id="inpSupplier" class="form-control" required>
+                <option value="SUP-001">SUP-001 — Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司</option>
+                <option value="SUP-002">SUP-002 — Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司</option>
+                <option value="SUP-003">SUP-003 — Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司</option>
+                <option value="SUP-004">SUP-004 — Suzhou OptoTech Components 蘇州光電元件科技</option>
+                <option value="SUP-005">SUP-005 — Huizhou EverBright Packaging 惠州永輝包裝材料廠</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label class="form-label" for="inpDate">Audit Date 稽核日期 *</label>
+                <input type="date" id="inpDate" class="form-control" required onchange="onAuditDateChange()" />
+              </div>
+              <div>
+                <label class="form-label" for="inpTime">Time Slot 稽核時段 *</label>
+                <input type="time" id="inpTime" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div>
+                <label class="form-label" for="inpAuditId">Audit ID 稽核編號 *</label>
+                <input type="text" id="inpAuditId" class="form-control" required placeholder="AUD-306" />
+              </div>
+              <div>
+                <label class="form-label" for="inpAuditType">Audit Type 稽核類型 *</label>
+                <select id="inpAuditType" class="form-control" required>
+                  <option value="Annual QMS 年度稽核">Annual QMS 年度稽核</option>
+                  <option value="Process Audit 製程稽核">Process Audit 製程稽核</option>
+                  <option value="New Vendor 新廠評鑑">New Vendor 新廠評鑑</option>
+                  <option value="Special / SCAR Follow-Up 專案追蹤稽核">Special / SCAR Follow-Up 專案追蹤稽核</option>
+                  <option value="Pre-Shipment Inspection (PSI) 出貨前檢驗">Pre-Shipment Inspection (PSI) 出貨前檢驗</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="inpAuditor">Lead Auditor 主導稽核員 *</label>
+                <select id="inpAuditor" class="form-control" required>
+                  <option value="Simon Cheung">Simon Cheung (Shenzhen / China)</option>
+                  <option value="Jacky Chow">Jacky Chow (Hong Kong / China)</option>
+                  <option value="Kelvin Wong">Kelvin Wong (Quality Lead)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- ISO 9001:2026 SCORING & RATING EVALUATION BOX -->
+            <div class="audit-eval-box">
+              <div class="audit-eval-header">
+                <div class="audit-eval-title">📊 ISO 9001:2026 Audit Scoring &amp; Rating Engine 稽核評分與判定引擎</div>
+                <span id="liveTierBadge" class="tier-badge tier-a">Tier A - Strategic 優秀 (≥90)</span>
+              </div>
+
+              <div class="form-row-3" style="margin-bottom:6px;">
+                <div>
+                  <label class="form-label" for="inpScore">Audit Score 稽核總分 (0-100) *</label>
+                  <input type="number" id="inpScore" class="form-control" min="0" max="100" required value="90" oninput="evaluateAuditStatus(true)" />
+                </div>
+                <div>
+                  <label class="form-label" for="inpMajorNc">Major NCs 嚴重缺失數 *</label>
+                  <input type="number" id="inpMajorNc" class="form-control" min="0" required value="0" oninput="evaluateAuditStatus(true)" />
+                </div>
+                <div>
+                  <label class="form-label" for="inpMinorNc">Minor NCs 次要缺失數 *</label>
+                  <input type="number" id="inpMinorNc" class="form-control" min="0" required value="1" oninput="evaluateAuditStatus(true)" />
+                </div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom:4px;">
+                <div>
+                  <label class="form-label" for="inpVerdict">Audit Verdict 稽核判定 *</label>
+                  <select id="inpVerdict" class="form-control" onchange="evaluateAuditStatus(false)">
+                    <option value="Pass">Pass 通過 (Score ≥ 80 &amp; Major NCs = 0)</option>
+                    <option value="Conditional">Conditional 條件通過 (Score 70-79 or Major NCs ≥ 1)</option>
+                    <option value="Fail">Fail 不合格 (Score &lt; 70 or Critical Failure)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="inpCapaDue">CAPA Due Date 缺失改善期限 *</label>
+                  <input type="date" id="inpCapaDue" class="form-control" required />
+                </div>
+              </div>
+
+              <div id="liveVerdictBanner" class="verdict-banner">
+                Pass 通過 · Rating: A - Strategic 優秀 (Score 90 · 0 Major NCs, 1 Minor NC)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inpNotes">Audit Findings &amp; Follow-Up Actions 稽核結論與追蹤要求 *</label>
+              <textarea id="inpNotes" class="form-control" rows="2" required placeholder="Enter ISO 9001:2026 clause observations, NC details, and CAPA follow-up requirements..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+              <button type="submit" id="btnSubmitForm" class="btn btn-blue" style="flex:1;">
+                ➕ Add Audit Record to List 新增至稽核清單
+              </button>
+              <button type="button" id="btnCancelEdit" class="btn btn-outline" style="display:none;" onclick="cancelEditMode()">
+                Cancel 取消編輯
+              </button>
+              <button type="button" class="btn btn-outline" onclick="resetFormDefaults()">
+                Clear 清空欄位
+              </button>
+            </div>
+          </form>
+
+          <!-- EXPORT & AUTOMATIC BACKUP BOX -->
+          <div class="export-panel">
+            <h3>📤 Generate System Update File &amp; Date-Coded Backup 匯出系統更新檔與日期備份檔</h3>
+            <p>
+              Clicking either button downloads <strong>two files simultaneously</strong>:<br />
+              1. <strong>System Update File:</strong> <code>HYD_OnSite_Audit_2026.xlsx</code> (multi-sheet workbook with <code>Audit_KPI_Summary</code> + <code>SUP-001</code>..<code>SUP-005</code> for GitHub SQM sync) or <code>HYD_OnSite_Audit_2026.csv</code>.<br />
+              2. <strong>Date-Coded Backup File:</strong> <code>HYD_OnSite_Audit_2026_YYYYMMDD_HHMM.xlsx</code> (or <code>.csv</code>) for archive traceability.
+            </p>
+            <div class="export-btns">
+              <button type="button" class="btn btn-emerald" onclick="exportDualFiles('xlsx')">
+                📊 Generate .XLSX + Date Backup<br /><span style="font-size:11px; font-weight:400;">匯出 Excel 多分頁檔 + 日期備份檔</span>
+              </button>
+              <button type="button" class="btn btn-purple" onclick="exportDualFiles('csv')">
+                📄 Generate .CSV + Date Backup<br /><span style="font-size:11px; font-weight:400;">匯出 CSV 彙總檔 + 日期備份檔</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE PREVIEW & EDITABLE LOG TABLE -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>2. Live On-Site Supplier Audit Ledger 供應商現場稽核即時明細表</h2>
+            <span id="tableCountHint">Showing all supplier worksheets (SUP-001 to SUP-005)</span>
+          </div>
+          <button type="button" class="btn btn-rose btn-sm" onclick="restoreBaselineRecords()">
+            ↺ Restore 2026 Baseline 還原初始範例
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <select id="filterSupplier" class="form-control" style="max-width:250px;" onchange="renderRecordsTable()">
+            <option value="ALL">All Suppliers 全部供應商工作表</option>
+            <option value="SUP-001">SUP-001 — Shenzhen Precision Metal</option>
+            <option value="SUP-002">SUP-002 — Dongguan Apex Electronics</option>
+            <option value="SUP-003">SUP-003 — Ningbo SinoPlast Molding</option>
+            <option value="SUP-004">SUP-004 — Suzhou OptoTech Components</option>
+            <option value="SUP-005">SUP-005 — Huizhou EverBright Packaging</option>
+          </select>
+          <select id="filterVerdict" class="form-control" style="max-width:185px;" onchange="renderRecordsTable()">
+            <option value="ALL">All Verdicts 全部判定</option>
+            <option value="Pass">Pass 通過</option>
+            <option value="Conditional">Conditional 條件通過</option>
+            <option value="Fail">Fail 不合格</option>
+          </select>
+          <input type="text" id="filterKeyword" class="form-control" style="max-width:230px;" oninput="renderRecordsTable()" placeholder="Search Audit ID, Auditor, Notes 搜尋..." />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier<br />供應商</th>
+                <th>Audit Date &amp; Time<br />稽核日期時段</th>
+                <th>Audit ID &amp; Type<br />稽核編號與類型</th>
+                <th>Lead Auditor<br />主導稽核員</th>
+                <th>Score &amp; Tier<br />總分與評級</th>
+                <th>NCs (Maj / Min)<br />嚴重 / 次要缺失</th>
+                <th>Verdict<br />稽核判定</th>
+                <th>CAPA Due<br />改善期限</th>
+                <th>Findings &amp; Follow-Up<br />稽核結論與追蹤</th>
+                <th>Actions<br />操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div><strong>HYD Manufacturing Company © All Rights Reserved</strong> · ISO 9001:2026 On-Site Audit Data Entry &amp; Dual-Backup Generator</div>
+    <div>Cutoff: 17:30 HKT · GitHub Auto-Sync: 18:00 HKT</div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "hyd_onsite_audit_panel_records_v1";
+
+    const SUPPLIERS = [
+      { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", commodity: "CNC & Stamping 五金沖壓" },
+      { id: "SUP-002", name: "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司", commodity: "PCBA & Harness 電路板組裝" },
+      { id: "SUP-003", name: "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司", commodity: "Injection Molding 精密射出" },
+      { id: "SUP-004", name: "Suzhou OptoTech Components 蘇州光電元件科技", commodity: "Optical & Sensors 光學感測" },
+      { id: "SUP-005", name: "Huizhou EverBright Packaging 惠州永輝包裝材料廠", commodity: "Cartons & Labels 包材標籤" }
+    ];
+
+    // Exact baseline records from HYD_OnSite_Audit_2026.xlsx
+    const BASELINE_RECORDS = [
+      { uid: "AUD-REC-1", supplier: "SUP-001", date: "2026-11-18", time: "10:00", auditId: "AUD-301", auditType: "Annual QMS 年度稽核", auditor: "Simon Cheung", score: 92, majorNc: 0, minorNc: 2, verdict: "Pass", capaDue: "2026-12-18", notes: "ISO 9001:2026 compliant; strong SPC controls 符合標準且製程管制優良" },
+      { uid: "AUD-REC-2", supplier: "SUP-002", date: "2026-11-25", time: "14:00", auditId: "AUD-302", auditType: "Process Audit 製程稽核", auditor: "Simon Cheung", score: 86, majorNc: 0, minorNc: 4, verdict: "Pass", capaDue: "2026-12-20", notes: "AOI calibration log updated & verified 光學檢測校準紀錄已更新驗證" },
+      { uid: "AUD-REC-3", supplier: "SUP-003", date: "2026-12-04", time: "09:30", auditId: "AUD-303", auditType: "Process Audit 製程稽核", auditor: "Simon Cheung", score: 74, majorNc: 2, minorNc: 5, verdict: "Conditional", capaDue: "2026-12-30", notes: "Mold temperature controller drift; follow-up required 模溫機溫控飄移需複查" },
+      { uid: "AUD-REC-4", supplier: "SUP-004", date: "2026-12-09", time: "11:00", auditId: "AUD-304", auditType: "Annual QMS 年度稽核", auditor: "Simon Cheung", score: 95, majorNc: 0, minorNc: 1, verdict: "Pass", capaDue: "2026-12-25", notes: "Benchmark cleanroom traceability 無塵室追溯性表現標竿" },
+      { uid: "AUD-REC-5", supplier: "SUP-005", date: "2026-12-14", time: "15:30", auditId: "AUD-305", auditType: "New Vendor 新廠評鑑", auditor: "Simon Cheung", score: 81, majorNc: 1, minorNc: 3, verdict: "Conditional", capaDue: "2026-12-28", notes: "Ink adhesion rub-test added to outgoing QC 出貨檢驗已增設油墨附著測試" }
+    ];
+
+    let records = [];
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            records = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      records = JSON.parse(JSON.stringify(BASELINE_RECORDS));
+      persistRecords();
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function getDateCode() {
+      const now = new Date();
+      const pad = function (n) { return String(n).padStart(2, "0"); };
+      return now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "_" + pad(now.getHours()) + pad(now.getMinutes());
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      const pad = function (n) { return String(n).padStart(2, "0"); };
+      return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    }
+
+    function addDaysToDate(dateStr, days) {
+      try {
+        const parts = dateStr.split("-");
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        d.setDate(d.getDate() + days);
+        const pad = function (n) { return String(n).padStart(2, "0"); };
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      const pad = function (n) { return String(n).padStart(2, "0"); };
+      return pad(now.getHours()) + ":" + pad(now.getMinutes());
+    }
+
+    function suggestNextAuditId() {
+      let maxNum = 305;
+      records.forEach(function (r) {
+        const match = String(r.auditId || "").match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return "AUD-" + (maxNum + 1);
+    }
+
+    function getRatingTier(score) {
+      if (score >= 90) return { label: "A - Strategic 優秀", cls: "tier-a" };
+      if (score >= 80) return { label: "B - Approved 合格", cls: "tier-b" };
+      return { label: "C - Conditional 需複查", cls: "tier-c" };
+    }
+
+    function onAuditDateChange() {
+      const dStr = document.getElementById("inpDate").value;
+      if (dStr) {
+        document.getElementById("inpCapaDue").value = addDaysToDate(dStr, 14);
+      }
+    }
+
+    function evaluateAuditStatus(autoSuggestVerdict) {
+      const score = Math.min(100, Math.max(0, parseInt(document.getElementById("inpScore").value || "0", 10)));
+      const majorNc = Math.max(0, parseInt(document.getElementById("inpMajorNc").value || "0", 10));
+      const minorNc = Math.max(0, parseInt(document.getElementById("inpMinorNc").value || "0", 10));
+      const verSel = document.getElementById("inpVerdict");
+
+      if (autoSuggestVerdict) {
+        if (score < 70) {
+          verSel.value = "Fail";
+        } else if (score < 80 || majorNc > 0) {
+          verSel.value = "Conditional";
+        } else {
+          verSel.value = "Pass";
+        }
+      }
+
+      const verdict = verSel.value;
+      const tier = getRatingTier(score);
+      const badgeEl = document.getElementById("liveTierBadge");
+      badgeEl.textContent = "Tier " + tier.label;
+      badgeEl.className = "tier-badge " + tier.cls;
+
+      const bannerEl = document.getElementById("liveVerdictBanner");
+      if (verdict === "Fail") {
+        bannerEl.textContent = "Fail 不合格 · Rating: " + tier.label + " (Score " + score + " · " + majorNc + " Major NCs, " + minorNc + " Minor NCs)";
+        bannerEl.className = "verdict-banner fail";
+      } else if (verdict === "Conditional") {
+        bannerEl.textContent = "Conditional 條件通過 · Rating: " + tier.label + " (Score " + score + " · " + majorNc + " Major NCs, " + minorNc + " Minor NCs)";
+        bannerEl.className = "verdict-banner cond";
+      } else {
+        bannerEl.textContent = "Pass 通過 · Rating: " + tier.label + " (Score " + score + " · " + majorNc + " Major NCs, " + minorNc + " Minor NCs)";
+        bannerEl.className = "verdict-banner";
+      }
+    }
+
+    function resetFormDefaults() {
+      document.getElementById("editRecordUid").value = "";
+      document.getElementById("formModeTitle").textContent = "1. Add New On-Site Audit Record 新增現場稽核紀錄";
+      document.getElementById("btnSubmitForm").textContent = "➕ Add Audit Record to List 新增至稽核清單";
+      document.getElementById("btnCancelEdit").style.display = "none";
+
+      const today = getTodayDate();
+      document.getElementById("inpDate").value = today;
+      document.getElementById("inpTime").value = getCurrentTime();
+      document.getElementById("inpAuditId").value = suggestNextAuditId();
+      document.getElementById("inpAuditType").value = "Annual QMS 年度稽核";
+      document.getElementById("inpAuditor").value = "Simon Cheung";
+      document.getElementById("inpScore").value = 90;
+      document.getElementById("inpMajorNc").value = 0;
+      document.getElementById("inpMinorNc").value = 1;
+      document.getElementById("inpVerdict").value = "Pass";
+      document.getElementById("inpCapaDue").value = addDaysToDate(today, 14);
+      document.getElementById("inpNotes").value = "";
+      evaluateAuditStatus(true);
+    }
+
+    function saveAuditRecord(e) {
+      e.preventDefault();
+      const editUid = document.getElementById("editRecordUid").value;
+      const score = Math.min(100, Math.max(0, parseInt(document.getElementById("inpScore").value || "0", 10)));
+      const majorNc = Math.max(0, parseInt(document.getElementById("inpMajorNc").value || "0", 10));
+      const minorNc = Math.max(0, parseInt(document.getElementById("inpMinorNc").value || "0", 10));
+
+      const entry = {
+        uid: editUid || ("AUD-REC-" + Date.now()),
+        supplier: document.getElementById("inpSupplier").value,
+        date: document.getElementById("inpDate").value,
+        time: document.getElementById("inpTime").value,
+        auditId: document.getElementById("inpAuditId").value.trim(),
+        auditType: document.getElementById("inpAuditType").value,
+        auditor: document.getElementById("inpAuditor").value,
+        score: score,
+        majorNc: majorNc,
+        minorNc: minorNc,
+        verdict: document.getElementById("inpVerdict").value,
+        capaDue: document.getElementById("inpCapaDue").value,
+        notes: document.getElementById("inpNotes").value.trim()
+      };
+
+      if (editUid) {
+        const idx = records.findIndex(function (r) { return r.uid === editUid; });
+        if (idx !== -1) records[idx] = entry;
+        setStatusBanner("Updated " + entry.auditId + " (" + entry.supplier + " · Score: " + entry.score + " · " + entry.verdict + ")");
+      } else {
+        records.unshift(entry);
+        setStatusBanner("Added " + entry.auditId + " (" + entry.supplier + " · Score: " + entry.score + " · " + entry.verdict + ")");
+      }
+
+      persistRecords();
+      renderAll();
+      resetFormDefaults();
+    }
+
+    function editRecord(uid) {
+      const rec = records.find(function (r) { return r.uid === uid; });
+      if (!rec) return;
+
+      document.getElementById("editRecordUid").value = rec.uid;
+      document.getElementById("formModeTitle").textContent = "✏️ Edit On-Site Audit Record 編輯現場稽核紀錄 (" + rec.auditId + ")";
+      document.getElementById("btnSubmitForm").textContent = "💾 Update Audit Record 儲存修改";
+      document.getElementById("btnCancelEdit").style.display = "inline-flex";
+
+      document.getElementById("inpSupplier").value = rec.supplier;
+      document.getElementById("inpDate").value = rec.date;
+      document.getElementById("inpTime").value = rec.time;
+      document.getElementById("inpAuditId").value = rec.auditId;
+      document.getElementById("inpAuditType").value = rec.auditType;
+      document.getElementById("inpAuditor").value = rec.auditor;
+      document.getElementById("inpScore").value = rec.score;
+      document.getElementById("inpMajorNc").value = rec.majorNc;
+      document.getElementById("inpMinorNc").value = rec.minorNc;
+      document.getElementById("inpVerdict").value = rec.verdict;
+      document.getElementById("inpCapaDue").value = rec.capaDue;
+      document.getElementById("inpNotes").value = rec.notes;
+
+      evaluateAuditStatus(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEditMode() {
+      resetFormDefaults();
+    }
+
+    function deleteRecord(uid) {
+      const rec = records.find(function (r) { return r.uid === uid; });
+      if (!rec) return;
+      if (!confirm("Delete audit record " + rec.auditId + " (" + rec.supplier + ")? 確定刪除此筆現場稽核紀錄？")) return;
+      records = records.filter(function (r) { return r.uid !== uid; });
+      persistRecords();
+      renderAll();
+      setStatusBanner("Deleted record " + rec.auditId + " 已刪除稽核紀錄");
+    }
+
+    function restoreBaselineRecords() {
+      if (!confirm("Restore initial 2026 On-Site Audit baseline records (AUD-301 to AUD-305)? 確定還原初始 2026 範例資料？")) return;
+      records = JSON.parse(JSON.stringify(BASELINE_RECORDS));
+      persistRecords();
+      renderAll();
+      resetFormDefaults();
+      setStatusBanner("Restored 2026 On-Site Audit baseline dataset 已還原初始範例資料");
+    }
+
+    function setStatusBanner(msg) {
+      const el = document.getElementById("lastActionBanner");
+      if (el) el.textContent = msg;
+    }
+
+    function renderKpis() {
+      const total = records.length;
+      const pass = records.filter(function (r) { return r.verdict === "Pass"; }).length;
+      const sumScore = records.reduce(function (acc, r) { return acc + Number(r.score || 0); }, 0);
+      const avgScore = total === 0 ? 0 : (sumScore / total);
+      const sumMajor = records.reduce(function (acc, r) { return acc + Number(r.majorNc || 0); }, 0);
+      const sumMinor = records.reduce(function (acc, r) { return acc + Number(r.minorNc || 0); }, 0);
+
+      document.getElementById("kpiTotalAudits").textContent = total.toLocaleString();
+      document.getElementById("kpiAvgScore").textContent = avgScore.toFixed(1);
+      document.getElementById("kpiPassAudits").textContent = pass.toLocaleString();
+      document.getElementById("kpiMajorNcs").textContent = sumMajor.toLocaleString();
+      document.getElementById("kpiMinorNcs").textContent = sumMinor.toLocaleString();
+    }
+
+    function renderRecordsTable() {
+      const fSup = document.getElementById("filterSupplier").value;
+      const fVer = document.getElementById("filterVerdict").value;
+      const fKw = document.getElementById("filterKeyword").value.trim().toLowerCase();
+
+      const sorted = records.slice().sort(function (a, b) {
+        return String(b.date + " " + b.time).localeCompare(String(a.date + " " + a.time));
+      });
+
+      const filtered = sorted.filter(function (r) {
+        if (fSup !== "ALL" && r.supplier !== fSup) return false;
+        if (fVer !== "ALL" && r.verdict !== fVer) return false;
+        if (fKw) {
+          const hay = [r.supplier, r.auditId, r.auditType, r.auditor, r.verdict, r.notes].join(" ").toLowerCase();
+          if (hay.indexOf(fKw) === -1) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("tableCountHint").textContent =
+        "Showing " + filtered.length + " of " + records.length + " audits 顯示 " + filtered.length + " / " + records.length + " 筆稽核紀錄";
+
+      const tbody = document.getElementById("recordsTbody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">No matching audit records found 查無符合條件的現場稽核紀錄。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function (r) {
+        const tier = getRatingTier(r.score);
+        let badgeHtml = '<span class="badge badge-pass">Pass 通過</span>';
+        if (r.verdict === "Conditional") badgeHtml = '<span class="badge badge-cond">Conditional 條件通過</span>';
+        if (r.verdict === "Fail") badgeHtml = '<span class="badge badge-fail">Fail 不合格</span>';
+
+        return '<tr>' +
+          '<td><span class="badge badge-sup">' + r.supplier + '</span></td>' +
+          '<td style="white-space:nowrap;"><strong>' + r.date + '</strong><br><span style="font-size:11px;color:#64748b;">' + r.time + '</span></td>' +
+          '<td><strong>' + r.auditId + '</strong><br><span style="font-size:11px;color:#334155;">' + r.auditType + '</span></td>' +
+          '<td style="white-space:nowrap;">' + r.auditor + '</td>' +
+          '<td style="white-space:nowrap;"><strong style="font-size:13px;">' + r.score + ' / 100</strong><br><span style="font-size:10.5px;color:#475569;">' + tier.label + '</span></td>' +
+          '<td style="white-space:nowrap;">Major: <strong style="color:' + (r.majorNc > 0 ? "#dc2626" : "#0f172a") + ';">' + r.majorNc + '</strong><br>Minor: <strong>' + r.minorNc + '</strong></td>' +
+          '<td>' + badgeHtml + '</td>' +
+          '<td style="white-space:nowrap;font-size:11.5px;">' + r.capaDue + '</td>' +
+          '<td>' + (r.notes || "-") + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="editRecord(\'' + r.uid + '\')">Edit</button> ' +
+            '<button type="button" class="btn btn-rose btn-sm" onclick="deleteRecord(\'' + r.uid + '\')">Del</button>' +
+          '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderRecordsTable();
+    }
+
+    // =========================================================================
+    // DUAL EXPORT: PRIMARY SYSTEM FILE + DATE-CODED BACKUP FILE (.XLSX or .CSV)
+    // Matches HYD_OnSite_Audit_2026.xlsx structure (Audit_KPI_Summary + SUP-001..005)
+    // =========================================================================
+    function buildMultiSheetWorkbook() {
+      const wb = XLSX.utils.book_new();
+
+      const sumRows = [
+        ["HYD MANUFACTURING COMPANY — 2026 ON-SITE SUPPLIER INSPECTION & AUDIT SUMMARY"],
+        ["Auto-Captured Daily at Scheduled Time-Slot | One Worksheet Per Supplier (SUP-001 to SUP-005) | ISO 9001:2026"],
+        [],
+        [
+          "Supplier ID\n供應商編號",
+          "Supplier Name\n供應商名稱",
+          "Commodity\n物料類別",
+          "Total Audits\n稽核總次數",
+          "Average Audit Score\n平均稽核總分",
+          "Total Major NCs\n嚴重缺失總數",
+          "Total Minor NCs\n次要缺失總數",
+          "Audit Rating Tier\n稽核評級判定"
+        ]
+      ];
+
+      let grandAudits = 0, grandScoreSum = 0, grandMajor = 0, grandMinor = 0;
+
+      SUPPLIERS.forEach(function (sup) {
+        const sub = records.filter(function (r) { return r.supplier === sup.id; });
+        const tAud = sub.length;
+        const sScore = sub.reduce(function (s, r) { return s + Number(r.score || 0); }, 0);
+        const avgSc = tAud === 0 ? 0 : Number((sScore / tAud).toFixed(1));
+        const tMaj = sub.reduce(function (s, r) { return s + Number(r.majorNc || 0); }, 0);
+        const tMin = sub.reduce(function (s, r) { return s + Number(r.minorNc || 0); }, 0);
+        const tierLabel = tAud === 0 ? "N/A" : getRatingTier(avgSc).label;
+
+        grandAudits += tAud;
+        grandScoreSum += sScore;
+        grandMajor += tMaj;
+        grandMinor += tMin;
+
+        sumRows.push([sup.id, sup.name, sup.commodity, tAud, avgSc, tMaj, tMin, tierLabel]);
+      });
+
+      const grandAvgScore = grandAudits === 0 ? 0 : Number((grandScoreSum / grandAudits).toFixed(1));
+      sumRows.push(["AVERAGE / SUM", "All HYD Audited Suppliers (2026 YTD)", "All Commodities", grandAudits, grandAvgScore, grandMajor, grandMinor, "ISO 9001:2026"]);
+
+      const wsSummary = XLSX.utils.aoa_to_sheet(sumRows);
+      wsSummary["!cols"] = [
+        { wch: 16 }, { wch: 46 }, { wch: 24 }, { wch: 15 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 24 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Audit_KPI_Summary");
+
+      // Exact 11 columns required by HYD_OnSite_Audit_2026.xlsx & sync_excel_to_json.py
+      const colHeaders = [
+        "Audit Date\n稽核日期",
+        "Time Slot\n稽核時段",
+        "Audit ID\n稽核編號",
+        "Audit Type\n稽核類型",
+        "Lead Auditor\n主導稽核員",
+        "Audit Score\n稽核總分 (0-100)",
+        "Major NCs\n嚴重缺失數",
+        "Minor NCs\n次要缺失數",
+        "Audit Verdict\n稽核判定",
+        "CAPA Due Date\n缺失改善期限",
+        "Audit Findings & Follow-Up Actions\n稽核結論與追蹤要求"
+      ];
+
+      SUPPLIERS.forEach(function (sup) {
+        const sheetRows = [
+          [sup.id + " — " + sup.name + " | 2026 ON-SITE SUPPLIER INSPECTION & AUDIT LOG"],
+          ["Commodity: " + sup.commodity + " | Auto-Synced Daily to HYD SQM Platform | ISO 9001:2026 Clause Audit"],
+          [],
+          colHeaders
+        ];
+
+        const supRecs = records
+          .filter(function (r) { return r.supplier === sup.id; })
+          .sort(function (a, b) { return String(a.date + " " + a.time).localeCompare(String(b.date + " " + b.time)); });
+
+        supRecs.forEach(function (r) {
+          sheetRows.push([
+            r.date,
+            r.time,
+            r.auditId,
+            r.auditType,
+            r.auditor,
+            Number(r.score || 0),
+            Number(r.majorNc || 0),
+            Number(r.minorNc || 0),
+            r.verdict,
+            r.capaDue,
+            r.notes
+          ]);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+        ws["!cols"] = [
+          { wch: 15 }, { wch: 12 }, { wch: 14 }, { wch: 24 }, { wch: 18 },
+          { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 52 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, sup.id);
+      });
+
+      return wb;
+    }
+
+    function buildFlatCsvString() {
+      const headers = [
+        "Supplier_ID",
+        "Supplier_Name",
+        "Audit_Date",
+        "Time_Slot",
+        "Audit_ID",
+        "Audit_Type",
+        "Lead_Auditor",
+        "Audit_Score",
+        "Major_NCs",
+        "Minor_NCs",
+        "Audit_Verdict",
+        "CAPA_Due_Date",
+        "Audit_Findings_FollowUp"
+      ];
+
+      const supMap = {};
+      SUPPLIERS.forEach(function (s) { supMap[s.id] = s.name; });
+
+      const esc = function (val) {
+        const str = String(val == null ? "" : val);
+        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("\n") !== -1) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      };
+
+      const lines = [headers.join(",")];
+      const sorted = records.slice().sort(function (a, b) {
+        return String(a.supplier + " " + a.date).localeCompare(String(b.supplier + " " + b.date));
+      });
+
+      sorted.forEach(function (r) {
+        lines.push([
+          r.supplier,
+          supMap[r.supplier] || r.supplier,
+          r.date,
+          r.time,
+          r.auditId,
+          r.auditType,
+          r.auditor,
+          r.score,
+          r.majorNc,
+          r.minorNc,
+          r.verdict,
+          r.capaDue,
+          r.notes
+        ].map(esc).join(","));
+      });
+
+      return "\uFEFF" + lines.join("\r\n");
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    }
+
+    function exportDualFiles(format) {
+      const dateCode = getDateCode();
+      const baseName = "HYD_OnSite_Audit_2026";
+
+      if (format === "xlsx") {
+        const wb = buildMultiSheetWorkbook();
+        const wbArray = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        const primaryName = baseName + ".xlsx";
+        const backupName = baseName + "_" + dateCode + ".xlsx";
+
+        triggerBlobDownload(new Blob([wbArray], { type: mime }), primaryName);
+        setTimeout(function () {
+          triggerBlobDownload(new Blob([wbArray], { type: mime }), backupName);
+        }, 350);
+
+        setStatusBanner("✅ Exported " + primaryName + " + Backup " + backupName);
+      } else {
+        const csvContent = buildFlatCsvString();
+        const mime = "text/csv;charset=utf-8;";
+
+        const primaryName = baseName + ".csv";
+        const backupName = baseName + "_" + dateCode + ".csv";
+
+        triggerBlobDownload(new Blob([csvContent], { type: mime }), primaryName);
+        setTimeout(function () {
+          triggerBlobDownload(new Blob([csvContent], { type: mime }), backupName);
+        }, 350);
+
+        setStatusBanner("✅ Exported " + primaryName + " + Backup " + backupName);
+      }
+    }
+
+    // =========================================================================
+    // IMPORT EXISTING .XLSX (MULTI-SHEET) OR .CSV FILE
+    // =========================================================================
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const imported = [];
+
+          const hasSupplierTabs = SUPPLIERS.some(function (s) { return wb.SheetNames.indexOf(s.id) !== -1; });
+
+          if (hasSupplierTabs) {
+            SUPPLIERS.forEach(function (sup) {
+              if (wb.SheetNames.indexOf(sup.id) === -1) return;
+              const ws = wb.Sheets[sup.id];
+              const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+              for (let i = 4; i < rows.length; i++) {
+                const row = rows[i];
+                const dStr = String(row[0] || "").trim();
+                if (!dStr) continue;
+                imported.push({
+                  uid: "IMP-" + sup.id + "-" + i + "-" + Date.now(),
+                  supplier: sup.id,
+                  date: dStr.slice(0, 10),
+                  time: String(row[1] || "10:00").trim(),
+                  auditId: String(row[2] || "").trim(),
+                  auditType: String(row[3] || "Process Audit 製程稽核").trim(),
+                  auditor: String(row[4] || "Simon Cheung").trim(),
+                  score: parseInt(row[5] || "85", 10) || 0,
+                  majorNc: parseInt(row[6] || "0", 10) || 0,
+                  minorNc: parseInt(row[7] || "0", 10) || 0,
+                  verdict: String(row[8] || "Pass").trim(),
+                  capaDue: String(row[9] || "").trim().slice(0, 10),
+                  notes: String(row[10] || "").trim()
+                });
+              }
+            });
+          } else {
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            jsonRows.forEach(function (obj, idx) {
+              const sid = String(obj.Supplier_ID || obj.Supplier || "SUP-001").trim();
+              const dStr = String(obj.Audit_Date || obj.Date || "").trim();
+              if (!dStr) return;
+              imported.push({
+                uid: "IMP-CSV-" + idx + "-" + Date.now(),
+                supplier: sid,
+                date: dStr.slice(0, 10),
+                time: String(obj.Time_Slot || "10:00").trim(),
+                auditId: String(obj.Audit_ID || "").trim(),
+                auditType: String(obj.Audit_Type || "Process Audit 製程稽核").trim(),
+                auditor: String(obj.Lead_Auditor || "Simon Cheung").trim(),
+                score: parseInt(obj.Audit_Score || 85, 10) || 0,
+                majorNc: parseInt(obj.Major_NCs || 0, 10) || 0,
+                minorNc: parseInt(obj.Minor_NCs || 0, 10) || 0,
+                verdict: String(obj.Audit_Verdict || "Pass").trim(),
+                capaDue: String(obj.CAPA_Due_Date || "").trim().slice(0, 10),
+                notes: String(obj.Audit_Findings_FollowUp || "").trim()
+              });
+            });
+          }
+
+          if (imported.length > 0) {
+            records = imported;
+            persistRecords();
+            renderAll();
+            resetFormDefaults();
+            setStatusBanner("📥 Imported " + imported.length + " audit records from " + file.name);
+          } else {
+            alert("No valid On-Site Audit rows found in " + file.name);
+          }
+        } catch (err) {
+          alert("Error reading file: " + err.message);
+        }
+        event.target.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Initialize Page
+    loadRecords();
+    renderAll();
+    resetFormDefaults();
+  </script>
+</body>
+</html>

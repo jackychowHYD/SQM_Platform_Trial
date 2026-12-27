@@ -1,0 +1,116 @@
+{
+  "updatedAt": "2026-12-27 19:02 HKT",
+  "backupDir": "backups",
+  "users": [
+    {
+      "staffId": "QM-001",
+      "nameEn": "Jacky Chow",
+      "nameZh": "鄒先生",
+      "displayName": "Jacky Chow 鄒先生",
+      "role": "Quality_Manager",
+      "panelScope": "",
+      "region": "HK / SZ / CN",
+      "status": "Active",
+      "loginRole": "QM"
+    },
+    {
+      "staffId": "PER-001",
+      "nameEn": "Stephen Chow",
+      "nameZh": "周大明",
+      "displayName": "Stephen Chow 周大明",
+      "role": "Lead_Auditor",
+      "panelScope": "",
+      "region": "HK / SZ / CN",
+      "status": "Active",
+      "loginRole": "Auditor"
+    },
+    {
+      "staffId": "PER-002",
+      "nameEn": "Simon Cheung",
+      "nameZh": "張志明",
+      "displayName": "Simon Cheung 張志明",
+      "role": "Auditor",
+      "panelScope": "",
+      "region": "SZ / CN",
+      "status": "Active",
+      "loginRole": "Auditor"
+    },
+    {
+      "staffId": "PER-003",
+      "nameEn": "Tom Li",
+      "nameZh": "李强",
+      "displayName": "Tom Li 李强",
+      "role": "On-site_Inspector",
+      "panelScope": "",
+      "region": "SZ / CN",
+      "status": "Active",
+      "loginRole": "Auditor"
+    },
+    {
+      "staffId": "PER-004",
+      "nameEn": "May Chan",
+      "nameZh": "陳美儀",
+      "displayName": "May Chan 陳美儀",
+      "role": "IQC_Leader",
+      "panelScope": "",
+      "region": "HK / SZ",
+      "status": "Active",
+      "loginRole": "Inspector"
+    },
+    {
+      "staffId": "PER-005",
+      "nameEn": "Amy Ho",
+      "nameZh": "何小珍",
+      "displayName": "Amy Ho 何小珍",
+      "role": "IQC_Inspector",
+      "panelScope": "",
+      "region": "HK / SZ",
+      "status": "Active",
+      "loginRole": "Inspector"
+    },
+    {
+      "staffId": "PER-006",
+      "nameEn": "John Cheng",
+      "nameZh": "鄭田",
+      "displayName": "John Cheng 鄭田",
+      "role": "IQC_Inspector",
+      "panelScope": "",
+      "region": "SZ / CN",
+      "status": "Active",
+      "loginRole": "Inspector"
+    },
+    {
+      "staffId": "PER-007",
+      "nameEn": "Kelvin Wong",
+      "nameZh": "黃家豪",
+      "displayName": "Kelvin Wong 黃家豪",
+      "role": "IQC_Inspector",
+      "panelScope": "",
+      "region": "HK / SZ",
+      "status": "Active",
+      "loginRole": "Inspector"
+    },
+    {
+      "staffId": "PER-008",
+      "nameEn": "Paul Leung",
+      "nameZh": "梁志偉",
+      "displayName": "Paul Leung 梁志偉",
+      "role": "On-site_Inspector",
+      "panelScope": "",
+      "region": "HK / SZ / CN",
+      "status": "Active",
+      "loginRole": "Auditor"
+    },
+    {
+      "staffId": "HYD Company © All Rights Reserved | Do not delete inactive staff rows—change Status to 'Inactive' to preserve historical audit/IQC records.",
+      "nameEn": "",
+      "nameZh": "",
+      "displayName": "",
+      "role": "",
+      "panelScope": "",
+      "region": "",
+      "status": "Active",
+      "loginRole": "Viewer"
+    }
+  ]
+}
