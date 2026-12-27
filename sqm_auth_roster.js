@@ -17,6 +17,27 @@
   let roster = [];
   let editingOriginalId = null;
 
+  function normalizeUser(u = {}) {
+    const staffId = String(u.staffId ?? u.staff_id ?? u.Staff_ID ?? "").trim();
+    const nameEn = String(u.nameEn ?? u.name_en ?? u.Name_EN ?? "").trim();
+    const nameZh = String(u.nameZh ?? u.name_zh ?? u.Name_ZH ?? "").trim();
+    const fullDisplay = String(u.displayName ?? u.Full_Display_Name ?? `${nameEn} ${nameZh}`).trim();
+    return {
+      staffId,
+      nameEn: nameEn || fullDisplay || staffId,
+      nameZh,
+      displayName: fullDisplay || nameEn || staffId,
+      role: String(u.role ?? u.Role ?? "IQC_Inspector").trim(),
+      region: String(u.region ?? u.Region ?? "HK / SZ").trim(),
+      status: String(u.status ?? u.Status ?? "Active").trim(),
+      loginRole: String(u.loginRole ?? u.login_role ?? u.Login_Role ?? "Inspector").trim()
+    };
+  }
+
+  function isValidUser(u) {
+    return Boolean(u && u.staffId && u.nameEn);
+  }
+
   function targetPanel(user) {
     if (!user) return null;
     if (user.loginRole === "QM") return null;
@@ -32,24 +53,35 @@
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length) {
-          roster = parsed;
-          return;
+        const list = Array.isArray(parsed) ? parsed : parsed?.users;
+        if (Array.isArray(list)) {
+          const cleaned = list.map(normalizeUser).filter(isValidUser);
+          if (cleaned.length) {
+            roster = cleaned;
+            return;
+          }
         }
       } catch (_) {}
+      localStorage.removeItem(ROSTER_CACHE_KEY);
     }
+
     try {
       const res = await fetch("personnel_roster.json", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.users) && data.users.length) {
-          roster = data.users;
-          localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(roster));
-          return;
+        const list = Array.isArray(data) ? data : data?.users;
+        if (Array.isArray(list)) {
+          const cleaned = list.map(normalizeUser).filter(isValidUser);
+          if (cleaned.length) {
+            roster = cleaned;
+            localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(roster));
+            return;
+          }
         }
       }
     } catch (_) {}
-    roster = structuredClone(SEED_USERS);
+
+    roster = SEED_USERS.map(normalizeUser);
   }
 
   function saveRosterCache() {
@@ -59,9 +91,10 @@
   function populateSelect(selectEl) {
     if (!selectEl) return;
     const active = roster.filter(u => String(u.status).toLowerCase() === "active");
-    selectEl.innerHTML = active.map(u =>
-      `<option value="${u.staffId}">${u.staffId} — ${u.nameEn} ${u.nameZh || ""} (${u.role})</option>`
-    ).join("");
+    selectEl.innerHTML = active.map(u => {
+      const fullName = `${u.nameEn}${u.nameZh ? " " + u.nameZh : ""}`;
+      return `<option value="${u.staffId}">${u.staffId} — ${fullName} (${u.role})</option>`;
+    }).join("");
   }
 
   function applyPanelGates(user) {
@@ -88,20 +121,23 @@
 
   function renderRosterTable(tbody) {
     if (!tbody) return;
-    tbody.innerHTML = roster.map((u, i) => `
-      <tr>
-        <td>${u.staffId}</td>
-        <td>${u.nameEn} ${u.nameZh || ""}</td>
-        <td>${u.role}</td>
-        <td>${u.region || ""}</td>
-        <td>${u.status}</td>
-        <td>${u.loginRole}</td>
-        <td>
-          <button type="button" data-edit-idx="${i}">Edit</button>
-          <button type="button" data-del-idx="${i}">Delete</button>
-        </td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = roster.map((u, i) => {
+      const fullName = `${u.nameEn}${u.nameZh ? " " + u.nameZh : ""}`;
+      return `
+        <tr>
+          <td>${u.staffId}</td>
+          <td>${fullName}</td>
+          <td>${u.role}</td>
+          <td>${u.region || ""}</td>
+          <td>${u.status}</td>
+          <td>${u.loginRole}</td>
+          <td>
+            <button type="button" data-edit-idx="${i}">Edit</button>
+            <button type="button" data-del-idx="${i}">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
   window.HYD_SQM_AUTH = {
@@ -120,7 +156,16 @@
       const saved = sessionStorage.getItem(SESSION_KEY);
       let currentUser = null;
       if (saved) {
-        try { currentUser = JSON.parse(saved); } catch (_) {}
+        try {
+          const parsedUser = normalizeUser(JSON.parse(saved));
+          if (isValidUser(parsedUser)) {
+            currentUser = parsedUser;
+          } else {
+            sessionStorage.removeItem(SESSION_KEY);
+          }
+        } catch (_) {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
       }
       applyPanelGates(currentUser);
 
@@ -166,15 +211,19 @@
 
       formEl?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const record = {
-          staffId: formEl.staffId.value.trim(),
-          nameEn: formEl.nameEn.value.trim(),
-          nameZh: formEl.nameZh.value.trim(),
+        const record = normalizeUser({
+          staffId: formEl.staffId.value,
+          nameEn: formEl.nameEn.value,
+          nameZh: formEl.nameZh.value,
           role: formEl.role.value,
-          region: formEl.region.value.trim(),
+          region: formEl.region.value,
           status: formEl.status.value,
           loginRole: formEl.loginRole.value
-        };
+        });
+        if (!isValidUser(record)) {
+          alert("Staff_ID and Name_EN are required.");
+          return;
+        }
         if (record.role === "QC_Officer" && String(record.status).toLowerCase() === "active") {
           const conflict = roster.find(u =>
             u.role === "QC_Officer" &&
