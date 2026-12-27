@@ -1,17 +1,28 @@
 (function () {
   const SESSION_KEY = "HYD_SQM_SESSION";
   const ROSTER_CACHE_KEY = "HYD_SQM_ROSTER_V5";
+  const DEFAULT_PASSWORDS = {
+    "QM-001": "HYD-QM-2026",
+    "PER-001": "HYD-AUD-2026",
+    "PER-002": "HYD-AUD-2026",
+    "PER-003": "HYD-PSI-2026",
+    "PER-004": "HYD-IQC-2026",
+    "PER-005": "HYD-IQC-2026",
+    "PER-006": "HYD-IQC-2026",
+    "PER-007": "HYD-IQC-2026",
+    "PER-008": "HYD-PSI-2026"
+  };
 
   const SEED_USERS = [
-    { staffId: "QM-001", nameEn: "Jacky Chow", nameZh: "鄒先生", role: "Quality_Manager", region: "HK / SZ / CN", status: "Active", loginRole: "QM" },
-    { staffId: "PER-001", nameEn: "Stephen Chow", nameZh: "周大明", role: "Lead_Auditor", region: "HK / SZ / CN", status: "Active", loginRole: "Auditor" },
-    { staffId: "PER-002", nameEn: "Simon Cheung", nameZh: "張志明", role: "Auditor", region: "SZ / CN", status: "Active", loginRole: "Auditor" },
-    { staffId: "PER-003", nameEn: "Tom Li", nameZh: "李强", role: "On-site_Inspector", region: "SZ / CN", status: "Active", loginRole: "Auditor" },
-    { staffId: "PER-004", nameEn: "May Chan", nameZh: "陳美儀", role: "IQC_Leader", region: "HK / SZ", status: "Active", loginRole: "Inspector" },
-    { staffId: "PER-005", nameEn: "Amy Ho", nameZh: "何小珍", role: "IQC_Inspector", region: "HK / SZ", status: "Active", loginRole: "Inspector" },
-    { staffId: "PER-006", nameEn: "John Cheng", nameZh: "鄭田", role: "IQC_Inspector", region: "SZ / CN", status: "Active", loginRole: "Inspector" },
-    { staffId: "PER-007", nameEn: "Kelvin Wong", nameZh: "黃家豪", role: "IQC_Inspector", region: "HK / SZ", status: "Active", loginRole: "Inspector" },
-    { staffId: "PER-008", nameEn: "Paul Leung", nameZh: "梁志偉", role: "On-site_Inspector", region: "HK / SZ / CN", status: "Active", loginRole: "Auditor" }
+    { staffId: "QM-001", nameEn: "Jacky Chow", nameZh: "鄒先生", role: "Quality_Manager", region: "HK / SZ / CN", status: "Active", loginRole: "QM", password: DEFAULT_PASSWORDS["QM-001"] },
+    { staffId: "PER-001", nameEn: "Stephen Chow", nameZh: "周大明", role: "Lead_Auditor", region: "HK / SZ / CN", status: "Active", loginRole: "Auditor", password: DEFAULT_PASSWORDS["PER-001"] },
+    { staffId: "PER-002", nameEn: "Simon Cheung", nameZh: "張志明", role: "Auditor", region: "SZ / CN", status: "Active", loginRole: "Auditor", password: DEFAULT_PASSWORDS["PER-002"] },
+    { staffId: "PER-003", nameEn: "Tom Li", nameZh: "李强", role: "On-site_Inspector", region: "SZ / CN", status: "Active", loginRole: "Auditor", password: DEFAULT_PASSWORDS["PER-003"] },
+    { staffId: "PER-004", nameEn: "May Chan", nameZh: "陳美儀", role: "IQC_Leader", region: "HK / SZ", status: "Active", loginRole: "Inspector", password: DEFAULT_PASSWORDS["PER-004"] },
+    { staffId: "PER-005", nameEn: "Amy Ho", nameZh: "何小珍", role: "IQC_Inspector", region: "HK / SZ", status: "Active", loginRole: "Inspector", password: DEFAULT_PASSWORDS["PER-005"] },
+    { staffId: "PER-006", nameEn: "John Cheng", nameZh: "鄭田", role: "IQC_Inspector", region: "SZ / CN", status: "Active", loginRole: "Inspector", password: DEFAULT_PASSWORDS["PER-006"] },
+    { staffId: "PER-007", nameEn: "Kelvin Wong", nameZh: "黃家豪", role: "IQC_Inspector", region: "HK / SZ", status: "Active", loginRole: "Inspector", password: DEFAULT_PASSWORDS["PER-007"] },
+    { staffId: "PER-008", nameEn: "Paul Leung", nameZh: "梁志偉", role: "On-site_Inspector", region: "HK / SZ / CN", status: "Active", loginRole: "Auditor", password: DEFAULT_PASSWORDS["PER-008"] }
   ];
 
   let roster = [];
@@ -41,22 +52,13 @@
     const nameZh = String(pick(u, ["nameZh", "name_zh", "Name_ZH", "chineseName"], "")).trim();
     const rawDisplay = String(pick(u, ["displayName", "Full_Display_Name", "full_name"], "")).trim();
     const displayName = rawDisplay || `${nameEn} ${nameZh}`.trim() || staffId;
-
     const role = String(pick(u, ["role", "Role", "position", "title"], "IQC_Inspector")).trim();
     const region = String(pick(u, ["region", "Region", "area", "location"], "HK / SZ")).trim();
     const status = normalizeStatus(pick(u, ["status", "Status", "state", "active"], "Active"));
     const loginRole = String(pick(u, ["loginRole", "login_role", "Login_Role", "access_role"], "Inspector")).trim();
+    const password = String(pick(u, ["password", "passcode", "pin"], DEFAULT_PASSWORDS[staffId] || "HYD-2026")).trim();
 
-    return {
-      staffId,
-      nameEn: nameEn || displayName,
-      nameZh,
-      displayName,
-      role,
-      region,
-      status,
-      loginRole
-    };
+    return { staffId, nameEn: nameEn || displayName, nameZh, displayName, role, region, status, loginRole, password };
   }
 
   function extractArray(payload) {
@@ -82,46 +84,29 @@
     return "iqc_input_panel.html";
   }
 
-  async function loadRoster() {
-    const cached = localStorage.getItem(ROSTER_CACHE_KEY);
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        const list = extractArray(parsed);
-        if (list) {
-          const cleaned = list.map(normalizeUser).filter(isValidUser);
-          if (cleaned.length) {
-            roster = cleaned;
-            lastSource = "localStorage";
-            return;
-          }
-        }
-      } catch (_) {}
+  function resetOnStartup(resetRosterCache = true) {
+    sessionStorage.removeItem(SESSION_KEY);
+    if (resetRosterCache) {
       localStorage.removeItem(ROSTER_CACHE_KEY);
     }
+  }
 
+  async function loadRoster() {
     try {
       const res = await fetch("personnel_roster.json", { cache: "no-store" });
       if (res.ok) {
-        const text = await res.text();
-        const data = JSON.parse(text);
+        const data = JSON.parse(await res.text());
         const list = extractArray(data);
         if (list) {
           const cleaned = list.map(normalizeUser).filter(isValidUser);
           if (cleaned.length) {
             roster = cleaned;
             lastSource = "personnel_roster.json";
-            localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(roster));
             return;
           }
         }
-      } else {
-        console.warn("[HYD_SQM_AUTH] personnel_roster.json fetch HTTP", res.status);
       }
-    } catch (err) {
-      console.warn("[HYD_SQM_AUTH] personnel_roster.json fallback to seed:", err);
-    }
-
+    } catch (_) {}
     roster = SEED_USERS.map(normalizeUser);
     lastSource = "seed";
   }
@@ -135,10 +120,8 @@
     const active = roster.filter(u => normalizeStatus(u.status) === "Active");
     const pool = active.length ? active : roster;
     selectEl.innerHTML = pool.map(u => {
-      const sid = u.staffId || "";
-      const label = u.displayName || `${u.nameEn || ""} ${u.nameZh || ""}`.trim() || sid;
-      const role = u.role || "Inspector";
-      return `<option value="${sid}">${sid} — ${label} (${role})</option>`;
+      const label = u.displayName || `${u.nameEn} ${u.nameZh}`.trim();
+      return `<option value="${u.staffId}">${u.staffId} — ${label} (${u.role})</option>`;
     }).join("");
   }
 
@@ -167,17 +150,15 @@
   function renderRosterTable(tbody) {
     if (!tbody) return;
     tbody.innerHTML = roster.map((u, i) => {
-      const sid = u.staffId || "";
-      const label = u.displayName || `${u.nameEn || ""} ${u.nameZh || ""}`.trim() || sid;
       const st = normalizeStatus(u.status);
       return `
         <tr>
-          <td>${sid}</td>
-          <td>${label}</td>
-          <td>${u.role || ""}</td>
-          <td>${u.region || ""}</td>
+          <td>${u.staffId}</td>
+          <td>${u.displayName}</td>
+          <td>${u.role}</td>
+          <td>${u.region}</td>
           <td>${st}</td>
-          <td>${u.loginRole || ""}</td>
+          <td>${u.loginRole}</td>
           <td>
             <button type="button" data-edit-idx="${i}">Edit</button>
             <button type="button" data-del-idx="${i}">Delete</button>
@@ -191,60 +172,78 @@
     debug() {
       return { source: lastSource, count: roster.length, roster };
     },
-    resetCache() {
-      localStorage.removeItem(ROSTER_CACHE_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
+    resetSession() {
+      resetOnStartup(true);
     },
     async init(opts = {}) {
+      if (opts.resetOnStart !== false) {
+        resetOnStartup(opts.clearRosterCache !== false);
+      }
       await loadRoster();
+
       const selectEl = document.getElementById(opts.selectId || "sqmLoginSelect");
+      const passEl = document.getElementById(opts.passwordId || "sqmPasswordInput");
+      const errorEl = document.getElementById(opts.errorId || "sqmLoginError");
       const loginBtn = document.getElementById(opts.loginBtnId || "sqmLoginBtn");
       const logoutBtn = document.getElementById(opts.logoutBtnId || "sqmLogoutBtn");
+      const sessionBadge = document.getElementById(opts.sessionBadgeId || "sqmSessionBadge");
       const formEl = document.getElementById(opts.formId || "qmStaffForm");
       const tbodyEl = document.getElementById(opts.tbodyId || "qmRosterBody");
       const exportBtn = document.getElementById(opts.exportBtnId || "qmExportBtn");
 
       populateSelect(selectEl);
       renderRosterTable(tbodyEl);
+      applyPanelGates(null);
+      if (sessionBadge) sessionBadge.textContent = "Signed Out (Password Required)";
 
-      const saved = sessionStorage.getItem(SESSION_KEY);
-      let currentUser = null;
-      if (saved) {
-        try {
-          const parsedUser = normalizeUser(JSON.parse(saved));
-          if (isValidUser(parsedUser)) {
-            currentUser = parsedUser;
-          } else {
-            sessionStorage.removeItem(SESSION_KEY);
-          }
-        } catch (_) {
-          sessionStorage.removeItem(SESSION_KEY);
-        }
-      }
-      applyPanelGates(currentUser);
-
-      loginBtn?.addEventListener("click", () => {
+      const triggerLogin = () => {
         const user = roster.find(u => u.staffId === selectEl?.value);
+        const entered = String(passEl?.value || "").trim();
         if (!user) return;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-        applyPanelGates(user);
-        const dest = targetPanel(user);
+        if (normalizeStatus(user.status) !== "Active") {
+          if (errorEl) errorEl.textContent = "Account is Inactive. Contact Quality Manager.";
+          return;
+        }
+        if (!entered || entered !== user.password) {
+          if (errorEl) errorEl.textContent = "Invalid password. Please re-enter your staff password.";
+          passEl?.focus();
+          return;
+        }
+        if (errorEl) errorEl.textContent = "";
+        const safeUser = { ...user };
+        delete safeUser.password;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...safeUser, loggedInAt: new Date().toISOString() }));
+        if (sessionBadge) sessionBadge.textContent = `${safeUser.staffId} · ${safeUser.displayName} [${safeUser.loginRole}]`;
+        applyPanelGates(safeUser);
+
+        const dest = targetPanel(safeUser);
         if (dest && opts.directRedirect !== false) {
           window.location.href = dest;
+        }
+      };
+
+      loginBtn?.addEventListener("click", triggerLogin);
+      passEl?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          triggerLogin();
         }
       });
 
       logoutBtn?.addEventListener("click", () => {
         sessionStorage.removeItem(SESSION_KEY);
+        if (passEl) passEl.value = "";
+        if (errorEl) errorEl.textContent = "";
+        if (sessionBadge) sessionBadge.textContent = "Signed Out (Password Required)";
         applyPanelGates(null);
       });
 
       tbodyEl?.addEventListener("click", (e) => {
         const editIdx = e.target.getAttribute("data-edit-idx");
         const delIdx = e.target.getAttribute("data-del-idx");
-        if (editIdx !== null) {
+        if (editIdx !== null && formEl) {
           const u = roster[Number(editIdx)];
-          if (!u || !formEl) return;
+          if (!u) return;
           editingOriginalId = u.staffId;
           formEl.staffId.value = u.staffId;
           formEl.nameEn.value = u.nameEn;
@@ -253,6 +252,7 @@
           formEl.region.value = u.region || "HK / SZ";
           formEl.status.value = normalizeStatus(u.status);
           formEl.loginRole.value = u.loginRole || "Inspector";
+          if (formEl.password) formEl.password.value = u.password || "";
         } else if (delIdx !== null) {
           const u = roster[Number(delIdx)];
           if (!u || u.staffId === "QM-001") return;
@@ -272,12 +272,10 @@
           role: formEl.role.value,
           region: formEl.region.value,
           status: formEl.status.value,
-          loginRole: formEl.loginRole.value
+          loginRole: formEl.loginRole.value,
+          password: formEl.password?.value || DEFAULT_PASSWORDS[formEl.staffId.value.trim()] || "HYD-2026"
         });
-        if (!isValidUser(record)) {
-          alert("Staff_ID and Name_EN are required.");
-          return;
-        }
+        if (!isValidUser(record)) return;
         if (record.role === "QC_Officer" && normalizeStatus(record.status) === "Active") {
           const conflict = roster.find(u =>
             u.role === "QC_Officer" &&
@@ -308,8 +306,9 @@
       });
 
       exportBtn?.addEventListener("click", () => {
+        const exportUsers = roster.map(({ password, ...rest }) => rest);
         const blob = new Blob(
-          [JSON.stringify({ updatedAt: new Date().toISOString(), users: roster }, null, 2)],
+          [JSON.stringify({ updatedAt: new Date().toISOString(), users: exportUsers }, null, 2)],
           { type: "application/json" }
         );
         const url = URL.createObjectURL(blob);
