@@ -15,27 +15,61 @@
   ];
 
   let roster = [];
+  let lastSource = "seed";
   let editingOriginalId = null;
 
+  function pick(obj, keys, fallback = "") {
+    if (!obj || typeof obj !== "object") return fallback;
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+        return obj[k];
+      }
+    }
+    return fallback;
+  }
+
+  function normalizeStatus(raw) {
+    const s = String(raw ?? "").trim().toLowerCase();
+    if (["active", "enable", "enabled", "open", "1", "true", "yes"].includes(s)) return "Active";
+    if (["disable", "disabled", "inactive", "off", "0", "false", "no"].includes(s)) return "Inactive";
+    return "Active";
+  }
+
   function normalizeUser(u = {}) {
-    const staffId = String(u.staffId ?? u.staff_id ?? u.Staff_ID ?? "").trim();
-    const nameEn = String(u.nameEn ?? u.name_en ?? u.Name_EN ?? "").trim();
-    const nameZh = String(u.nameZh ?? u.name_zh ?? u.Name_ZH ?? "").trim();
-    const fullDisplay = String(u.displayName ?? u.Full_Display_Name ?? `${nameEn} ${nameZh}`).trim();
+    const staffId = String(pick(u, ["staffId", "staff_id", "Staff_ID", "id", "ID", "code"], "")).trim();
+    const nameEn = String(pick(u, ["nameEn", "name_en", "Name_EN", "englishName", "name"], "")).trim();
+    const nameZh = String(pick(u, ["nameZh", "name_zh", "Name_ZH", "chineseName"], "")).trim();
+    const rawDisplay = String(pick(u, ["displayName", "Full_Display_Name", "full_name"], "")).trim();
+    const displayName = rawDisplay || `${nameEn} ${nameZh}`.trim() || staffId;
+
+    const role = String(pick(u, ["role", "Role", "position", "title"], "IQC_Inspector")).trim();
+    const region = String(pick(u, ["region", "Region", "area", "location"], "HK / SZ")).trim();
+    const status = normalizeStatus(pick(u, ["status", "Status", "state", "active"], "Active"));
+    const loginRole = String(pick(u, ["loginRole", "login_role", "Login_Role", "access_role"], "Inspector")).trim();
+
     return {
       staffId,
-      nameEn: nameEn || fullDisplay || staffId,
+      nameEn: nameEn || displayName,
       nameZh,
-      displayName: fullDisplay || nameEn || staffId,
-      role: String(u.role ?? u.Role ?? "IQC_Inspector").trim(),
-      region: String(u.region ?? u.Region ?? "HK / SZ").trim(),
-      status: String(u.status ?? u.Status ?? "Active").trim(),
-      loginRole: String(u.loginRole ?? u.login_role ?? u.Login_Role ?? "Inspector").trim()
+      displayName,
+      role,
+      region,
+      status,
+      loginRole
     };
   }
 
+  function extractArray(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (!payload || typeof payload !== "object") return null;
+    for (const key of ["users", "roster", "personnel", "staff", "records", "data", "items"]) {
+      if (Array.isArray(payload[key])) return payload[key];
+    }
+    return null;
+  }
+
   function isValidUser(u) {
-    return Boolean(u && u.staffId && u.nameEn);
+    return Boolean(u && u.staffId && (u.nameEn || u.displayName));
   }
 
   function targetPanel(user) {
@@ -53,11 +87,12 @@
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
-        const list = Array.isArray(parsed) ? parsed : parsed?.users;
-        if (Array.isArray(list)) {
+        const list = extractArray(parsed);
+        if (list) {
           const cleaned = list.map(normalizeUser).filter(isValidUser);
           if (cleaned.length) {
             roster = cleaned;
+            lastSource = "localStorage";
             return;
           }
         }
@@ -68,20 +103,27 @@
     try {
       const res = await fetch("personnel_roster.json", { cache: "no-store" });
       if (res.ok) {
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : data?.users;
-        if (Array.isArray(list)) {
+        const text = await res.text();
+        const data = JSON.parse(text);
+        const list = extractArray(data);
+        if (list) {
           const cleaned = list.map(normalizeUser).filter(isValidUser);
           if (cleaned.length) {
             roster = cleaned;
+            lastSource = "personnel_roster.json";
             localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(roster));
             return;
           }
         }
+      } else {
+        console.warn("[HYD_SQM_AUTH] personnel_roster.json fetch HTTP", res.status);
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn("[HYD_SQM_AUTH] personnel_roster.json fallback to seed:", err);
+    }
 
     roster = SEED_USERS.map(normalizeUser);
+    lastSource = "seed";
   }
 
   function saveRosterCache() {
@@ -90,10 +132,13 @@
 
   function populateSelect(selectEl) {
     if (!selectEl) return;
-    const active = roster.filter(u => String(u.status).toLowerCase() === "active");
-    selectEl.innerHTML = active.map(u => {
-      const fullName = `${u.nameEn}${u.nameZh ? " " + u.nameZh : ""}`;
-      return `<option value="${u.staffId}">${u.staffId} — ${fullName} (${u.role})</option>`;
+    const active = roster.filter(u => normalizeStatus(u.status) === "Active");
+    const pool = active.length ? active : roster;
+    selectEl.innerHTML = pool.map(u => {
+      const sid = u.staffId || "";
+      const label = u.displayName || `${u.nameEn || ""} ${u.nameZh || ""}`.trim() || sid;
+      const role = u.role || "Inspector";
+      return `<option value="${sid}">${sid} — ${label} (${role})</option>`;
     }).join("");
   }
 
@@ -122,15 +167,17 @@
   function renderRosterTable(tbody) {
     if (!tbody) return;
     tbody.innerHTML = roster.map((u, i) => {
-      const fullName = `${u.nameEn}${u.nameZh ? " " + u.nameZh : ""}`;
+      const sid = u.staffId || "";
+      const label = u.displayName || `${u.nameEn || ""} ${u.nameZh || ""}`.trim() || sid;
+      const st = normalizeStatus(u.status);
       return `
         <tr>
-          <td>${u.staffId}</td>
-          <td>${fullName}</td>
-          <td>${u.role}</td>
+          <td>${sid}</td>
+          <td>${label}</td>
+          <td>${u.role || ""}</td>
           <td>${u.region || ""}</td>
-          <td>${u.status}</td>
-          <td>${u.loginRole}</td>
+          <td>${st}</td>
+          <td>${u.loginRole || ""}</td>
           <td>
             <button type="button" data-edit-idx="${i}">Edit</button>
             <button type="button" data-del-idx="${i}">Delete</button>
@@ -141,6 +188,13 @@
   }
 
   window.HYD_SQM_AUTH = {
+    debug() {
+      return { source: lastSource, count: roster.length, roster };
+    },
+    resetCache() {
+      localStorage.removeItem(ROSTER_CACHE_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    },
     async init(opts = {}) {
       await loadRoster();
       const selectEl = document.getElementById(opts.selectId || "sqmLoginSelect");
@@ -197,7 +251,7 @@
           formEl.nameZh.value = u.nameZh || "";
           formEl.role.value = u.role;
           formEl.region.value = u.region || "HK / SZ";
-          formEl.status.value = u.status || "Active";
+          formEl.status.value = normalizeStatus(u.status);
           formEl.loginRole.value = u.loginRole || "Inspector";
         } else if (delIdx !== null) {
           const u = roster[Number(delIdx)];
@@ -224,10 +278,10 @@
           alert("Staff_ID and Name_EN are required.");
           return;
         }
-        if (record.role === "QC_Officer" && String(record.status).toLowerCase() === "active") {
+        if (record.role === "QC_Officer" && normalizeStatus(record.status) === "Active") {
           const conflict = roster.find(u =>
             u.role === "QC_Officer" &&
-            String(u.status).toLowerCase() === "active" &&
+            normalizeStatus(u.status) === "Active" &&
             u.staffId !== editingOriginalId &&
             u.staffId !== record.staffId
           );
