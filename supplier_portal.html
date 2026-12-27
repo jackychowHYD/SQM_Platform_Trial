@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYD Manufacturing Company — Supplier Quality Portal 供應商品質平台</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #1e3a8a;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #f0fdfa;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #be123c;
+      --amber: #b45309;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", "標楷體", "DFKai-SB", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header-banner {
+      background: linear-gradient(120deg, var(--navy), var(--teal-dark));
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 3px solid #2dd4bf;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-banner h1 { margin: 0; font-size: 21px; }
+    .header-banner p { margin: 4px 0 0; font-size: 13px; color: #ccfbf1; }
+    .vendor-chip {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.32);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+    }
+    .wrap { max-width: 1140px; margin: 24px auto; padding: 0 18px; }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-box.warn { border-left-color: var(--amber); }
+    .kpi-box.blue { border-left-color: var(--blue); }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: bold; }
+    .kpi-val { font-size: 22px; font-weight: bold; color: var(--navy); margin-top: 4px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--navy);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: bold; color: var(--navy); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input[readonly] { background: #f1f5f9; color: #334155; font-weight: bold; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-slate { background: #334155; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12.5px; }
+    .notice {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      color: var(--teal-dark);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .pill-pass { background: #dcfce7; color: var(--green); }
+    .pill-open { background: #fef3c7; color: var(--amber); }
+    .pill-hold { background: #fee2e2; color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #e2e8f0; color: var(--navy); }
+    .hidden { display: none; }
+    .footer-note { text-align: center; font-size: 12.5px; color: var(--muted); margin: 26px 0 18px; }
+  </style>
+</head>
+<body>
+  <header class="header-banner">
+    <div>
+      <h1>HYD Manufacturing Company — Supplier Quality Portal 供應商品質協作平台</h1>
+      <p>8D / SCAR Corrective Action, Outgoing Quality Control (OQC) &amp; CoC / RoHS Submission | ISO 9001:2026</p>
+    </div>
+    <div class="vendor-chip" id="vendorProfileChip">Vendor Session: Verifying...</div>
+  </header>
+
+  <main class="wrap">
+    <!-- Top KPI Summary -->
+    <div class="kpi-strip">
+      <div class="kpi-box warn">
+        <div class="kpi-label">8D / SCAR Submissions 矯正報告</div>
+        <div class="kpi-val" id="kpiScarCount">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">OQC Lot Reports 出貨檢驗報告</div>
+        <div class="kpi-val" id="kpiOqcCount">0</div>
+      </div>
+      <div class="kpi-box blue">
+        <div class="kpi-label">CoC / Compliance Uploads 合格證與測試報告</div>
+        <div class="kpi-val" id="kpiCocCount">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Daily Excel Ingestion Cutoff 每日同步截止</div>
+        <div class="kpi-val" style="font-size:17px;">18:00 HKT</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tabScar">1. 8D / SCAR Response 矯正與預防措施</button>
+      <button type="button" class="tab-btn" data-tab="tabOqc">2. OQC Lot Report 出貨品質報告</button>
+      <button type="button" class="tab-btn" data-tab="tabCoc">3. CoC &amp; Lab Certificate Upload 合格證上傳</button>
+      <button type="button" class="tab-btn" data-tab="tabLog">4. Submission Log &amp; Export 提交記錄與匯出</button>
+    </div>
+
+    <!-- TAB 1: 8D / SCAR Response -->
+    <section class="card" id="tabScar">
+      <h2>8D / SCAR Corrective Action Response 供應商矯正預防報告 (8D)</h2>
+      <div class="card-sub">Submit containment, root cause (5-Why), corrective action, and effectiveness verification for HYD SCAR tickets.</div>
+      <div class="notice" id="scarBanner">
+        All submissions are stamped with your verified Supplier ID and included in HYD SQE daily review at 18:00 HKT.
+      </div>
+      <form id="scarForm">
+        <div class="grid-3">
+          <div class="field">
+            <label>Supplier ID &amp; Name 供應商編號與名稱</label>
+            <input type="text" id="scarSupplierDisplay" readonly />
+          </div>
+          <div class="field">
+            <label for="scarNumber">SCAR / NCR Reference No. 異常單號 *</label>
+            <input type="text" id="scarNumber" placeholder="e.g. SCAR-2026-014" required />
+          </div>
+          <div class="field">
+            <label for="scarPartNo">Part No. / PO No. 料號 / 採購單號 *</label>
+            <input type="text" id="scarPartNo" placeholder="e.g. HYD-M8821 / PO-45092" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="scarDefectQty">Defect Qty / Affected Lot 缺陷數量與批次</label>
+            <input type="text" id="scarDefectQty" placeholder="e.g. 18 pcs / Lot 20261220-A" />
+          </div>
+          <div class="field">
+            <label for="scarContainmentDate">D3 Containment Completed Date 圍堵完成日 *</label>
+            <input type="date" id="scarContainmentDate" required />
+          </div>
+          <div class="field">
+            <label for="scarTargetClose">D8 Target Closure Date 預計結案日 *</label>
+            <input type="date" id="scarTargetClose" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scarD3">D3 — Immediate Containment Action 緊急圍堵措施 (100% Sorting / Stock Quarantine) *</label>
+            <textarea id="scarD3" placeholder="Specify WIP, warehouse, and transit stock sorting quantities and results..." required></textarea>
+          </div>
+          <div class="field">
+            <label for="scarD4">D4 — Root Cause Analysis (5-Why / Escape Point) 根本原因分析 *</label>
+            <textarea id="scarD4" placeholder="State Occurrence Root Cause and Escape Root Cause..." required></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scarD5D6">D5 / D6 — Permanent Corrective Action &amp; Implementation 永久矯正對策 *</label>
+            <textarea id="scarD5D6" placeholder="Detail tooling, fixture, Poka-Yoke, or SOP/Control Plan updates..." required></textarea>
+          </div>
+          <div class="field">
+            <label for="scarD7D8">D7 / D8 — Systemic Prevention &amp; Verification Evidence 預防再發與驗證佐證 *</label>
+            <textarea id="scarD7D8" placeholder="Reference updated FMEA, Control Plan, operator training record, and clean-point lot ID..." required></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scarPreparedBy">Prepared By (Supplier QE / Manager) 填報人 *</label>
+            <input type="text" id="scarPreparedBy" placeholder="Name & Title" required />
+          </div>
+          <div class="field">
+            <label for="scarAttachment">Supporting 8D / Evidence File 附件檔案 (PDF / XLSX / JPG)</label>
+            <input type="file" id="scarAttachment" accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.zip" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-teal">Submit 8D / SCAR Response 提交矯正報告</button>
+          <button type="reset" class="btn btn-slate">Clear Form 清空表單</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: OQC Lot Report -->
+    <section class="card hidden" id="tabOqc">
+      <h2>Outgoing Quality Control (OQC) Lot Report 供應商出貨檢驗報告</h2>
+      <div class="card-sub">Submit pre-shipment OQC inspection results (ANSI/ASQ Z1.4 AQL sampling) prior to cargo dispatch to HYD.</div>
+      <form id="oqcForm">
+        <div class="grid-3">
+          <div class="field">
+            <label>Supplier ID &amp; Name 供應商</label>
+            <input type="text" id="oqcSupplierDisplay" readonly />
+          </div>
+          <div class="field">
+            <label for="oqcPoNo">HYD PO Number 採購單號 *</label>
+            <input type="text" id="oqcPoNo" placeholder="e.g. PO-2026-8841" required />
+          </div>
+          <div class="field">
+            <label for="oqcPartNo">Part Number &amp; Rev 料號及版次 *</label>
+            <input type="text" id="oqcPartNo" placeholder="e.g. HYD-P304 Rev.B" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="oqcLotNo">Production Lot / Batch No. 生產批號 *</label>
+            <input type="text" id="oqcLotNo" placeholder="e.g. LOT-261227-01" required />
+          </div>
+          <div class="field">
+            <label for="oqcLotQty">Shipment Lot Qty 出貨總數 (pcs) *</label>
+            <input type="number" id="oqcLotQty" min="1" placeholder="e.g. 5000" required />
+          </div>
+          <div class="field">
+            <label for="oqcSampleQty">AQL Sample Size 抽樣數 (pcs) *</label>
+            <input type="number" id="oqcSampleQty" min="1" placeholder="e.g. 200" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="oqcDefects">Critical / Major / Minor Defects 缺陷數</label>
+            <input type="text" id="oqcDefects" value="0 / 0 / 0" placeholder="Crit / Maj / Min" />
+          </div>
+          <div class="field">
+            <label for="oqcDecision">OQC Lot Disposition 判定結果 *</label>
+            <select id="oqcDecision">
+              <option value="PASS — Approved for Shipment">PASS — Approved for Shipment 合格放行</option>
+              <option value="HOLD — Re-screening Required">HOLD — Re-screening Required 暫扣重檢</option>
+              <option value="CONCESSION — Pending HYD Deviation">CONCESSION — Pending HYD Deviation 申請特採</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="oqcShipDate">Planned Dispatch Date 預計出貨日期 *</label>
+            <input type="date" id="oqcShipDate" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="oqcNotes">Key Dimensional / Functional Check Summary 關鍵尺寸與功能摘要</label>
+            <textarea id="oqcNotes" placeholder="Summarize critical dimensions (CPK), surface finish, or electrical test pass rates..."></textarea>
+          </div>
+          <div class="field">
+            <label for="oqcAttachment">OQC Inspection Sheet / CPK Data 檢驗記錄表附件</label>
+            <input type="file" id="oqcAttachment" accept=".pdf,.xlsx,.xls,.csv,.jpg,.jpeg,.png" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-teal">Submit OQC Report 提交出貨報告</button>
+          <button type="reset" class="btn btn-slate">Clear Form 清空表單</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: CoC & Compliance Upload -->
+    <section class="card hidden" id="tabCoc">
+      <h2>Certificate of Conformance (CoC) &amp; Lab Report Upload 合格證與合規報告上傳</h2>
+      <div class="card-sub">Upload lot CoC, Material Mill Certs, RoHS / REACH test reports, or UL / ISO certificates linked to PO shipments.</div>
+      <form id="cocForm">
+        <div class="grid-3">
+          <div class="field">
+            <label>Supplier ID &amp; Name 供應商</label>
+            <input type="text" id="cocSupplierDisplay" readonly />
+          </div>
+          <div class="field">
+            <label for="cocDocType">Certificate / Document Type 文件類別 *</label>
+            <select id="cocDocType">
+              <option value="Certificate of Conformance (CoC)">Certificate of Conformance (CoC) 出貨合格證</option>
+              <option value="Material Mill Test Report (MTR)">Material Mill Test Report (MTR) 材質證明書</option>
+              <option value="RoHS / REACH / PFAS Lab Report">RoHS / REACH / PFAS 環保測試報告</option>
+              <option value="PPAP / FAI Submission Package">PPAP / FAI 首件認可文件</option>
+              <option value="ISO 9001 / IATF 16949 Certificate">ISO 9001 / IATF 16949 體系證書</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cocRefNo">Certificate / Report No. 證書或報告編號 *</label>
+            <input type="text" id="cocRefNo" placeholder="e.g. COC-2026-1227-A" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="cocPartPo">Applicable Part No. / PO No. 適用料號與訂單 *</label>
+            <input type="text" id="cocPartPo" placeholder="e.g. HYD-M8821 / PO-45092" required />
+          </div>
+          <div class="field">
+            <label for="cocValidUntil">Expiry / Validity Date 有效期 (if applicable)</label>
+            <input type="date" id="cocValidUntil" />
+          </div>
+          <div class="field">
+            <label for="cocFile">Attach Signed Certificate File 上傳簽署文件 *</label>
+            <input type="file" id="cocFile" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.zip" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cocRemarks">Compliance Declaration &amp; Remarks 合規聲明備註</label>
+          <textarea id="cocRemarks" placeholder="Confirm raw material batch traceability, RoHS/REACH compliance, and zero unauthorized process changes..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-teal">Register &amp; Upload CoC / Certificate 登記並上傳文件</button>
+          <button type="reset" class="btn btn-slate">Clear Form 清空表單</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 4: Submission Log & JSON Export -->
+    <section class="card hidden" id="tabLog">
+      <h2>Supplier Submission History &amp; HYD Sync Package 提交記錄與數據匯出</h2>
+      <div class="card-sub">Review all recorded 8D/SCAR, OQC, and CoC submissions for this supplier account and export a JSON package for HYD SQE / Excel ingestion.</div>
+      <div class="actions" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" class="btn btn-blue" id="exportSubmissionsBtn">Export Supplier Submissions (.json) 匯出提交記錄</button>
+        <button type="button" class="btn btn-slate" id="exportCsvBtn">Export Summary (.csv) 匯出 CSV 報表</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Supplier</th>
+            <th>Module</th>
+            <th>Reference / PO</th>
+            <th>Key Summary</th>
+            <th>Attachment</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="submissionTableBody"></tbody>
+      </table>
+    </section>
+
+    <div class="footer-note">HYD Company © All Rights Reserved — Supplier Quality Collaboration Portal (ISO 9001:2026)</div>
+  </main>
+
+  <script src="sqm_panel_session.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "HYD_SUPPLIER_SUBMISSIONS_V1";
+      let activeUser = null;
+
+      function loadAllRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveAllRecords(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function visibleRecords() {
+        const all = loadAllRecords();
+        if (!activeUser) return [];
+        if (activeUser.loginRole === "QM") return all;
+        const sid = String(activeUser.supplierId || activeUser.staffId || "").toUpperCase();
+        return all.filter(r => String(r.supplierId || "").toUpperCase() === sid);
+      }
+
+      function refreshDashboard() {
+        const rows = visibleRecords();
+        document.getElementById("kpiScarCount").textContent = rows.filter(r => r.module === "8D / SCAR").length;
+        document.getElementById("kpiOqcCount").textContent = rows.filter(r => r.module === "OQC Report").length;
+        document.getElementById("kpiCocCount").textContent = rows.filter(r => r.module === "CoC / Cert").length;
+
+        const tbody = document.getElementById("submissionTableBody");
+        if (!rows.length) {
+          tbody.innerHTML = "<tr><td colspan='8' style='text-align:center;color:#64748b;'>No submissions recorded yet for this account.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = rows.map(r => {
+          const pillClass = r.status.startsWith("PASS") || r.status.startsWith("Submitted") || r.status.startsWith("Registered")
+            ? "pill-pass"
+            : r.status.startsWith("HOLD") ? "pill-hold" : "pill-open";
+          return `
+            <tr>
+              <td>${r.submittedAt.replace("T", " ").slice(0, 19)}</td>
+              <td><strong>${r.supplierId}</strong><br/><span style="color:#475569;">${r.supplierName}</span></td>
+              <td><strong>${r.module}</strong></td>
+              <td>${r.reference}</td>
+              <td>${r.summary}</td>
+              <td>${r.attachment || "-"}</td>
+              <td><span class="status-pill ${pillClass}">${r.status}</span></td>
+              <td><button type="button" class="btn btn-danger" data-del-id="${r.id}">Delete</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function addRecord(entry) {
+        const all = loadAllRecords();
+        all.unshift({
+          id: "SUB-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          submittedAt: new Date().toISOString(),
+          supplierId: activeUser.supplierId || activeUser.staffId,
+          supplierName: activeUser.displayName || activeUser.companyEn || activeUser.nameEn || "",
+          ...entry
+        });
+        saveAllRecords(all);
+        refreshDashboard();
+      }
+
+      // Tab switching
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-tab");
+          ["tabScar", "tabOqc", "tabCoc", "tabLog"].forEach(id => {
+            document.getElementById(id).classList.toggle("hidden", id !== target);
+          });
+        });
+      });
+
+      // Initialize session guard via sqm_panel_session.js
+      window.HYD_SQM_PANEL.init({
+        panelName: "Supplier Quality Portal 供應商品質平台",
+        onAuthenticated(user) {
+          const isSupplier = user.userType === "supplier" || user.loginRole === "Supplier";
+          const isQM = user.loginRole === "QM";
+          if (!isSupplier && !isQM) {
+            alert("Access restricted to Approved Suppliers and HYD Quality Manager.");
+            window.location.href = "index.html";
+            return;
+          }
+          activeUser = user;
+          const label = `${user.supplierId || user.staffId} — ${user.displayName || user.companyEn || user.nameEn}`;
+          document.getElementById("vendorProfileChip").textContent = isQM
+            ? `QM Oversight Mode: ${label} (Viewing All Suppliers)`
+            : `Approved Vendor: ${label}`;
+          document.getElementById("scarSupplierDisplay").value = label;
+          document.getElementById("oqcSupplierDisplay").value = label;
+          document.getElementById("cocSupplierDisplay").value = label;
+          refreshDashboard();
+        }
+      });
+
+      // 8D / SCAR Form
+      document.getElementById("scarForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!activeUser) return;
+        const f = document.getElementById("scarAttachment").files[0];
+        const scarNo = document.getElementById("scarNumber").value.trim();
+        const partNo = document.getElementById("scarPartNo").value.trim();
+        const d4 = document.getElementById("scarD4").value.trim();
+        addRecord({
+          module: "8D / SCAR",
+          reference: `${scarNo} (${partNo})`,
+          summary: `D3 Done: ${document.getElementById("scarContainmentDate").value} | Target D8: ${document.getElementById("scarTargetClose").value} | Root Cause: ${d4.slice(0, 90)}`,
+          attachment: f ? `${f.name} (${Math.ceil(f.size / 1024)} KB)` : "None",
+          status: "Submitted — Pending HYD SQE Review",
+          payload: {
+            scarNo,
+            partNo,
+            defectQty: document.getElementById("scarDefectQty").value.trim(),
+            containmentDate: document.getElementById("scarContainmentDate").value,
+            targetCloseDate: document.getElementById("scarTargetClose").value,
+            d3Containment: document.getElementById("scarD3").value.trim(),
+            d4RootCause: d4,
+            d5d6Corrective: document.getElementById("scarD5D6").value.trim(),
+            d7d8Prevention: document.getElementById("scarD7D8").value.trim(),
+            preparedBy: document.getElementById("scarPreparedBy").value.trim()
+          }
+        });
+        alert(`8D / SCAR Response (${scarNo}) recorded and queued for HYD SQE review.`);
+        e.target.reset();
+        const label = `${activeUser.supplierId || activeUser.staffId} — ${activeUser.displayName || activeUser.companyEn || activeUser.nameEn}`;
+        document.getElementById("scarSupplierDisplay").value = label;
+      });
+
+      // OQC Report Form
+      document.getElementById("oqcForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!activeUser) return;
+        const f = document.getElementById("oqcAttachment").files[0];
+        const poNo = document.getElementById("oqcPoNo").value.trim();
+        const partNo = document.getElementById("oqcPartNo").value.trim();
+        const lotNo = document.getElementById("oqcLotNo").value.trim();
+        const decision = document.getElementById("oqcDecision").value;
+        addRecord({
+          module: "OQC Report",
+          reference: `${poNo} / ${partNo} (${lotNo})`,
+          summary: `Lot Qty: ${document.getElementById("oqcLotQty").value} | Sample: ${document.getElementById("oqcSampleQty").value} | Defects: ${document.getElementById("oqcDefects").value}`,
+          attachment: f ? `${f.name} (${Math.ceil(f.size / 1024)} KB)` : "None",
+          status: decision,
+          payload: {
+            poNo,
+            partNo,
+            lotNo,
+            lotQty: Number(document.getElementById("oqcLotQty").value),
+            sampleQty: Number(document.getElementById("oqcSampleQty").value),
+            defects: document.getElementById("oqcDefects").value.trim(),
+            decision,
+            shipDate: document.getElementById("oqcShipDate").value,
+            notes: document.getElementById("oqcNotes").value.trim()
+          }
+        });
+        alert(`OQC Lot Report for ${poNo} (${lotNo}) submitted.`);
+        e.target.reset();
+        const label = `${activeUser.supplierId || activeUser.staffId} — ${activeUser.displayName || activeUser.companyEn || activeUser.nameEn}`;
+        document.getElementById("oqcSupplierDisplay").value = label;
+      });
+
+      // CoC Upload Form
+      document.getElementById("cocForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!activeUser) return;
+        const f = document.getElementById("cocFile").files[0];
+        const docType = document.getElementById("cocDocType").value;
+        const refNo = document.getElementById("cocRefNo").value.trim();
+        const partPo = document.getElementById("cocPartPo").value.trim();
+        addRecord({
+          module: "CoC / Cert",
+          reference: `${refNo} — ${partPo}`,
+          summary: `${docType}${document.getElementById("cocValidUntil").value ? " (Valid until " + document.getElementById("cocValidUntil").value + ")" : ""}`,
+          attachment: f ? `${f.name} (${Math.ceil(f.size / 1024)} KB)` : "None",
+          status: "Registered — Active Certificate",
+          payload: {
+            docType,
+            refNo,
+            partPo,
+            validUntil: document.getElementById("cocValidUntil").value,
+            remarks: document.getElementById("cocRemarks").value.trim()
+          }
+        });
+        alert(`Certificate ${refNo} registered successfully.`);
+        e.target.reset();
+        const label = `${activeUser.supplierId || activeUser.staffId} — ${activeUser.displayName || activeUser.companyEn || activeUser.nameEn}`;
+        document.getElementById("cocSupplierDisplay").value = label;
+      });
+
+      // Delete row
+      document.getElementById("submissionTableBody").addEventListener("click", (e) => {
+        const delId = e.target.getAttribute("data-del-id");
+        if (!delId) return;
+        if (!confirm("Delete this submission record?")) return;
+        const remaining = loadAllRecords().filter(r => r.id !== delId);
+        saveAllRecords(remaining);
+        refreshDashboard();
+      });
+
+      // Export JSON
+      document.getElementById("exportSubmissionsBtn").addEventListener("click", () => {
+        const rows = visibleRecords();
+        const sid = activeUser ? (activeUser.supplierId || activeUser.staffId) : "ALL";
+        const blob = new Blob(
+          [JSON.stringify({ exportedAt: new Date().toISOString(), account: sid, count: rows.length, submissions: rows }, null, 2)],
+          { type: "application/json" }
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `HYD_Supplier_Submissions_${sid}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = visibleRecords();
+        const sid = activeUser ? (activeUser.supplierId || activeUser.staffId) : "ALL";
+        const headers = ["ID", "Submitted_At", "Supplier_ID", "Supplier_Name", "Module", "Reference", "Summary", "Attachment", "Status"];
+        const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [headers.join(",")].concat(
+          rows.map(r => [r.id, r.submittedAt, r.supplierId, r.supplierName, r.module, r.reference, r.summary, r.attachment, r.status].map(esc).join(","))
+        );
+        const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `HYD_Supplier_Submissions_${sid}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

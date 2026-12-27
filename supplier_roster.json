@@ -1,0 +1,35 @@
+{
+  "updatedAt": "2026-12-27T13:40:00.000Z",
+  "suppliers": [
+    {
+      "supplierId": "SUP-001",
+      "companyEn": "Dongguan Precision Metal Ltd.",
+      "companyZh": "東莞精密五金有限公司",
+      "displayName": "Dongguan Precision Metal Ltd. 東莞精密五金有限公司",
+      "contactName": "Mr. Chen",
+      "region": "Dongguan / CN",
+      "status": "Active",
+      "targetUrl": "supplier_portal.html"
+    },
+    {
+      "supplierId": "SUP-002",
+      "companyEn": "Shenzhen Apex Electronics Co.",
+      "companyZh": "深圳頂峰電子有限公司",
+      "displayName": "Shenzhen Apex Electronics Co. 深圳頂峰電子有限公司",
+      "contactName": "Ms. Lin",
+      "region": "Shenzhen / CN",
+      "status": "Active",
+      "targetUrl": "supplier_portal.html"
+    },
+    {
+      "supplierId": "SUP-003",
+      "companyEn": "Huizhou Wing Tat Plastics Ltd.",
+      "companyZh": "惠州永達塑膠製品廠",
+      "displayName": "Huizhou Wing Tat Plastics Ltd. 惠州永達塑膠製品廠",
+      "contactName": "Mr. Wong",
+      "region": "Huizhou / CN",
+      "status": "Active",
+      "targetUrl": "supplier_portal.html"
+    }
+  ]
+}
