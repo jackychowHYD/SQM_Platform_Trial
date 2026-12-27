@@ -1,5 +1,6 @@
 {
-  "updatedAt": "2026-12-27T13:40:00.000Z",
+  "updatedAt": "2026-12-28 00:53 HKT",
+  "backupDir": "backups",
   "users": [
     {
       "staffId": "QM-001",
@@ -7,6 +8,7 @@
       "nameZh": "鄒先生",
       "displayName": "Jacky Chow 鄒先生",
       "role": "Quality_Manager",
+      "panelScope": "",
       "region": "HK / SZ / CN",
       "status": "Active",
       "loginRole": "QM"
@@ -17,6 +19,7 @@
       "nameZh": "周大明",
       "displayName": "Stephen Chow 周大明",
       "role": "Lead_Auditor",
+      "panelScope": "",
       "region": "HK / SZ / CN",
       "status": "Active",
       "loginRole": "Auditor"
@@ -27,6 +30,7 @@
       "nameZh": "張志明",
       "displayName": "Simon Cheung 張志明",
       "role": "Auditor",
+      "panelScope": "",
       "region": "SZ / CN",
       "status": "Active",
       "loginRole": "Auditor"
@@ -37,6 +41,7 @@
       "nameZh": "李强",
       "displayName": "Tom Li 李强",
       "role": "On-site_Inspector",
+      "panelScope": "",
       "region": "SZ / CN",
       "status": "Active",
       "loginRole": "Auditor"
@@ -47,6 +52,7 @@
       "nameZh": "陳美儀",
       "displayName": "May Chan 陳美儀",
       "role": "IQC_Leader",
+      "panelScope": "",
       "region": "HK / SZ",
       "status": "Active",
       "loginRole": "Inspector"
@@ -57,6 +63,7 @@
       "nameZh": "何小珍",
       "displayName": "Amy Ho 何小珍",
       "role": "IQC_Inspector",
+      "panelScope": "",
       "region": "HK / SZ",
       "status": "Active",
       "loginRole": "Inspector"
@@ -67,6 +74,7 @@
       "nameZh": "鄭田",
       "displayName": "John Cheng 鄭田",
       "role": "IQC_Inspector",
+      "panelScope": "",
       "region": "SZ / CN",
       "status": "Active",
       "loginRole": "Inspector"
@@ -77,6 +85,7 @@
       "nameZh": "黃家豪",
       "displayName": "Kelvin Wong 黃家豪",
       "role": "IQC_Inspector",
+      "panelScope": "",
       "region": "HK / SZ",
       "status": "Active",
       "loginRole": "Inspector"
@@ -87,41 +96,21 @@
       "nameZh": "梁志偉",
       "displayName": "Paul Leung 梁志偉",
       "role": "On-site_Inspector",
+      "panelScope": "",
       "region": "HK / SZ / CN",
       "status": "Active",
       "loginRole": "Auditor"
-    }
-  ],
-  "suppliers": [
-    {
-      "supplierId": "SUP-001",
-      "companyEn": "Dongguan Precision Metal Ltd.",
-      "companyZh": "東莞精密五金有限公司",
-      "displayName": "Dongguan Precision Metal Ltd. 東莞精密五金有限公司",
-      "contactName": "Mr. Chen",
-      "region": "Dongguan / CN",
-      "status": "Active",
-      "targetUrl": "supplier_portal.html"
     },
     {
-      "supplierId": "SUP-002",
-      "companyEn": "Shenzhen Apex Electronics Co.",
-      "companyZh": "深圳頂峰電子有限公司",
-      "displayName": "Shenzhen Apex Electronics Co. 深圳頂峰電子有限公司",
-      "contactName": "Ms. Lin",
-      "region": "Shenzhen / CN",
+      "staffId": "HYD Company © All Rights Reserved | Do not delete inactive staff rows—change Status to 'Inactive' to preserve historical audit/IQC records.",
+      "nameEn": "",
+      "nameZh": "",
+      "displayName": "",
+      "role": "",
+      "panelScope": "",
+      "region": "",
       "status": "Active",
-      "targetUrl": "supplier_portal.html"
-    },
-    {
-      "supplierId": "SUP-003",
-      "companyEn": "Huizhou Wing Tat Plastics Ltd.",
-      "companyZh": "惠州永達塑膠製品廠",
-      "displayName": "Huizhou Wing Tat Plastics Ltd. 惠州永達塑膠製品廠",
-      "contactName": "Mr. Wong",
-      "region": "Huizhou / CN",
-      "status": "Active",
-      "targetUrl": "supplier_portal.html"
+      "loginRole": "Viewer"
     }
   ]
 }
