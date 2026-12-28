@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYD Manufacturing Company — QM User Access &amp; Audit Log</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #1e3a8a;
+      --teal: #0f766e;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #be123c;
+      --success: #15803d;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", "標楷體", "DFKai-SB", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: linear-gradient(120deg, var(--navy), var(--blue));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px solid #38bdf8;
+    }
+    .brand-title { font-size: 21px; font-weight: bold; }
+    .brand-sub { font-size: 13px; color: #dbeafe; margin-top: 2px; }
+    .wrap { max-width: 1240px; margin: 24px auto; padding: 0 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi.ok { border-left-color: var(--success); }
+    .kpi.warn { border-left-color: var(--warn); }
+    .kpi.bad { border-left-color: var(--danger); }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: bold; }
+    .kpi-num { font-size: 22px; font-weight: bold; margin-top: 4px; color: var(--navy); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+    .filter-box { display: flex; flex-direction: column; min-width: 165px; flex: 1; }
+    .filter-box label { font-size: 12.5px; font-weight: bold; margin-bottom: 4px; color: var(--navy); }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    button, a.btn-link {
+      padding: 9px 15px;
+      border-radius: 6px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-print { background: var(--blue); color: #fff; }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #e2e8f0; color: var(--navy); white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .ev-LOGIN_SUCCESS { background: #dcfce7; color: #166534; }
+    .ev-LOGIN_FAILED { background: #ffe4e6; color: #9f1239; }
+    .ev-LOGOUT { background: #e0f2fe; color: #075985; }
+    .ev-SESSION_EXIT { background: #fef3c7; color: #92400e; }
+    .ev-LOG_CLEARED { background: #f1f5f9; color: #334155; }
+    .print-header { display: none; }
+    .footer-note { text-align: center; font-size: 12.5px; color: var(--muted); margin: 22px 0; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print, #sqmPanelLogoutBtn { display: none !important; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-header {
+        display: block;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      table { font-size: 11px; }
+      th, td { padding: 5px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div>
+      <div class="brand-title">HYD Manufacturing Company — SQM User Access Log</div>
+      <div class="brand-sub">Quality Manager Security &amp; Audit Trail 品質經理登入/登出稽核紀錄 (ISO 9001:2026 / ISO 27001)</div>
+    </div>
+    <div>
+      <a href="index.html" class="btn-link btn-secondary">← Back to Portal Home 返回首頁</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="print-header">
+      <h2 style="margin:0;">HYD Manufacturing Company — SQM Portal User Access Log</h2>
+      <div id="printMeta" style="font-size:12px;color:#334155;margin-top:4px;"></div>
+    </div>
+
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Logged Events 總紀錄數</div>
+          <div class="kpi-num" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi ok">
+          <div class="kpi-label">Successful Logins 成功登入</div>
+          <div class="kpi-num" id="kpiSuccess">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Logouts / Exits 登出及離開</div>
+          <div class="kpi-num" id="kpiLogout">0</div>
+        </div>
+        <div class="kpi bad">
+          <div class="kpi-label">Failed Attempts 登入失敗</div>
+          <div class="kpi-num" id="kpiFailed">0</div>
+        </div>
+      </div>
+
+      <div class="btn-row no-print">
+        <button type="button" class="btn-excel" id="exportXlsxBtn">Export Excel (.xlsx) 匯出 Excel</button>
+        <button type="button" class="btn-print" id="printLogBtn">Print Report 列印報表</button>
+        <button type="button" class="btn-secondary" id="refreshLogBtn">Refresh 刷新</button>
+        <button type="button" class="btn-danger" id="clearLogBtn">Clear Log (QM Only) 清除紀錄</button>
+      </div>
+
+      <div class="toolbar no-print">
+        <div class="filter-box">
+          <label for="filterEvent">Event Type 事件類型</label>
+          <select id="filterEvent">
+            <option value="">All Events 全部事件</option>
+            <option value="LOGIN_SUCCESS">LOGIN_SUCCESS 登入成功</option>
+            <option value="LOGOUT">LOGOUT 主動登出</option>
+            <option value="SESSION_EXIT">SESSION_EXIT 關閉分頁離開</option>
+            <option value="LOGIN_FAILED">LOGIN_FAILED 登入失敗</option>
+            <option value="LOG_CLEARED">LOG_CLEARED 清除紀錄</option>
+          </select>
+        </div>
+        <div class="filter-box">
+          <label for="filterUserType">User Type 帳號類別</label>
+          <select id="filterUserType">
+            <option value="">All Types 全部</option>
+            <option value="staff">Internal Staff 內部員工</option>
+            <option value="supplier">Supplier Partner 供應商</option>
+          </select>
+        </div>
+        <div class="filter-box">
+          <label for="filterUser">User ID / Name 編號或姓名</label>
+          <input id="filterUser" type="text" placeholder="e.g. QM-001, PER-004, SUP-001..." />
+        </div>
+        <div class="filter-box">
+          <label for="filterFrom">From Date 開始日期</label>
+          <input id="filterFrom" type="date" />
+        </div>
+        <div class="filter-box">
+          <label for="filterTo">To Date 結束日期</label>
+          <input id="filterTo" type="date" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Log ID</th>
+              <th>Local Timestamp 本地時間</th>
+              <th>Event 事件</th>
+              <th>Type 類別</th>
+              <th>User / Supplier ID</th>
+              <th>Display Name 名稱</th>
+              <th>Role 角色</th>
+              <th>Page 頁面</th>
+              <th>Detail / Reason 備註</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">HYD Company © All Rights Reserved — QM User Access Audit Log</div>
+  </main>
+
+  <script src="sqm_panel_session.js"></script>
+  <script>
+    (function () {
+      const api = window.HYD_SQM_SESSION;
+      const user = api ? api.getSession() : null;
+
+      if (!user || user.loginRole !== "QM") {
+        if (api && api.renderLockedOverlay) {
+          api.renderLockedOverlay("QM User Access Log (Quality Manager Only 品質經理專用)");
+        }
+        return;
+      }
+
+      api.mountLogoutBar(user, { panelName: "QM User Access Log 登入登出紀錄" });
+
+      const filterEvent = document.getElementById("filterEvent");
+      const filterUserType = document.getElementById("filterUserType");
+      const filterUser = document.getElementById("filterUser");
+      const filterFrom = document.getElementById("filterFrom");
+      const filterTo = document.getElementById("filterTo");
+      const tbody = document.getElementById("logTableBody");
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getFilteredLogs() {
+        const all = (api.getLogs ? api.getLogs() : []).slice().reverse();
+        const ev = filterEvent.value;
+        const ut = filterUserType.value;
+        const q = filterUser.value.trim().toLowerCase();
+        const from = filterFrom.value;
+        const to = filterTo.value;
+
+        return all.filter((r) => {
+          if (ev && r.eventType !== ev) return false;
+          if (ut && r.userType !== ut) return false;
+          if (q) {
+            const hay = `${r.userId || ""} ${r.displayName || ""} ${r.role || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          const day = String(r.timestampLocal || "").slice(0, 10);
+          if (from && day < from) return false;
+          if (to && day > to) return false;
+          return true;
+        });
+      }
+
+      function render() {
+        const all = api.getLogs ? api.getLogs() : [];
+        document.getElementById("kpiTotal").textContent = all.length;
+        document.getElementById("kpiSuccess").textContent = all.filter((x) => x.eventType === "LOGIN_SUCCESS").length;
+        document.getElementById("kpiLogout").textContent = all.filter((x) => x.eventType === "LOGOUT" || x.eventType === "SESSION_EXIT").length;
+        document.getElementById("kpiFailed").textContent = all.filter((x) => x.eventType === "LOGIN_FAILED").length;
+
+        const rows = getFilteredLogs();
+        if (!rows.length) {
+          tbody.innerHTML = "<tr><td colspan='10' style='text-align:center;color:#64748b;padding:18px;'>No user log entries match the current filter. 暫無符合條件的登入/登出紀錄。</td></tr>";
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, idx) => {
+          const evClass = "ev-" + esc(r.eventType);
+          return `<tr>
+            <td>${idx + 1}</td>
+            <td style="font-family:monospace;font-size:12px;">${esc(r.id)}</td>
+            <td style="white-space:nowrap;">${esc(r.timestampLocal)}</td>
+            <td><span class="badge ${evClass}">${esc(r.eventType)}</span></td>
+            <td>${esc(r.userType)}</td>
+            <td><strong>${esc(r.userId)}</strong></td>
+            <td>${esc(r.displayName)}</td>
+            <td>${esc(r.role)}</td>
+            <td>${esc(r.page)}</td>
+            <td>${esc(r.reason)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function exportExcel() {
+        const rows = getFilteredLogs().slice().reverse();
+        const pad = (n) => String(n).padStart(2, "0");
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+
+        if (typeof XLSX === "undefined") {
+          if (api.exportLogsCsv) api.exportLogsCsv(`HYD_SQM_User_Access_Log_${stamp}.csv`);
+          return;
+        }
+
+        const sheetData = rows.map((r, i) => ({
+          "No.": i + 1,
+          "Log ID": r.id || "",
+          "Local Timestamp": r.timestampLocal || "",
+          "UTC Timestamp": r.timestampIso || "",
+          "Event Type": r.eventType || "",
+          "User Type": r.userType || "",
+          "User / Supplier ID": r.userId || "",
+          "Display Name": r.displayName || "",
+          "Role": r.role || "",
+          "Page": r.page || "",
+          "Reason / Detail": r.reason || ""
+        }));
+
+        const summaryData = [
+          { "Metric": "Company", "Value": "HYD Manufacturing Company" },
+          { "Metric": "Report", "Value": "SQM Portal User Access Log" },
+          { "Metric": "Exported By", "Value": `${user.staffId} - ${user.displayName}` },
+          { "Metric": "Exported At", "Value": d.toLocaleString() },
+          { "Metric": "Filtered Records", "Value": rows.length },
+          { "Metric": "Total Stored Records", "Value": (api.getLogs ? api.getLogs().length : rows.length) },
+          { "Metric": "Successful Logins", "Value": rows.filter((x) => x.eventType === "LOGIN_SUCCESS").length },
+          { "Metric": "Logouts & Session Exits", "Value": rows.filter((x) => x.eventType === "LOGOUT" || x.eventType === "SESSION_EXIT").length },
+          { "Metric": "Failed Login Attempts", "Value": rows.filter((x) => x.eventType === "LOGIN_FAILED").length }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        const wsLog = XLSX.utils.json_to_sheet(sheetData);
+        wsLog["!cols"] = [
+          { wch: 6 }, { wch: 22 }, { wch: 20 }, { wch: 25 }, { wch: 16 },
+          { wch: 12 }, { wch: 18 }, { wch: 32 }, { wch: 18 }, { wch: 26 }, { wch: 26 }
+        ];
+        const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+        wsSummary["!cols"] = [{ wch: 26 }, { wch: 42 }];
+
+        XLSX.utils.book_append_sheet(wb, wsLog, "User_Access_Log");
+        XLSX.utils.book_append_sheet(wb, wsSummary, "Audit_Summary");
+        XLSX.writeFile(wb, `HYD_SQM_User_Access_Log_${stamp}.xlsx`);
+      }
+
+      document.getElementById("exportXlsxBtn").addEventListener("click", exportExcel);
+      document.getElementById("printLogBtn").addEventListener("click", () => {
+        document.getElementById("printMeta").textContent =
+          `Printed by: ${user.staffId} (${user.displayName}) | Printed at: ${new Date().toLocaleString()} | Records shown: ${getFilteredLogs().length}`;
+        window.print();
+      });
+      document.getElementById("refreshLogBtn").addEventListener("click", render);
+      document.getElementById("clearLogBtn").addEventListener("click", () => {
+        if (api.clearLogs && api.clearLogs()) render();
+      });
+
+      [filterEvent, filterUserType, filterUser, filterFrom, filterTo].forEach((el) => {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

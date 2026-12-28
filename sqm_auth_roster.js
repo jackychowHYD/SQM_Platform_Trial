@@ -92,6 +92,12 @@
   let editingOriginalId = null;
   let editingSupplierOriginalId = null;
 
+  function logAuthEvent(eventType, user = null, extra = {}) {
+    if (window.HYD_SQM_SESSION && typeof window.HYD_SQM_SESSION.recordEvent === "function") {
+      window.HYD_SQM_SESSION.recordEvent(eventType, user, extra);
+    }
+  }
+
   function pick(obj, keys, fallback = "") {
     if (!obj || typeof obj !== "object") return fallback;
     for (const k of keys) {
@@ -280,7 +286,8 @@
         (panel === "iqc" && canIqc) ||
         (panel === "audit" && canAudit) ||
         (panel === "prod" && canProd) ||
-        (panel === "supplier" && canSupplierPortal);
+        (panel === "supplier" && canSupplierPortal) ||
+        (panel === "userlog" && isQM);
       el.style.opacity = allowed ? "1" : "0.45";
       el.style.pointerEvents = allowed ? "auto" : "none";
       el.setAttribute("aria-disabled", String(!allowed));
@@ -386,10 +393,12 @@
         const entered = String(passEl?.value || "").trim();
         if (!user) return;
         if (normalizeStatus(user.status) !== "Active") {
+          logAuthEvent("LOGIN_FAILED", user, { reason: "inactive_staff_account" });
           if (errorEl) errorEl.textContent = "Account is Inactive. Contact Quality Manager.";
           return;
         }
         if (!entered || entered !== user.password) {
+          logAuthEvent("LOGIN_FAILED", user, { reason: "invalid_staff_password" });
           if (errorEl) errorEl.textContent = "Invalid password. Please re-enter your staff password.";
           passEl?.focus();
           return;
@@ -399,6 +408,7 @@
         const safeUser = { ...user };
         delete safeUser.password;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...safeUser, loggedInAt: new Date().toISOString() }));
+        logAuthEvent("LOGIN_SUCCESS", safeUser, { reason: "staff_login" });
         if (sessionBadge) sessionBadge.textContent = `${safeUser.staffId} · ${safeUser.displayName} [${safeUser.loginRole}]`;
         applyPanelGates(safeUser);
 
@@ -415,15 +425,18 @@
         const entered = String(supPassEl?.value || "").trim();
 
         if (!supplier) {
+          logAuthEvent("LOGIN_FAILED", null, { userType: "supplier", userId: chosenId || "UNKNOWN", role: "Supplier", reason: "supplier_code_not_found" });
           if (supErrorEl) supErrorEl.textContent = "Supplier Code not found. Select a vendor or enter a valid Supplier ID (e.g. SUP-001).";
           (supCodeEl || supSelectEl)?.focus();
           return;
         }
         if (normalizeStatus(supplier.status) !== "Active") {
+          logAuthEvent("LOGIN_FAILED", supplier, { reason: "inactive_supplier_account" });
           if (supErrorEl) supErrorEl.textContent = "Supplier portal access is Inactive. Contact HYD SQE / Quality Manager.";
           return;
         }
         if (!entered || entered !== supplier.password) {
+          logAuthEvent("LOGIN_FAILED", supplier, { reason: "invalid_supplier_password" });
           if (supErrorEl) supErrorEl.textContent = "Invalid supplier password. Please re-enter your vendor passcode.";
           supPassEl?.focus();
           return;
@@ -433,6 +446,7 @@
         const safeSup = { ...supplier };
         delete safeSup.password;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...safeSup, loggedInAt: new Date().toISOString() }));
+        logAuthEvent("LOGIN_SUCCESS", safeSup, { reason: "supplier_login" });
         if (sessionBadge) sessionBadge.textContent = `${safeSup.supplierId} · ${safeSup.displayName} [Supplier]`;
         applyPanelGates(safeSup);
 
@@ -464,6 +478,10 @@
       });
 
       const resetAll = () => {
+        try {
+          const prev = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+          if (prev && prev.staffId) logAuthEvent("LOGOUT", prev, { reason: "index_reset_or_logout" });
+        } catch (_) {}
         sessionStorage.removeItem(SESSION_KEY);
         if (passEl) passEl.value = "";
         if (supPassEl) supPassEl.value = "";
