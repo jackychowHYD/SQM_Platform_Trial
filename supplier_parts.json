@@ -1,0 +1,134 @@
+{
+  "updatedAt": "2026-12-28T10:15:00.000Z",
+  "supplierParts": {
+    "SUP-001": [
+      {
+        "partNo": "HYD-M8821",
+        "partNameEn": "CNC Aluminum Housing",
+        "partNameZh": "CNC 鋁合金外殼",
+        "rev": "Rev.C",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-M8845",
+        "partNameEn": "Stamped Steel Bracket",
+        "partNameZh": "沖壓鋼支架",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-M8902",
+        "partNameEn": "Anodized Heat Sink",
+        "partNameZh": "陽極散熱片",
+        "rev": "Rev.B",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-M8930",
+        "partNameEn": "Stainless Steel Shaft & Fastener Set",
+        "partNameZh": "不鏽鋼轉軸及緊固件",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      }
+    ],
+    "SUP-002": [
+      {
+        "partNo": "HYD-EC101",
+        "partNameEn": "SMD Chip Resistor (0603 / 0805)",
+        "partNameZh": "貼片電阻",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-EC204",
+        "partNameEn": "MLCC Ceramic & Electrolytic Capacitor",
+        "partNameZh": "貼片陶瓷及電解電容",
+        "rev": "Rev.B",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-EC308",
+        "partNameEn": "Schottky & Zener Diode",
+        "partNameZh": "肖特基及穩壓二極管",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-EC412",
+        "partNameEn": "Power MOSFET & Voltage Regulator IC",
+        "partNameZh": "功率場效應管及穩壓IC",
+        "rev": "Rev.C",
+        "uom": "pcs"
+      }
+    ],
+    "SUP-003": [
+      {
+        "partNo": "HYD-PCB101",
+        "partNameEn": "Single-Sided FR-4 PCB",
+        "partNameZh": "單面FR-4線路板",
+        "rev": "Rev.B",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-PCB202",
+        "partNameEn": "Double-Sided PTH PCB (HASL / ENIG)",
+        "partNameZh": "雙面沉金/噴錫線路板",
+        "rev": "Rev.D",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-PCB215",
+        "partNameEn": "Double-Sided Aluminum Base LED PCB",
+        "partNameZh": "雙面鋁基板線路板",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      }
+    ],
+    "SUP-004": [
+      {
+        "partNo": "HYD-EM105",
+        "partNameEn": "High-Frequency Switching Transformer",
+        "partNameZh": "高頻開關變壓器",
+        "rev": "Rev.C",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-EM210",
+        "partNameEn": "Toroidal Choke Coil",
+        "partNameZh": "環形扼流線圈",
+        "rev": "Rev.B",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-EM318",
+        "partNameEn": "Shielded Power Inductor",
+        "partNameZh": "屏蔽功率電感",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      }
+    ],
+    "SUP-005": [
+      {
+        "partNo": "HYD-PK101",
+        "partNameEn": "Color Printed Retail Display Box",
+        "partNameZh": "彩印展示彩盒",
+        "rev": "Rev.B",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-PK204",
+        "partNameEn": "Thermoformed PET Blister Box / Tray",
+        "partNameZh": "吸塑泡殼包裝盒",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      },
+      {
+        "partNo": "HYD-PK309",
+        "partNameEn": "Corrugated Master Carton & Insert",
+        "partNameZh": "瓦楞外箱及內襯",
+        "rev": "Rev.A",
+        "uom": "pcs"
+      }
+    ]
+  }
+}

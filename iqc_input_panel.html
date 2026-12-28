@@ -125,6 +125,7 @@
       color: #0f172a;
       background: #ffffff;
     }
+    .hidden { display: none !important; }
     .form-control:focus {
       outline: none;
       border-color: #2563eb;
@@ -405,11 +406,11 @@
             <div class="form-group">
               <label class="form-label" for="inpSupplier">Supplier ID &amp; Name 供應商編號與名稱 *</label>
               <select id="inpSupplier" class="form-control" required onchange="onSupplierChange()">
-                <option value="SUP-001">SUP-001 — Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司</option>
-                <option value="SUP-002">SUP-002 — Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司</option>
-                <option value="SUP-003">SUP-003 — Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司</option>
-                <option value="SUP-004">SUP-004 — Suzhou OptoTech Components 蘇州光電元件科技</option>
-                <option value="SUP-005">SUP-005 — Huizhou EverBright Packaging 惠州永輝包裝材料廠</option>
+                <option value="SUP-001">SUP-001 — Dongguan Precision Metal Ltd. (Metal Parts) 東莞精密五金有限公司（五金件）</option>
+                <option value="SUP-002">SUP-002 — Shenzhen Apex Electronics Co. (Electronics Components) 深圳頂峰電子有限公司（電子元器件）</option>
+                <option value="SUP-003">SUP-003 — Huizhou Wing Tat PCB Co. (Single/Double Sided PCB) 惠州永達線路板有限公司（單/雙面PCB）</option>
+                <option value="SUP-004">SUP-004 — Zhongshan Huali Magnetics Ltd. (Electro-Mechanics: Transformer, Coil, Inductor) 中山華力磁電有限公司（機電元件）</option>
+                <option value="SUP-005">SUP-005 — Shenzhen Everpack Printing &amp; Blister Ltd. (Packaging: Display &amp; Blister Box) 深圳永佳彩印吸塑包裝有限公司（包裝材料）</option>
               </select>
             </div>
 
@@ -430,8 +431,16 @@
                 <input type="text" id="inpQcrNo" class="form-control" required placeholder="QCR-2026-1015" />
               </div>
               <div>
-                <label class="form-label" for="inpPartNo">Part Number 料號 *</label>
-                <input type="text" id="inpPartNo" class="form-control" required placeholder="PRT-108" />
+                <label class="form-label" for="inpPartSelect">Part Number 料號 (Select or Manual Entry 選擇或手動輸入) *</label>
+                <select id="inpPartSelect" class="form-control" onchange="onPartSelectChange()"></select>
+                <div id="inpPartCustomWrap" class="hidden" style="margin-top:6px;">
+                  <input type="text" id="inpPartNo" class="form-control" placeholder="Enter new Part No. e.g. HYD-M9999 手動輸入新料號" />
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:#334155;cursor:pointer;">
+                    <input type="checkbox" id="chkSavePartCatalog" />
+                    Save to this supplier's catalog 加入此供應商料號清單
+                  </label>
+                </div>
+                <div id="inpPartHint" style="font-size:11px;color:#475569;margin-top:3px;"></div>
               </div>
               <div>
                 <label class="form-label" for="inpPoNo">PO / Batch No. 採購單與批號 *</label>
@@ -570,13 +579,13 @@
         </div>
 
         <div class="filter-bar">
-          <select id="filterSupplier" class="form-control" style="max-width:250px;" onchange="renderRecordsTable()">
+          <select id="filterSupplier" class="form-control" style="max-width:270px;" onchange="renderRecordsTable()">
             <option value="ALL">All Suppliers 全部供應商工作表</option>
-            <option value="SUP-001">SUP-001 — Shenzhen Precision Metal</option>
-            <option value="SUP-002">SUP-002 — Dongguan Apex Electronics</option>
-            <option value="SUP-003">SUP-003 — Ningbo SinoPlast Molding</option>
-            <option value="SUP-004">SUP-004 — Suzhou OptoTech Components</option>
-            <option value="SUP-005">SUP-005 — Huizhou EverBright Packaging</option>
+            <option value="SUP-001">SUP-001 — Metal Parts 五金件</option>
+            <option value="SUP-002">SUP-002 — Electronics Component 電子元器件</option>
+            <option value="SUP-003">SUP-003 — PCB (Single/Double Side) 線路板</option>
+            <option value="SUP-004">SUP-004 — Electro-mechanics Part 機電元件</option>
+            <option value="SUP-005">SUP-005 — Packaging Parts 包裝材料</option>
           </select>
           <select id="filterVerdict" class="form-control" style="max-width:165px;" onchange="renderRecordsTable()">
             <option value="ALL">All Verdicts 全部判定</option>
@@ -614,8 +623,9 @@
     <div>Cutoff: 17:30 HKT · GitHub Auto-Sync: 18:00 HKT</div>
   </footer>
 
+  <script src="sqm_supplier_parts.js"></script>
   <script>
-    const STORAGE_KEY = "hyd_iqc_panel_records_v2";
+    const STORAGE_KEY = "hyd_iqc_panel_records_v3";
 
     // =========================================================================
     // ISO 2859-1 / ANSI Z1.4 NORMAL INSPECTION LEVEL II LOOKUP TABLES
@@ -716,20 +726,50 @@
     }
 
     const SUPPLIERS = [
-      { id: "SUP-001", name: "Shenzhen Precision Metal Co., Ltd. 深圳精密五金有限公司", commodity: "CNC & Stamping 五金沖壓", defaultPart: "PRT-108" },
-      { id: "SUP-002", name: "Dongguan Apex Electronics Ltd. 東莞頂尖電子有限公司", commodity: "PCBA & Harness 電路板組裝", defaultPart: "PCB-402" },
-      { id: "SUP-003", name: "Ningbo SinoPlast Molding Corp. 寧波華塑射出成型公司", commodity: "Injection Molding 精密射出", defaultPart: "HSG-210" },
-      { id: "SUP-004", name: "Suzhou OptoTech Components 蘇州光電元件科技", commodity: "Optical & Sensors 光學感測", defaultPart: "SNS-901" },
-      { id: "SUP-005", name: "Huizhou EverBright Packaging 惠州永輝包裝材料廠", commodity: "Cartons & Labels 包材標籤", defaultPart: "BOX-019" }
+      { id: "SUP-001", name: "Dongguan Precision Metal Ltd. (Metal Parts) 東莞精密五金有限公司（五金件）", commodity: "Metal Parts 五金件", defaultPart: "HYD-M8821" },
+      { id: "SUP-002", name: "Shenzhen Apex Electronics Co. (Electronics Components) 深圳頂峰電子有限公司（電子元器件）", commodity: "Electronics Component (Resistor, Capacitor, Diode...) 電子元器件", defaultPart: "HYD-EC101" },
+      { id: "SUP-003", name: "Huizhou Wing Tat PCB Co. (Single/Double Sided PCB) 惠州永達線路板有限公司（單/雙面PCB）", commodity: "PCB (Single Side, Double Side) 單/雙面線路板", defaultPart: "HYD-PCB202" },
+      { id: "SUP-004", name: "Zhongshan Huali Magnetics Ltd. (Electro-Mechanics) 中山華力磁電有限公司（機電元件）", commodity: "Electro-mechanics Part (Transformer, Coil, Inductor) 機電元件", defaultPart: "HYD-EM105" },
+      { id: "SUP-005", name: "Shenzhen Everpack Printing & Blister Ltd. (Packaging) 深圳永佳彩印吸塑包裝有限公司（包裝材料）", commodity: "Packaging Parts (Display Box, Blister Box) 包裝材料", defaultPart: "HYD-PK101" }
     ];
 
+    const FALLBACK_SUPPLIER_PARTS = {
+      "SUP-001": [
+        { partNo: "HYD-M8821", partNameEn: "CNC Aluminum Housing", partNameZh: "CNC 鋁合金外殼", rev: "Rev.C" },
+        { partNo: "HYD-M8845", partNameEn: "Stamped Steel Bracket", partNameZh: "沖壓鋼支架", rev: "Rev.A" },
+        { partNo: "HYD-M8902", partNameEn: "Anodized Heat Sink", partNameZh: "陽極散熱片", rev: "Rev.B" },
+        { partNo: "HYD-M8930", partNameEn: "Stainless Steel Shaft & Fastener Set", partNameZh: "不鏽鋼轉軸及緊固件", rev: "Rev.A" }
+      ],
+      "SUP-002": [
+        { partNo: "HYD-EC101", partNameEn: "SMD Chip Resistor (0603 / 0805)", partNameZh: "貼片電阻", rev: "Rev.A" },
+        { partNo: "HYD-EC204", partNameEn: "MLCC Ceramic & Electrolytic Capacitor", partNameZh: "貼片陶瓷及電解電容", rev: "Rev.B" },
+        { partNo: "HYD-EC308", partNameEn: "Schottky & Zener Diode", partNameZh: "肖特基及穩壓二極管", rev: "Rev.A" },
+        { partNo: "HYD-EC412", partNameEn: "Power MOSFET & Voltage Regulator IC", partNameZh: "功率場效應管及穩壓IC", rev: "Rev.C" }
+      ],
+      "SUP-003": [
+        { partNo: "HYD-PCB101", partNameEn: "Single-Sided FR-4 PCB", partNameZh: "單面FR-4線路板", rev: "Rev.B" },
+        { partNo: "HYD-PCB202", partNameEn: "Double-Sided PTH PCB (HASL / ENIG)", partNameZh: "雙面沉金/噴錫線路板", rev: "Rev.D" },
+        { partNo: "HYD-PCB215", partNameEn: "Double-Sided Aluminum Base LED PCB", partNameZh: "雙面鋁基板線路板", rev: "Rev.A" }
+      ],
+      "SUP-004": [
+        { partNo: "HYD-EM105", partNameEn: "High-Frequency Switching Transformer", partNameZh: "高頻開關變壓器", rev: "Rev.C" },
+        { partNo: "HYD-EM210", partNameEn: "Toroidal Choke Coil", partNameZh: "環形扼流線圈", rev: "Rev.B" },
+        { partNo: "HYD-EM318", partNameEn: "Shielded Power Inductor", partNameZh: "屏蔽功率電感", rev: "Rev.A" }
+      ],
+      "SUP-005": [
+        { partNo: "HYD-PK101", partNameEn: "Color Printed Retail Display Box", partNameZh: "彩印展示彩盒", rev: "Rev.B" },
+        { partNo: "HYD-PK204", partNameEn: "Thermoformed PET Blister Box / Tray", partNameZh: "吸塑泡殼包裝盒", rev: "Rev.A" },
+        { partNo: "HYD-PK309", partNameEn: "Corrugated Master Carton & Insert", partNameZh: "瓦楞外箱及內襯", rev: "Rev.A" }
+      ]
+    };
+
     const BASELINE_RECORDS = [
-      { uid: "REC-1", supplier: "SUP-001", date: "2026-12-10", time: "09:30", qcrNo: "QCR-2026-1001", partNo: "PRT-108", poNo: "PO-88101", lotQty: 500, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 0, defectQty: 0, critAc: 0, majAc: 1, minAc: 3, category: "None 無異常", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "Lot #20261210-A; Full CMM dimension check OK 三次元全尺寸檢驗合格" },
-      { uid: "REC-2", supplier: "SUP-001", date: "2026-12-24", time: "14:15", qcrNo: "QCR-2026-1007", partNo: "PRT-108", poNo: "PO-88194", lotQty: 600, sampleSize: 80, codeLetter: "J", critDef: 0, majDef: 4, minDef: 14, defectQty: 18, critAc: 0, majAc: 1, minAc: 5, category: "Dimensional 尺寸超差", verdict: "Fail", scarRef: "SCAR-004 / RTV-204", inspector: "Kelvin Wong", notes: "CNC chamfer depth out of tolerance (Maj 4 > Ac 1, Min 14 > Ac 5) 倒角深度超差" },
-      { uid: "REC-3", supplier: "SUP-002", date: "2026-12-14", time: "10:40", qcrNo: "QCR-2026-1011", partNo: "PCB-402", poNo: "PO-88120", lotQty: 450, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 1, defectQty: 1, critAc: 0, majAc: 1, minAc: 3, category: "Cosmetic 外觀缺陷", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "1 minor silkscreen smudge within AQL 2.5% (Min 1 <= Ac 3) 輕微絲印瑕疵在允收範圍內" },
-      { uid: "REC-4", supplier: "SUP-003", date: "2026-12-15", time: "11:05", qcrNo: "QCR-2026-1003", partNo: "HSG-210", poNo: "PO-88135", lotQty: 1000, sampleSize: 80, codeLetter: "J", critDef: 0, majDef: 12, minDef: 36, defectQty: 48, critAc: 0, majAc: 1, minAc: 5, category: "Dimensional 尺寸超差", verdict: "Fail", scarRef: "SCAR-002 / RTV-202", inspector: "Kelvin Wong", notes: "Warpage > 0.35mm on mounting boss (Maj 12 > Ac 1) 安裝柱翹曲超差" },
-      { uid: "REC-5", supplier: "SUP-004", date: "2026-12-20", time: "15:20", qcrNo: "QCR-2026-1005", partNo: "SNS-901", poNo: "PO-88160", lotQty: 400, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 0, defectQty: 0, critAc: 0, majAc: 1, minAc: 3, category: "None 無異常", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "Batch #OPT-882; CoA & RoHS verified 材質證明與環保規範合格" },
-      { uid: "REC-6", supplier: "SUP-005", date: "2026-12-22", time: "16:10", qcrNo: "QCR-2026-1006", partNo: "BOX-019", poNo: "PO-88178", lotQty: 2000, sampleSize: 125, codeLetter: "K", critDef: 0, majDef: 0, minDef: 12, defectQty: 12, critAc: 0, majAc: 2, minAc: 7, category: "Packaging 包裝標籤", verdict: "Fail", scarRef: "SCAR-003 / RTV-203", inspector: "Kelvin Wong", notes: "Barcode smudging on outer carton labels (Min 12 > Ac 7) 外箱條碼印刷模糊" }
+      { uid: "REC-1", supplier: "SUP-001", date: "2026-12-10", time: "09:30", qcrNo: "QCR-2026-1001", partNo: "HYD-M8821", poNo: "PO-88101", lotQty: 500, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 0, defectQty: 0, critAc: 0, majAc: 1, minAc: 3, category: "None 無異常", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "CNC Aluminum Housing; Full CMM dimension check OK 三次元全尺寸檢驗合格" },
+      { uid: "REC-2", supplier: "SUP-001", date: "2026-12-24", time: "14:15", qcrNo: "QCR-2026-1007", partNo: "HYD-M8845", poNo: "PO-88194", lotQty: 600, sampleSize: 80, codeLetter: "J", critDef: 0, majDef: 4, minDef: 14, defectQty: 18, critAc: 0, majAc: 1, minAc: 5, category: "Dimensional 尺寸超差", verdict: "Fail", scarRef: "SCAR-004 / RTV-204", inspector: "Kelvin Wong", notes: "Stamped steel bracket chamfer depth out of tolerance (Maj 4 > Ac 1, Min 14 > Ac 5) 倒角深度超差" },
+      { uid: "REC-3", supplier: "SUP-002", date: "2026-12-14", time: "10:40", qcrNo: "QCR-2026-1011", partNo: "HYD-EC101", poNo: "PO-88120", lotQty: 450, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 1, defectQty: 1, critAc: 0, majAc: 1, minAc: 3, category: "Cosmetic 外觀缺陷", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "SMD Chip Resistor 0603 reel; 1 minor reel label smudge within AQL 2.5% (Min 1 <= Ac 3) 輕微標籤瑕疵在允收範圍內" },
+      { uid: "REC-4", supplier: "SUP-003", date: "2026-12-15", time: "11:05", qcrNo: "QCR-2026-1003", partNo: "HYD-PCB202", poNo: "PO-88135", lotQty: 1000, sampleSize: 80, codeLetter: "J", critDef: 0, majDef: 12, minDef: 36, defectQty: 48, critAc: 0, majAc: 1, minAc: 5, category: "Dimensional 尺寸超差", verdict: "Fail", scarRef: "SCAR-002 / RTV-202", inspector: "Kelvin Wong", notes: "Double-sided PTH PCB bow/twist > 0.75% (Maj 12 > Ac 1) 雙面線路板板翹超差" },
+      { uid: "REC-5", supplier: "SUP-004", date: "2026-12-20", time: "15:20", qcrNo: "QCR-2026-1005", partNo: "HYD-EM105", poNo: "PO-88160", lotQty: 400, sampleSize: 50, codeLetter: "H", critDef: 0, majDef: 0, minDef: 0, defectQty: 0, critAc: 0, majAc: 1, minAc: 3, category: "None 無異常", verdict: "Pass", scarRef: "N/A", inspector: "Kelvin Wong", notes: "High-Frequency Switching Transformer; Hi-Pot & inductance verified 耐壓與電感量檢驗合格" },
+      { uid: "REC-6", supplier: "SUP-005", date: "2026-12-22", time: "16:10", qcrNo: "QCR-2026-1006", partNo: "HYD-PK101", poNo: "PO-88178", lotQty: 2000, sampleSize: 125, codeLetter: "K", critDef: 0, majDef: 0, minDef: 12, defectQty: 12, critAc: 0, majAc: 2, minAc: 7, category: "Packaging 包裝標籤", verdict: "Fail", scarRef: "SCAR-003 / RTV-203", inspector: "Kelvin Wong", notes: "Retail Display Box barcode & color rub test out of spec (Min 12 > Ac 7) 展示彩盒條碼印刷模糊" }
     ];
 
     let records = [];
@@ -785,12 +825,94 @@
       return "QCR-2026-" + (maxNum + 1);
     }
 
+    function getSupplierPartCatalog(sid) {
+      if (window.HYD_SUPPLIER_PARTS && typeof window.HYD_SUPPLIER_PARTS.getPartsForSupplier === "function") {
+        const external = window.HYD_SUPPLIER_PARTS.getPartsForSupplier(sid);
+        if (Array.isArray(external) && external.length > 0) return external;
+      }
+      return FALLBACK_SUPPLIER_PARTS[sid] || [];
+    }
+
+    function populatePartDropdownForSupplier(sid, preferredPartNo) {
+      const sel = document.getElementById("inpPartSelect");
+      const customWrap = document.getElementById("inpPartCustomWrap");
+      const manualInp = document.getElementById("inpPartNo");
+      const list = getSupplierPartCatalog(sid);
+
+      const optsHtml = list.map(function (p) {
+        const label = p.partNo + " — " + p.partNameEn + (p.partNameZh ? " " + p.partNameZh : "") + (p.rev ? " (" + p.rev + ")" : "");
+        return '<option value="' + p.partNo + '">' + label + '</option>';
+      });
+      optsHtml.push('<option value="__CUSTOM__">+ Manual Entry / Not in List 手動輸入新料號</option>');
+      sel.innerHTML = optsHtml.join("");
+
+      if (preferredPartNo) {
+        const norm = String(preferredPartNo).trim().toUpperCase();
+        const exists = list.some(function (p) { return p.partNo === norm; });
+        if (exists) {
+          sel.value = norm;
+          customWrap.classList.add("hidden");
+          manualInp.value = norm;
+          manualInp.required = false;
+        } else {
+          sel.value = "__CUSTOM__";
+          customWrap.classList.remove("hidden");
+          manualInp.value = norm;
+          manualInp.required = true;
+        }
+      } else {
+        customWrap.classList.add("hidden");
+        manualInp.value = sel.value !== "__CUSTOM__" ? sel.value : "";
+        manualInp.required = (sel.value === "__CUSTOM__");
+      }
+      onPartSelectChange();
+    }
+
+    function onPartSelectChange() {
+      const sid = document.getElementById("inpSupplier").value;
+      const sel = document.getElementById("inpPartSelect");
+      const customWrap = document.getElementById("inpPartCustomWrap");
+      const manualInp = document.getElementById("inpPartNo");
+      const hintEl = document.getElementById("inpPartHint");
+      const isCustom = sel.value === "__CUSTOM__";
+
+      customWrap.classList.toggle("hidden", !isCustom);
+      manualInp.required = isCustom;
+      if (!isCustom) {
+        manualInp.value = sel.value;
+      }
+      if (hintEl) {
+        const cnt = getSupplierPartCatalog(sid).length;
+        hintEl.textContent = isCustom
+          ? "Manual override active: enter Part No. above."
+          : (cnt + " approved part(s) for " + sid + " · choose '+ Manual Entry' if unlisted.");
+      }
+    }
+
+    function resolveSelectedPartNo(sid) {
+      const sel = document.getElementById("inpPartSelect");
+      const manualInp = document.getElementById("inpPartNo");
+      const saveChk = document.getElementById("chkSavePartCatalog");
+      const isCustom = sel.value === "__CUSTOM__";
+      const val = (isCustom ? manualInp.value : sel.value).trim().toUpperCase();
+      if (isCustom && val && saveChk && saveChk.checked) {
+        if (!FALLBACK_SUPPLIER_PARTS[sid]) FALLBACK_SUPPLIER_PARTS[sid] = [];
+        if (!FALLBACK_SUPPLIER_PARTS[sid].some(function (p) { return p.partNo === val; })) {
+          FALLBACK_SUPPLIER_PARTS[sid].push({ partNo: val, partNameEn: "Manual Entry Part", partNameZh: "手動新增料號", rev: "Rev.A" });
+        }
+        if (window.HYD_SUPPLIER_PARTS && typeof window.HYD_SUPPLIER_PARTS.addOrUpdatePart === "function") {
+          window.HYD_SUPPLIER_PARTS.addOrUpdatePart(sid, { partNo: val, partNameEn: "Manual Entry Part", partNameZh: "手動新增料號", rev: "Rev.A" }, true);
+        }
+        saveChk.checked = false;
+      }
+      return val;
+    }
+
     function onSupplierChange() {
       const sid = document.getElementById("inpSupplier").value;
       const found = SUPPLIERS.find(function (s) { return s.id === sid; });
-      if (found && !document.getElementById("editRecordUid").value) {
-        document.getElementById("inpPartNo").value = found.defaultPart;
-      }
+      const preferred = (!document.getElementById("editRecordUid").value && found) ? found.defaultPart : "";
+      populatePartDropdownForSupplier(sid, preferred);
     }
 
     function onLotSizeChange() {
@@ -901,7 +1023,7 @@
         date: document.getElementById("inpDate").value,
         time: document.getElementById("inpTime").value,
         qcrNo: document.getElementById("inpQcrNo").value.trim(),
-        partNo: document.getElementById("inpPartNo").value.trim(),
+        partNo: resolveSelectedPartNo(document.getElementById("inpSupplier").value),
         poNo: document.getElementById("inpPoNo").value.trim(),
         lotQty: lotQty,
         sampleSize: aql.sampleSize,
@@ -944,10 +1066,10 @@
       document.getElementById("btnCancelEdit").style.display = "inline-flex";
 
       document.getElementById("inpSupplier").value = rec.supplier;
+      populatePartDropdownForSupplier(rec.supplier, rec.partNo);
       document.getElementById("inpDate").value = rec.date;
       document.getElementById("inpTime").value = rec.time;
       document.getElementById("inpQcrNo").value = rec.qcrNo;
-      document.getElementById("inpPartNo").value = rec.partNo;
       document.getElementById("inpPoNo").value = rec.poNo;
       document.getElementById("inpLotQty").value = rec.lotQty;
       document.getElementById("inpSampleSize").value = rec.sampleSize || Math.min(rec.lotQty, AQL_TABLE_2A[getCodeFromLotSize(rec.lotQty)].nomSample);
@@ -1453,9 +1575,14 @@
     }
 
     // Initialize Page
-    loadRecords();
-    renderAll();
-    resetFormDefaults();
+    (async function bootIqcPanel() {
+      if (window.HYD_SUPPLIER_PARTS && typeof window.HYD_SUPPLIER_PARTS.init === "function") {
+        await window.HYD_SUPPLIER_PARTS.init();
+      }
+      loadRecords();
+      renderAll();
+      resetFormDefaults();
+    })();
   </script>
 <script src="sqm_panel_session.js"></script>
   <script>

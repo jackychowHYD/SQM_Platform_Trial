@@ -15,7 +15,9 @@
     "PER-008": "HYD-PSI-2026",
     "SUP-001": "HYD-SUP-001",
     "SUP-002": "HYD-SUP-002",
-    "SUP-003": "HYD-SUP-003"
+    "SUP-003": "HYD-SUP-003",
+    "SUP-004": "HYD-SUP-004",
+    "SUP-005": "HYD-SUP-005"
   };
 
   const SEED_USERS = [
@@ -31,10 +33,57 @@
   ];
 
   const SEED_SUPPLIERS = [
-    { supplierId: "SUP-001", companyEn: "Dongguan Precision Metal Ltd.", companyZh: "東莞精密五金有限公司", contactName: "Mr. Chen", region: "Dongguan / CN", status: "Active", targetUrl: "supplier_portal.html", password: DEFAULT_PASSWORDS["SUP-001"] },
-    { supplierId: "SUP-002", companyEn: "Shenzhen Apex Electronics Co.", companyZh: "深圳頂峰電子有限公司", contactName: "Ms. Lin", region: "Shenzhen / CN", status: "Active", targetUrl: "supplier_portal.html", password: DEFAULT_PASSWORDS["SUP-002"] },
-    { supplierId: "SUP-003", companyEn: "Huizhou Wing Tat Plastics Ltd.", companyZh: "惠州永達塑膠製品廠", contactName: "Mr. Wong", region: "Huizhou / CN", status: "Active", targetUrl: "supplier_portal.html", password: DEFAULT_PASSWORDS["SUP-003"] }
-  ];
+  {
+    "supplierId": "SUP-001",
+    "companyEn": "Dongguan Precision Metal Ltd. (Metal Parts)",
+    "companyZh": "東莞精密五金有限公司（五金件）",
+    "contactName": "Mr. Chen",
+    "region": "Dongguan / CN",
+    "status": "Active",
+    "targetUrl": "supplier_portal.html",
+    "password": "HYD-SUP-001"
+  },
+  {
+    "supplierId": "SUP-002",
+    "companyEn": "Shenzhen Apex Electronics Co. (Electronics Components)",
+    "companyZh": "深圳頂峰電子有限公司（電子元器件）",
+    "contactName": "Ms. Lin",
+    "region": "Shenzhen / CN",
+    "status": "Active",
+    "targetUrl": "supplier_portal.html",
+    "password": "HYD-SUP-002"
+  },
+  {
+    "supplierId": "SUP-003",
+    "companyEn": "Huizhou Wing Tat PCB Co. (Single/Double Sided PCB)",
+    "companyZh": "惠州永達線路板有限公司（單/雙面PCB）",
+    "contactName": "Mr. Wong",
+    "region": "Huizhou / CN",
+    "status": "Active",
+    "targetUrl": "supplier_portal.html",
+    "password": "HYD-SUP-003"
+  },
+  {
+    "supplierId": "SUP-004",
+    "companyEn": "Zhongshan Huali Magnetics Ltd. (Electro-Mechanics: Transformer, Coil, Inductor)",
+    "companyZh": "中山華力磁電有限公司（機電元件：變壓器/線圈/電感）",
+    "contactName": "Mr. Liu",
+    "region": "Zhongshan / CN",
+    "status": "Active",
+    "targetUrl": "supplier_portal.html",
+    "password": "HYD-SUP-004"
+  },
+  {
+    "supplierId": "SUP-005",
+    "companyEn": "Shenzhen Everpack Printing & Blister Ltd. (Packaging: Display & Blister Box)",
+    "companyZh": "深圳永佳彩印吸塑包裝有限公司（包裝材料：展示盒/吸塑盒）",
+    "contactName": "Ms. Zhou",
+    "region": "Shenzhen / CN",
+    "status": "Active",
+    "targetUrl": "supplier_portal.html",
+    "password": "HYD-SUP-005"
+  }
+];
 
   let roster = [];
   let suppliers = [];
