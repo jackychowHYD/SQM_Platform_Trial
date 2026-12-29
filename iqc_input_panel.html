@@ -1054,6 +1054,8 @@
       document.getElementById("inpCategory").value = "None 無異常";
       document.getElementById("inpScarRef").value = "N/A";
       document.getElementById("inpNotes").value = "";
+      var sess = window.HYD_SQM_SESSION && window.HYD_SQM_SESSION.getSession && window.HYD_SQM_SESSION.getSession();
+      document.getElementById("inpInspector").value = (sess && (sess.nameEn || sess.displayName || sess.staffId)) || "";
       document.getElementById("aqlCodeBadge").textContent = "Code Letter: —";
       document.getElementById("aqlSampleBadge").textContent = "Sample n = —";
       document.getElementById("critThresholdLbl").textContent = "Ac = 0 / Re = 1";
@@ -1646,7 +1648,17 @@
   </script>
 <script src="sqm_panel_session.js"></script>
   <script>
-    window.HYD_SQM_PANEL.init({ panelName: "IQC Input Panel" });
+    window.HYD_SQM_PANEL.init({
+      panelName: "IQC Input Panel",
+      onAuthenticated: function (user) {
+        var inspectorInp = document.getElementById("inpInspector");
+        if (!inspectorInp || !user) return;
+        var inspectorName = user.nameEn || user.displayName || user.staffId;
+        if (inspectorName) {
+          inspectorInp.value = inspectorName;
+        }
+      }
+    });
   </script>
 </body>
 </html>
