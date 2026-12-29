@@ -679,53 +679,75 @@
       return "H";
     }
 
-    function getCodeFromSampleSize(sampleSize) {
+    function getCodeFromSampleSize(sampleSize, tier) {
       const s = Math.max(1, parseInt(sampleSize || 1, 10));
       const codes = Object.keys(AQL_TABLE_2A);
-      let bestCode = "A";
-      let bestDiff = Infinity;
-      for (let i = 0; i < codes.length; i++) {
-        const nom = AQL_TABLE_2A[codes[i]].nomSample;
-        if (nom >= s) {
-          const diff = nom - s;
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            bestCode = codes[i];
-          }
-        }
+      const getSample = function (code) {
+        const entry = AQL_TABLE_2A[code];
+        if (tier === "maj") return entry.maj.effN;
+        if (tier === "min") return entry.min.effN;
+        return entry.nomSample;
+      };
+
+      // Step 1: Exact match (tie-breaker: smallest nominal sample size, then earliest code)
+      const exactMatches = codes.filter(function (c) { return getSample(c) === s; });
+      if (exactMatches.length > 0) {
+        exactMatches.sort(function (a, b) {
+          const nomDiff = AQL_TABLE_2A[a].nomSample - AQL_TABLE_2A[b].nomSample;
+          return nomDiff !== 0 ? nomDiff : codes.indexOf(a) - codes.indexOf(b);
+        });
+        return exactMatches[0];
       }
-      if (bestDiff === Infinity) {
-        bestCode = codes[codes.length - 1];
+
+      // REMARK (2026-12-29): Kept as-is; smaller-sample-size tie-breaker (e.g., 280 = 32, 281 = 50) still needs review in a later pass.
+      // Step 2: Conservative smaller-sample-size floor (largest plan with sample <= s; tie-breaker: smallest nomSample)
+      const floorMatches = codes.filter(function (c) { return getSample(c) <= s; });
+      if (floorMatches.length > 0) {
+        floorMatches.sort(function (a, b) {
+          const sampleDiff = getSample(b) - getSample(a);
+          if (sampleDiff !== 0) return sampleDiff;
+          const nomDiff = AQL_TABLE_2A[a].nomSample - AQL_TABLE_2A[b].nomSample;
+          return nomDiff !== 0 ? nomDiff : codes.indexOf(a) - codes.indexOf(b);
+        });
+        return floorMatches[0];
       }
-      return bestCode;
+
+      return codes[0];
     }
 
     function evaluateAqlPlan(lotSize, customSampleSize, critDef, majDef, minDef) {
       const lotCode = getCodeFromLotSize(lotSize);
       const lotPlan = AQL_TABLE_2A[lotCode];
-      const effSample = customSampleSize > 0 ? customSampleSize : Math.min(lotSize, lotPlan.nomSample);
+      const defaultNominal = Math.min(lotSize, lotPlan.nomSample);
+      const hasCustomSample = customSampleSize > 0 && customSampleSize !== defaultNominal;
+      const effSample = customSampleSize > 0 ? customSampleSize : defaultNominal;
+
       let activeCode = lotCode;
-      if (customSampleSize > 0 && customSampleSize !== Math.min(lotSize, lotPlan.nomSample)) {
-        const lotIdx = Object.keys(AQL_TABLE_2A).indexOf(lotCode);
+      if (hasCustomSample) {
         const codes = Object.keys(AQL_TABLE_2A);
-        const candidates = codes.filter(function (c, i) {
-          return i <= lotIdx && AQL_TABLE_2A[c].nomSample === customSampleSize;
+        const exactNom = codes.filter(function (c) {
+          return AQL_TABLE_2A[c].nomSample === customSampleSize;
         });
-        if (candidates.length > 0) {
-          activeCode = candidates[0];
+        if (exactNom.length > 0) {
+          exactNom.sort(function (a, b) {
+            const nomDiff = AQL_TABLE_2A[a].nomSample - AQL_TABLE_2A[b].nomSample;
+            return nomDiff !== 0 ? nomDiff : codes.indexOf(a) - codes.indexOf(b);
+          });
+          activeCode = exactNom[0];
         } else {
-          activeCode = getCodeFromSampleSize(effSample);
+          // Non-nominal custom sample size: resolve via smaller-sample-size floor (largest nomSample <= effSample)
+          activeCode = getCodeFromSampleSize(effSample, "nom");
         }
       }
       const plan = AQL_TABLE_2A[activeCode] || lotPlan;
 
       // Critical = 0% -> Ac = 0, Re = 1 always
       const critAc = 0, critRe = 1;
-      // Major = 0.65% & Minor = 2.5% (capped at lotSize if lotSize < effN)
+      // Major = 0.65% & Minor = 2.5%
       const majAc = plan.maj.ac, majRe = plan.maj.re;
-      const majN = Math.min(lotSize, Math.max(effSample, plan.maj.effN));
+      const majN = hasCustomSample ? Math.min(lotSize, effSample) : Math.min(lotSize, plan.maj.effN);
       const minAc = plan.min.ac, minRe = plan.min.re;
-      const minN = Math.min(lotSize, Math.max(effSample, plan.min.effN));
+      const minN = hasCustomSample ? Math.min(lotSize, effSample) : Math.min(lotSize, plan.min.effN);
 
       const critPass = critDef <= critAc;
       const majPass = majDef <= majAc;
