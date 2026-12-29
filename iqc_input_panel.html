@@ -451,11 +451,11 @@
             <div class="form-row-2">
               <div>
                 <label class="form-label" for="inpLotQty">Lot Size (N) 進料批量 *</label>
-                <input type="number" id="inpLotQty" class="form-control" min="2" required value="500" oninput="onLotSizeChange()" />
+                <input type="number" id="inpLotQty" class="form-control" min="2" required placeholder="e.g. 500" oninput="onLotSizeChange()" />
               </div>
               <div>
                 <label class="form-label" for="inpSampleSize">Sample Size (n) 應抽樣數 (Editable 抽樣數)</label>
-                <input type="number" id="inpSampleSize" class="form-control" min="1" required value="50" oninput="recalculateAql()" />
+                <input type="number" id="inpSampleSize" class="form-control" min="1" required placeholder="Auto" oninput="recalculateAql()" />
               </div>
             </div>
 
@@ -608,7 +608,7 @@
                 <th>Verdict<br />判定</th>
                 <th>SCAR / RTV<br />矯正退貨</th>
                 <th>Findings &amp; Inspector<br />備註與檢驗員</th>
-                <th>Actions<br />操作</th>
+                <th style="position:sticky; right:0; z-index:3; background:#e2e8f0; box-shadow:-2px 0 4px rgba(15,23,42,0.08);">Actions<br />操作</th>
               </tr>
             </thead>
             <tbody id="recordsTbody"></tbody>
@@ -683,10 +683,19 @@
       const s = Math.max(1, parseInt(sampleSize || 1, 10));
       const codes = Object.keys(AQL_TABLE_2A);
       let bestCode = "A";
+      let bestDiff = Infinity;
       for (let i = 0; i < codes.length; i++) {
-        if (s >= AQL_TABLE_2A[codes[i]].nomSample) {
-          bestCode = codes[i];
+        const nom = AQL_TABLE_2A[codes[i]].nomSample;
+        if (nom >= s) {
+          const diff = nom - s;
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestCode = codes[i];
+          }
         }
+      }
+      if (bestDiff === Infinity) {
+        bestCode = codes[codes.length - 1];
       }
       return bestCode;
     }
@@ -695,9 +704,19 @@
       const lotCode = getCodeFromLotSize(lotSize);
       const lotPlan = AQL_TABLE_2A[lotCode];
       const effSample = customSampleSize > 0 ? customSampleSize : Math.min(lotSize, lotPlan.nomSample);
-      const activeCode = customSampleSize > 0 && customSampleSize !== Math.min(lotSize, lotPlan.nomSample)
-        ? getCodeFromSampleSize(effSample)
-        : lotCode;
+      let activeCode = lotCode;
+      if (customSampleSize > 0 && customSampleSize !== Math.min(lotSize, lotPlan.nomSample)) {
+        const lotIdx = Object.keys(AQL_TABLE_2A).indexOf(lotCode);
+        const codes = Object.keys(AQL_TABLE_2A);
+        const candidates = codes.filter(function (c, i) {
+          return i <= lotIdx && AQL_TABLE_2A[c].nomSample === customSampleSize;
+        });
+        if (candidates.length > 0) {
+          activeCode = candidates[0];
+        } else {
+          activeCode = getCodeFromSampleSize(effSample);
+        }
+      }
       const plan = AQL_TABLE_2A[activeCode] || lotPlan;
 
       // Critical = 0% -> Ac = 0, Re = 1 always
@@ -916,7 +935,14 @@
     }
 
     function onLotSizeChange() {
-      const lotQty = Math.max(2, parseInt(document.getElementById("inpLotQty").value || "2", 10));
+      const raw = document.getElementById("inpLotQty").value.trim();
+      if (!raw) {
+        document.getElementById("inpSampleSize").value = "";
+        document.getElementById("aqlCodeBadge").textContent = "Code Letter: —";
+        document.getElementById("aqlSampleBadge").textContent = "Sample n = —";
+        return;
+      }
+      const lotQty = Math.max(2, parseInt(raw, 10));
       const code = getCodeFromLotSize(lotQty);
       const nomN = Math.min(lotQty, AQL_TABLE_2A[code].nomSample);
       document.getElementById("inpSampleSize").value = nomN;
@@ -993,18 +1019,30 @@
 
       document.getElementById("inpDate").value = getTodayDate();
       document.getElementById("inpTime").value = getCurrentTime();
-      document.getElementById("inpQcrNo").value = suggestNextQcrNo();
+      document.getElementById("inpQcrNo").value = "";
       onSupplierChange();
-      document.getElementById("inpPoNo").value = "PO-" + Math.floor(88200 + Math.random() * 799);
-      document.getElementById("inpLotQty").value = 500;
-      document.getElementById("inpSampleSize").value = 50;
+      document.getElementById("inpPartNo").value = "";
+      document.getElementById("chkSavePartCatalog").checked = false;
+      document.getElementById("inpPoNo").value = "";
+      document.getElementById("inpLotQty").value = "";
+      document.getElementById("inpSampleSize").value = "";
       document.getElementById("inpCritDef").value = 0;
       document.getElementById("inpMajDef").value = 0;
       document.getElementById("inpMinDef").value = 0;
       document.getElementById("inpCategory").value = "None 無異常";
       document.getElementById("inpScarRef").value = "N/A";
       document.getElementById("inpNotes").value = "";
-      recalculateAql();
+      document.getElementById("aqlCodeBadge").textContent = "Code Letter: —";
+      document.getElementById("aqlSampleBadge").textContent = "Sample n = —";
+      document.getElementById("critThresholdLbl").textContent = "Ac = 0 / Re = 1";
+      document.getElementById("majThresholdLbl").textContent = "Ac = — / Re = —";
+      document.getElementById("minThresholdLbl").textContent = "Ac = — / Re = —";
+      document.getElementById("critStatusBox").textContent = "Enter Lot Size (N)";
+      document.getElementById("majStatusBox").textContent = "Enter Lot Size (N)";
+      document.getElementById("minStatusBox").textContent = "Enter Lot Size (N)";
+      const vBox = document.getElementById("liveVerdictBox");
+      vBox.className = "verdict-box";
+      vBox.textContent = "Awaiting Lot Size (N) 請輸入進料批量";
     }
 
     function saveIqcRecord(e) {
@@ -1174,7 +1212,7 @@
           '<td style="white-space:nowrap;"><strong>' + r.date + '</strong><br><span style="font-size:11px;color:#64748b;">' + r.time + '</span></td>' +
           '<td><strong>' + r.qcrNo + '</strong><br><span style="font-size:11px;color:#334155;">' + r.partNo + ' (' + r.poNo + ')</span></td>' +
           '<td style="white-space:nowrap;">Lot: <strong>' + Number(r.lotQty).toLocaleString() + '</strong><br>Sample: <strong>' + aql.sampleSize + '</strong> (Code ' + aql.codeLetter + ')</td>' +
-          '<td style="white-space:nowrap;">' +
+          '<td style="white-space:nowrap; position:sticky; right:0; background:#ffffff; box-shadow:-2px 0 4px rgba(15,23,42,0.06);">' +
             'Crit: <strong style="color:' + (!aql.crit.pass ? "#dc2626" : "#0f172a") + ';">' + aql.crit.actual + '</strong> | ' +
             'Maj: <strong style="color:' + (!aql.maj.pass ? "#d97706" : "#0f172a") + ';">' + aql.maj.actual + '</strong><br>' +
             'Min: <strong style="color:' + (!aql.min.pass ? "#2563eb" : "#0f172a") + ';">' + aql.min.actual + '</strong> (Tot: ' + aql.totalDefects + ')' +
