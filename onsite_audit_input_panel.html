@@ -822,18 +822,24 @@
     }
 
     function resetFormDefaults() {
+      const formEl = document.getElementById("auditForm");
+      if (formEl) formEl.reset();
+
       document.getElementById("editRecordUid").value = "";
       document.getElementById("formModeTitle").textContent = "1. Add New On-Site Audit Record 新增現場稽核紀錄";
       document.getElementById("btnSubmitForm").textContent = "➕ Add Audit Record to List 新增至稽核清單";
       document.getElementById("btnCancelEdit").style.display = "none";
 
       const today = getTodayDate();
-      populateAuditPartDropdown(document.getElementById("inpSupplier").value, "");
+      document.getElementById("inpSupplier").value = "SUP-001";
+      const savePartChk = document.getElementById("chkSavePartCatalog");
+      if (savePartChk) savePartChk.checked = false;
+      populateAuditPartDropdown("SUP-001", "");
       document.getElementById("inpDate").value = today;
       document.getElementById("inpTime").value = getCurrentTime();
       document.getElementById("inpAuditId").value = suggestNextAuditId();
       document.getElementById("inpAuditType").value = "Annual QMS 年度稽核";
-      document.getElementById("inpAuditor").value = "Simon Cheung";
+      document.getElementById("inpAuditor").value = "Stephen Chow";
       document.getElementById("inpScore").value = 90;
       document.getElementById("inpMajorNc").value = 0;
       document.getElementById("inpMinorNc").value = 1;
