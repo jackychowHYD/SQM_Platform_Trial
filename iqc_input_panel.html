@@ -1045,6 +1045,10 @@
 
       document.getElementById("inpDate").value = getTodayDate();
       document.getElementById("inpTime").value = getCurrentTime();
+      var inpInspEl = document.getElementById("inpInspector");
+      if (inpInspEl && inpInspEl.dataset && inpInspEl.dataset.lockRole === "lead_auditor") {
+        inpInspEl.value = "Stephen Chow";
+      }
       document.getElementById("inpQcrNo").value = "";
       onSupplierChange();
       document.getElementById("inpPartNo").value = "";
@@ -1105,7 +1109,10 @@
         category: document.getElementById("inpCategory").value,
         verdict: aql.verdict,
         scarRef: document.getElementById("inpScarRef").value.trim() || "N/A",
-        inspector: document.getElementById("inpInspector").value.trim() || "Kelvin Wong",
+        inspector: document.getElementById("inpInspector").value.trim() || (
+          (window.HYD_SQM_SESSION && window.HYD_SQM_SESSION.getSession && (function(){ var s = window.HYD_SQM_SESSION.getSession(); return s && (s.nameEn || s.displayName || s.staffId); })())
+          || "Stephen Chow"
+        ),
         notes: document.getElementById("inpNotes").value.trim()
       };
 
@@ -1121,6 +1128,9 @@
       persistRecords();
       renderAll();
       resetFormDefaults();
+      if (window.HYD_SQM_PANEL && typeof window.HYD_SQM_PANEL.refresh === "function") {
+        window.HYD_SQM_PANEL.refresh();
+      }
     }
 
     function editRecord(uid) {
