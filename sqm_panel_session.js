@@ -3,6 +3,13 @@
   const LOG_KEY = "HYD_SQM_USER_LOG_V1";
   const MAX_LOGS = 3000;
 
+  const PANEL_NAV = [
+    { href: "index.html", label: "Portal 總覽", roles: ["QM", "STAFF", "SUPPLIER"] },
+    { href: "iqc_input_panel.html", label: "IQC 進料檢驗", roles: ["QM", "STAFF"] },
+    { href: "onsite_audit_input_panel.html", label: "On-Site Audit 現場稽核", roles: ["QM", "STAFF"] },
+    { href: "qm_user_log.html", label: "User Log 登入紀錄", roles: ["QM"] }
+  ];
+
   function nowIso() {
     return new Date().toISOString();
   }
@@ -153,10 +160,40 @@
     document.body.appendChild(overlay);
   }
 
+  function getUserRoleBucket(user) {
+    const isSupplier = user.userType === "supplier" || user.loginRole === "Supplier";
+    if (isSupplier) return "SUPPLIER";
+    if (user.loginRole === "QM") return "QM";
+    return "STAFF";
+  }
+
+  function buildNavHtml(user, opts = {}) {
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const bucket = getUserRoleBucket(user);
+    const allowed = Array.isArray(opts.navItems) && opts.navItems.length > 0 ? opts.navItems : PANEL_NAV;
+
+    return allowed
+      .filter((item) => {
+        if (bucket === "QM") return true;
+        if (Array.isArray(opts.allowedRoles) && opts.allowedRoles.length > 0 && item.href.endsWith("_panel.html")) {
+          const userRole = user.loginRole || user.role || "";
+          if (!opts.allowedRoles.includes(userRole) && !opts.allowedRoles.includes(user.role)) return false;
+        }
+        return item.roles.includes(bucket);
+      })
+      .map((item) => {
+        const active = item.href === currentPage;
+        const style = active
+          ? "background:#38bdf8;color:#0f172a;border:1px solid #7dd3fc;"
+          : "background:#1e293b;color:#f8fafc;border:1px solid #334155;";
+        return `<a href='${escapeHtml(item.href)}' style='text-decoration:none;padding:6px 11px;border-radius:6px;font-weight:bold;font-size:13px;${style}'>${escapeHtml(item.label)}</a>`;
+      })
+      .join("");
+  }
+
   function mountLogoutBar(user, opts = {}) {
     if (document.getElementById("sqmPanelLogoutBtn")) return;
     const isSupplier = user.userType === "supplier" || user.loginRole === "Supplier";
-    const isQM = user.loginRole === "QM";
     const accent = isSupplier ? "#0f766e" : "#1e3a8a";
     const badgeLabel = isSupplier ? "Supplier Partner 供應商" : (user.role || user.loginRole || "");
 
@@ -171,16 +208,14 @@
     const nameText = escapeHtml(user.displayName || user.companyEn || user.nameEn || "");
     const roleText = escapeHtml(badgeLabel);
     const panelText = opts.panelName ? " · <span style='color:#99f6e4'>" + escapeHtml(opts.panelName) + "</span>" : "";
-    const qmLogLink = isQM && !window.location.pathname.endsWith("qm_user_log.html")
-      ? "<a href='qm_user_log.html' style='background:#0369a1;color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:bold;'>User Log 登入紀錄</a>"
-      : "";
+    const navHtml = buildNavHtml(user, opts);
 
     bar.innerHTML =
       "<div><strong>HYD SQM Session:</strong> " +
       idText + " · " + nameText +
       " <span style='opacity:.85'>(" + roleText + ")</span>" + panelText + "</div>" +
-      "<div style='display:flex;gap:8px;align-items:center;'>" +
-      qmLogLink +
+      "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap;'>" +
+      navHtml +
       "<button id='sqmPanelLogoutBtn' type='button' style='background:#be123c;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:bold;'>Log Out 登出</button>" +
       "</div>";
     document.body.prepend(bar);

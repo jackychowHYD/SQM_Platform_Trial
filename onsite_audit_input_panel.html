@@ -432,7 +432,7 @@
             <!-- ISO 9001:2026 SCORING & RATING EVALUATION BOX -->
             <div class="audit-eval-box">
               <div class="audit-eval-header">
-                <div class="audit-eval-title">📊 ISO 9001:2026 Audit Scoring &amp; Rating Engine 稽核評分與判定引擎</div>
+                <div class="audit-eval-title">📊 System / Process Audit Scoring &amp; Rating Engine 稽核評分與判定引擎</div>
                 <span id="liveTierBadge" class="tier-badge tier-a">Tier A - Strategic 優秀 (≥90)</span>
               </div>
 
@@ -468,6 +468,61 @@
 
               <div id="liveVerdictBanner" class="verdict-banner">
                 Pass 通過 · Rating: A - Strategic 優秀 (Score 90 · 0 Major NCs, 1 Minor NC)
+              </div>
+            </div>
+
+            <!-- PSI PRODUCT / PART INSPECTION DATA INPUT BOX (SIMILAR TO IQC) -->
+            <div class="audit-eval-box" id="psiInspectionBox" style="border-color:#6ee7b7; background:#f0fdf4;">
+              <div class="audit-eval-header" style="border-bottom-color:#bbf7d0;">
+                <div class="audit-eval-title" style="color:#065f46;">🔍 PSI Product / Part Inspection Data Input 出貨前產品/料號檢驗數據 (IQC-Aligned)</div>
+                <span id="livePsiDefectBadge" class="tier-badge tier-a">Defect Rate: 0.00%</span>
+              </div>
+
+              <div class="form-row-3" style="margin-bottom:6px;">
+                <div>
+                  <label class="form-label" for="inpPsiLotQty">Lot Qty 批量總數</label>
+                  <input type="number" id="inpPsiLotQty" class="form-control" min="0" value="500" oninput="evaluatePsiMetrics()" />
+                </div>
+                <div>
+                  <label class="form-label" for="inpPsiSampleQty">Sample Qty 抽樣檢驗數</label>
+                  <input type="number" id="inpPsiSampleQty" class="form-control" min="0" value="50" oninput="evaluatePsiMetrics()" />
+                </div>
+                <div>
+                  <label class="form-label" for="inpPsiDefectQty">Defect Qty 不良品數</label>
+                  <input type="number" id="inpPsiDefectQty" class="form-control" min="0" value="0" oninput="evaluatePsiMetrics()" />
+                </div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom:6px;">
+                <div>
+                  <label class="form-label" for="inpPsiDefectRate">Defect Rate 不良率 (%)</label>
+                  <input type="text" id="inpPsiDefectRate" class="form-control" readonly value="0.00%" style="background:#ecfdf5; font-weight:800;" />
+                </div>
+                <div>
+                  <label class="form-label" for="inpPsiDefectType">Primary Defect Mode 主要不良現象</label>
+                  <select id="inpPsiDefectType" class="form-control">
+                    <option value="None 無不良">None 無不良</option>
+                    <option value="Cosmetic / Scratch 外觀刮傷/污漬">Cosmetic / Scratch 外觀刮傷/污漬</option>
+                    <option value="Dimension Out-of-Spec 尺寸超差">Dimension Out-of-Spec 尺寸超差</option>
+                    <option value="Electrical / Function Test 電氣/功能異常">Electrical / Function Test 電氣/功能異常</option>
+                    <option value="Packaging / Labeling 包裝/標籤錯誤">Packaging / Labeling 包裝/標籤錯誤</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom:4px;">
+                <div>
+                  <label class="form-label" for="inpPsiResult">PSI Lot Verdict 檢驗批次判定</label>
+                  <select id="inpPsiResult" class="form-control">
+                    <option value="Accept">Accept 允收 (AQL Pass)</option>
+                    <option value="Sort / Rework">Sort / Rework 全檢/返工</option>
+                    <option value="Reject">Reject 拒收退貨</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="inpPsiScarRtv">SCAR / RTV Ref. 矯正單號 / 退貨單號</label>
+                  <input type="text" id="inpPsiScarRtv" class="form-control" placeholder="e.g. SCAR-2026-01 / RTV-004 or N/A" />
+                </div>
               </div>
             </div>
 
@@ -536,6 +591,11 @@
             <option value="Conditional">Conditional 條件通過</option>
             <option value="Fail">Fail 不合格</option>
           </select>
+          <select id="sortOrder" class="form-control" style="max-width:280px;" onchange="renderRecordsTable()">
+            <option value="SUP_DATE_AUDITOR_DESC" selected>Sort: Supplier ↓, Date ↓, Auditor ↓ 排序：供應商/日期/稽核員(降冪)</option>
+            <option value="DATE_TIME_DESC">Sort: Date &amp; Time ↓ 排序：日期時段(最新優先)</option>
+            <option value="SUP_DATE_AUDITOR_ASC">Sort: Supplier ↑, Date ↑, Auditor ↑ 排序：供應商/日期/稽核員(升冪)</option>
+          </select>
           <input type="text" id="filterKeyword" class="form-control" style="max-width:230px;" oninput="renderRecordsTable()" placeholder="Search Audit ID, Auditor, Notes 搜尋..." />
         </div>
 
@@ -567,7 +627,7 @@
     <div>Cutoff: 17:30 HKT · GitHub Auto-Sync: 18:00 HKT</div>
   </footer>
 
-  <script src="sqm_supplier_parts.js"></script>
+  <script src="sqm_supplier_parts.js?v=20261231"></script>
   <script>
     const STORAGE_KEY = "hyd_onsite_audit_panel_records_v2";
 
@@ -609,7 +669,6 @@
       ]
     };
 
-    // Exact baseline records aligned to SUP-001..SUP-005 commodities & part catalogs
     const BASELINE_RECORDS = [
       { uid: "AUD-REC-1", supplier: "SUP-001", partNo: "HYD-M8821", date: "2026-11-18", time: "10:00", auditId: "AUD-301", auditType: "Annual QMS 年度稽核", auditor: "Simon Cheung", score: 92, majorNc: 0, minorNc: 2, verdict: "Pass", capaDue: "2026-12-18", notes: "CNC Aluminum Housing & Stamped Metal Parts; ISO 9001:2026 compliant with strong SPC controls 五金件製程管制優良" },
       { uid: "AUD-REC-2", supplier: "SUP-002", partNo: "HYD-EC101", date: "2026-11-25", time: "14:00", auditId: "AUD-302", auditType: "Process Audit 製程稽核", auditor: "Simon Cheung", score: 86, majorNc: 0, minorNc: 4, verdict: "Pass", capaDue: "2026-12-20", notes: "SMD Resistor/Capacitor/Diode MSL & ESD storage verified 電子元器件防潮與靜電防護已驗證" },
@@ -821,6 +880,24 @@
       }
     }
 
+    function evaluatePsiMetrics() {
+      const sampleQty = Math.max(0, parseInt(document.getElementById("inpPsiSampleQty").value || "0", 10));
+      const defectQty = Math.max(0, parseInt(document.getElementById("inpPsiDefectQty").value || "0", 10));
+      const rate = sampleQty > 0 ? ((defectQty / sampleQty) * 100) : 0;
+      const rateStr = rate.toFixed(2) + "%";
+      const rateInput = document.getElementById("inpPsiDefectRate");
+      const badgeEl = document.getElementById("livePsiDefectBadge");
+      const resSel = document.getElementById("inpPsiResult");
+      if (rateInput) rateInput.value = rateStr;
+      if (badgeEl) {
+        badgeEl.textContent = "Defect Rate: " + rateStr;
+        badgeEl.className = "tier-badge " + (defectQty === 0 ? "tier-a" : (rate <= 2.5 ? "tier-c" : "tier-b"));
+      }
+      if (resSel && defectQty === 0) {
+        resSel.value = "Accept";
+      }
+    }
+
     function resetFormDefaults() {
       const formEl = document.getElementById("auditForm");
       if (formEl) formEl.reset();
@@ -831,21 +908,46 @@
       document.getElementById("btnCancelEdit").style.display = "none";
 
       const today = getTodayDate();
-      document.getElementById("inpSupplier").value = "SUP-001";
+      const supEl = document.getElementById("inpSupplier");
+      supEl.selectedIndex = 0;
+      supEl.value = "SUP-001";
+
       const savePartChk = document.getElementById("chkSavePartCatalog");
       if (savePartChk) savePartChk.checked = false;
+      const manualPartInp = document.getElementById("inpPartNo");
+      if (manualPartInp) manualPartInp.value = "";
       populateAuditPartDropdown("SUP-001", "");
+
       document.getElementById("inpDate").value = today;
       document.getElementById("inpTime").value = getCurrentTime();
       document.getElementById("inpAuditId").value = suggestNextAuditId();
-      document.getElementById("inpAuditType").value = "Annual QMS 年度稽核";
-      document.getElementById("inpAuditor").value = "Stephen Chow";
-      document.getElementById("inpScore").value = 90;
-      document.getElementById("inpMajorNc").value = 0;
-      document.getElementById("inpMinorNc").value = 1;
+
+      const typeEl = document.getElementById("inpAuditType");
+      typeEl.selectedIndex = 0;
+      typeEl.value = "Annual QMS 年度稽核";
+
+      const audEl = document.getElementById("inpAuditor");
+      audEl.selectedIndex = 0;
+      audEl.value = "Stephen Chow";
+
+      document.getElementById("inpScore").value = "90";
+      document.getElementById("inpMajorNc").value = "0";
+      document.getElementById("inpMinorNc").value = "1";
       document.getElementById("inpVerdict").value = "Pass";
       document.getElementById("inpCapaDue").value = addDaysToDate(today, 14);
-      document.getElementById("inpNotes").value = "";
+
+      document.getElementById("inpPsiLotQty").value = "500";
+      document.getElementById("inpPsiSampleQty").value = "50";
+      document.getElementById("inpPsiDefectQty").value = "0";
+      document.getElementById("inpPsiDefectType").value = "None 無不良";
+      document.getElementById("inpPsiResult").value = "Accept";
+      document.getElementById("inpPsiScarRtv").value = "";
+      evaluatePsiMetrics();
+
+      const notesEl = document.getElementById("inpNotes");
+      notesEl.value = "";
+      notesEl.defaultValue = "";
+
       evaluateAuditStatus(true);
     }
 
@@ -857,6 +959,14 @@
       const minorNc = Math.max(0, parseInt(document.getElementById("inpMinorNc").value || "0", 10));
 
       const sidVal = document.getElementById("inpSupplier").value;
+      const psiLotQty = Math.max(0, parseInt(document.getElementById("inpPsiLotQty").value || "0", 10));
+      const psiSampleQty = Math.max(0, parseInt(document.getElementById("inpPsiSampleQty").value || "0", 10));
+      const psiDefectQty = Math.max(0, parseInt(document.getElementById("inpPsiDefectQty").value || "0", 10));
+      const psiDefectRate = psiSampleQty > 0 ? Number(((psiDefectQty / psiSampleQty) * 100).toFixed(2)) : 0;
+      const psiDefectType = document.getElementById("inpPsiDefectType").value;
+      const psiResult = document.getElementById("inpPsiResult").value;
+      const psiScarRtv = document.getElementById("inpPsiScarRtv").value.trim();
+
       const entry = {
         uid: editUid || ("AUD-REC-" + Date.now()),
         supplier: sidVal,
@@ -871,6 +981,13 @@
         minorNc: minorNc,
         verdict: document.getElementById("inpVerdict").value,
         capaDue: document.getElementById("inpCapaDue").value,
+        psiLotQty: psiLotQty,
+        psiSampleQty: psiSampleQty,
+        psiDefectQty: psiDefectQty,
+        psiDefectRate: psiDefectRate,
+        psiDefectType: psiDefectType,
+        psiResult: psiResult,
+        psiScarRtv: psiScarRtv,
         notes: document.getElementById("inpNotes").value.trim()
       };
 
@@ -909,6 +1026,13 @@
       document.getElementById("inpMinorNc").value = rec.minorNc;
       document.getElementById("inpVerdict").value = rec.verdict;
       document.getElementById("inpCapaDue").value = rec.capaDue;
+      document.getElementById("inpPsiLotQty").value = rec.psiLotQty != null ? rec.psiLotQty : 500;
+      document.getElementById("inpPsiSampleQty").value = rec.psiSampleQty != null ? rec.psiSampleQty : 50;
+      document.getElementById("inpPsiDefectQty").value = rec.psiDefectQty != null ? rec.psiDefectQty : 0;
+      document.getElementById("inpPsiDefectType").value = rec.psiDefectType || "None 無不良";
+      document.getElementById("inpPsiResult").value = rec.psiResult || "Accept";
+      document.getElementById("inpPsiScarRtv").value = rec.psiScarRtv || "";
+      evaluatePsiMetrics();
       document.getElementById("inpNotes").value = rec.notes;
 
       evaluateAuditStatus(false);
@@ -963,8 +1087,24 @@
       const fVer = document.getElementById("filterVerdict").value;
       const fKw = document.getElementById("filterKeyword").value.trim().toLowerCase();
 
+      const sortModeEl = document.getElementById("sortOrder");
+      const sortMode = sortModeEl ? sortModeEl.value : "SUP_DATE_AUDITOR_DESC";
+
       const sorted = records.slice().sort(function (a, b) {
-        return String(b.date + " " + b.time).localeCompare(String(a.date + " " + a.time));
+        const supA = String(a.supplier || "");
+        const supB = String(b.supplier || "");
+        const dtA = String((a.date || "") + " " + (a.time || "00:00"));
+        const dtB = String((b.date || "") + " " + (b.time || "00:00"));
+        const audA = String(a.auditor || "");
+        const audB = String(b.auditor || "");
+
+        if (sortMode === "DATE_TIME_DESC") {
+          return dtB.localeCompare(dtA) || supB.localeCompare(supA) || audB.localeCompare(audA);
+        }
+        if (sortMode === "SUP_DATE_AUDITOR_ASC") {
+          return supA.localeCompare(supB) || dtA.localeCompare(dtB) || audA.localeCompare(audB);
+        }
+        return supB.localeCompare(supA) || dtB.localeCompare(dtA) || audB.localeCompare(audA);
       });
 
       const filtered = sorted.filter(function (r) {
@@ -1001,10 +1141,10 @@
           '<td style="white-space:nowrap;">Major: <strong style="color:' + (r.majorNc > 0 ? "#dc2626" : "#0f172a") + ';">' + r.majorNc + '</strong><br>Minor: <strong>' + r.minorNc + '</strong></td>' +
           '<td>' + badgeHtml + '</td>' +
           '<td style="white-space:nowrap;font-size:11.5px;">' + r.capaDue + '</td>' +
-          '<td>' + (r.notes || "-") + '</td>' +
+          '<td>' + (r.psiSampleQty > 0 ? '<div style="font-size:11px;color:#065f46;font-weight:800;margin-bottom:2px;">PSI: Lot ' + (r.psiLotQty || 0) + ' · Sample ' + r.psiSampleQty + ' · Def ' + (r.psiDefectQty || 0) + ' (' + Number(r.psiDefectRate || 0).toFixed(2) + '%) · ' + (r.psiResult || 'Accept') + (r.psiScarRtv ? ' · ' + r.psiScarRtv : '') + '</div>' : '') + (r.notes || "-") + '</td>' +
           '<td style="white-space:nowrap;">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="editRecord(\'' + r.uid + '\')">Edit</button> ' +
-            '<button type="button" class="btn btn-rose btn-sm" onclick="deleteRecord(\'' + r.uid + '\')">Del</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="editRecord('' + r.uid + '')">Edit</button> ' +
+            '<button type="button" class="btn btn-rose btn-sm" onclick="deleteRecord('' + r.uid + '')">Del</button>' +
           '</td>' +
         '</tr>';
       }).join("");
@@ -1015,10 +1155,6 @@
       renderRecordsTable();
     }
 
-    // =========================================================================
-    // DUAL EXPORT: PRIMARY SYSTEM FILE + DATE-CODED BACKUP FILE (.XLSX or .CSV)
-    // Matches HYD_OnSite_Audit_2026.xlsx structure (Audit_KPI_Summary + SUP-001..005)
-    // =========================================================================
     function buildMultiSheetWorkbook() {
       const wb = XLSX.utils.book_new();
 
@@ -1027,14 +1163,22 @@
         ["Auto-Captured Daily at Scheduled Time-Slot | One Worksheet Per Supplier (SUP-001 to SUP-005) | ISO 9001:2026"],
         [],
         [
-          "Supplier ID\n供應商編號",
-          "Supplier Name\n供應商名稱",
-          "Commodity\n物料類別",
-          "Total Audits\n稽核總次數",
-          "Average Audit Score\n平均稽核總分",
-          "Total Major NCs\n嚴重缺失總數",
-          "Total Minor NCs\n次要缺失總數",
-          "Audit Rating Tier\n稽核評級判定"
+          "Supplier ID
+供應商編號",
+          "Supplier Name
+供應商名稱",
+          "Commodity
+物料類別",
+          "Total Audits
+稽核總次數",
+          "Average Audit Score
+平均稽核總分",
+          "Total Major NCs
+嚴重缺失總數",
+          "Total Minor NCs
+次要缺失總數",
+          "Audit Rating Tier
+稽核評級判定"
         ]
       ];
 
@@ -1066,19 +1210,29 @@
       ];
       XLSX.utils.book_append_sheet(wb, wsSummary, "Audit_KPI_Summary");
 
-      // Exact 11 columns required by HYD_OnSite_Audit_2026.xlsx & sync_excel_to_json.py
       const colHeaders = [
-        "Audit Date\n稽核日期",
-        "Time Slot\n稽核時段",
-        "Audit ID\n稽核編號",
-        "Audit Type\n稽核類型",
-        "Lead Auditor\n主導稽核員",
-        "Audit Score\n稽核總分 (0-100)",
-        "Major NCs\n嚴重缺失數",
-        "Minor NCs\n次要缺失數",
-        "Audit Verdict\n稽核判定",
-        "CAPA Due Date\n缺失改善期限",
-        "Audit Findings & Follow-Up Actions\n稽核結論與追蹤要求"
+        "Audit Date
+稽核日期",
+        "Time Slot
+稽核時段",
+        "Audit ID
+稽核編號",
+        "Audit Type
+稽核類型",
+        "Lead Auditor
+主導稽核員",
+        "Audit Score
+稽核總分 (0-100)",
+        "Major NCs
+嚴重缺失數",
+        "Minor NCs
+次要缺失數",
+        "Audit Verdict
+稽核判定",
+        "CAPA Due Date
+缺失改善期限",
+        "Audit Findings & Follow-Up Actions
+稽核結論與追蹤要求"
       ];
 
       SUPPLIERS.forEach(function (sup) {
@@ -1105,7 +1259,7 @@
             Number(r.minorNc || 0),
             r.verdict,
             r.capaDue,
-            (r.partNo && r.partNo !== "ALL-COMMODITY" ? "[" + r.partNo + "] " : "") + (r.notes || "")
+            (r.partNo && r.partNo !== "ALL-COMMODITY" ? "[" + r.partNo + "] " : "") + (r.psiSampleQty > 0 ? "[PSI: Sample " + r.psiSampleQty + ", Def " + (r.psiDefectQty || 0) + " (" + Number(r.psiDefectRate || 0).toFixed(2) + "%), " + (r.psiResult || "Accept") + (r.psiScarRtv ? ", " + r.psiScarRtv : "") + "] " : "") + (r.notes || "")
           ]);
         });
 
@@ -1143,7 +1297,8 @@
 
       const esc = function (val) {
         const str = String(val == null ? "" : val);
-        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("\n") !== -1) {
+        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("
+") !== -1) {
           return '"' + str.replace(/"/g, '""') + '"';
         }
         return str;
@@ -1173,7 +1328,8 @@
         ].map(esc).join(","));
       });
 
-      return "\uFEFF" + lines.join("\r\n");
+      return "﻿" + lines.join("
+");
     }
 
     function triggerBlobDownload(blob, filename) {
@@ -1221,9 +1377,6 @@
       }
     }
 
-    // =========================================================================
-    // IMPORT EXISTING .XLSX (MULTI-SHEET) OR .CSV FILE
-    // =========================================================================
     function handleFileImport(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1305,7 +1458,6 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // Initialize Page
     (async function bootAuditPanel() {
       if (window.HYD_SUPPLIER_PARTS && typeof window.HYD_SUPPLIER_PARTS.init === "function") {
         await window.HYD_SUPPLIER_PARTS.init();
@@ -1315,9 +1467,12 @@
       resetFormDefaults();
     })();
   </script>
-<script src="sqm_panel_session.js"></script>
+  <script src="sqm_panel_session.js?v=20261231"></script>
   <script>
-    window.HYD_SQM_PANEL.init({ panelName: "On-Site Audit Input Panel" });
+    window.HYD_SQM_PANEL.init({
+      panelName: "On-Site Audit & PSI Panel",
+      allowedRoles: ["Auditor", "Lead_Auditor", "On-site_Inspector", "QM"]
+    });
   </script>
 </body>
 </html>

@@ -385,8 +385,33 @@
       populateSupplierSelect(supSelectEl);
       renderRosterTable(tbodyEl);
       renderSupplierTable(supTbodyEl);
-      applyPanelGates(null);
-      if (sessionBadge) sessionBadge.textContent = "Signed Out (Password Required)";
+
+      let existingSession = null;
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && (parsed.staffId || parsed.supplierId)) {
+          existingSession = parsed;
+        }
+      } catch (_) {}
+
+      if (existingSession) {
+        const isSup = existingSession.userType === "supplier" || existingSession.loginRole === "Supplier";
+        const idLabel = existingSession.supplierId || existingSession.staffId;
+        const roleLabel = isSup ? "Supplier" : existingSession.loginRole;
+        if (sessionBadge) {
+          sessionBadge.textContent = `${idLabel} · ${existingSession.displayName} [${roleLabel}]`;
+        }
+        if (isSup && supSelectEl && existingSession.supplierId) {
+          supSelectEl.value = existingSession.supplierId;
+        } else if (!isSup && selectEl && existingSession.staffId) {
+          selectEl.value = existingSession.staffId;
+        }
+        applyPanelGates(existingSession);
+      } else {
+        applyPanelGates(null);
+        if (sessionBadge) sessionBadge.textContent = "Signed Out (Password Required)";
+      }
 
       const triggerStaffLogin = () => {
         const user = roster.find(u => u.staffId === selectEl?.value);
