@@ -418,13 +418,17 @@
                 </select>
               </div>
               <div>
-                <label class="form-label" for="inpAuditor">Lead Auditor 主導稽核員 *</label>
+                <label class="form-label" for="inpAuditor">Auditor / PSL Inspector 稽核員 / 出貨前檢驗員 *</label>
                 <select id="inpAuditor" class="form-control" required>
-                  <option value="Stephen Chow" selected>Stephen Chow 周大明 (Lead Auditor · HK / SZ / CN)</option>
-                  <option value="Simon Cheung">Simon Cheung 張志明 (Auditor · SZ / CN)</option>
-                  <option value="Tom Li">Tom Li 李强 (On-site Inspector · SZ / CN)</option>
-                  <option value="Paul Leung">Paul Leung 梁志偉 (On-site Inspector · HK / SZ / CN)</option>
-                  <option value="Jacky Chow">Jacky Chow 鄒先生 (Quality Manager · HK / SZ / CN)</option>
+                  <option value="Stephen Chow" selected>PER-001 · Stephen Chow 周大明 (Lead Auditor · HK / SZ / CN)</option>
+                  <option value="Simon Cheung">PER-002 · Simon Cheung 張志明 (Auditor · SZ / CN)</option>
+                  <option value="Tom Li">PER-003 · Tom Li 李强 (On-site / PSL Inspector · SZ / CN)</option>
+                  <option value="Paul Leung">PER-008 · Paul Leung 梁志偉 (On-site / PSL Inspector · HK / SZ / CN)</option>
+                  <option value="May Chan">PER-004 · May Chan 陳美儀 (IQC Leader / PSL Inspector · HK / SZ)</option>
+                  <option value="Amy Ho">PER-005 · Amy Ho 何小珍 (IQC / PSL Inspector · HK / SZ)</option>
+                  <option value="John Cheng">PER-006 · John Cheng 鄭田 (IQC / PSL Inspector · SZ / CN)</option>
+                  <option value="Kelvin Wong">PER-007 · Kelvin Wong 黃家豪 (IQC / PSL Inspector · HK / SZ)</option>
+                  <option value="Jacky Chow">QM-001 · Jacky Chow 鄒先生 (Quality Manager · HK / SZ / CN)</option>
                 </select>
               </div>
             </div>
@@ -606,7 +610,7 @@
                 <th>Supplier<br />供應商</th>
                 <th>Audit Date &amp; Time<br />稽核日期時段</th>
                 <th>Audit ID &amp; Type<br />稽核編號與類型</th>
-                <th>Lead Auditor<br />主導稽核員</th>
+                <th>Auditor / PSL Inspector<br />稽核員 / 出貨前檢驗員</th>
                 <th>Score &amp; Tier<br />總分與評級</th>
                 <th>NCs (Maj / Min)<br />嚴重 / 次要缺失</th>
                 <th>Verdict<br />稽核判定</th>
@@ -1219,8 +1223,8 @@
 稽核編號",
         "Audit Type
 稽核類型",
-        "Lead Auditor
-主導稽核員",
+        "Auditor / PSL Inspector
+稽核員 / 出貨前檢驗員",
         "Audit Score
 稽核總分 (0-100)",
         "Major NCs
@@ -1283,7 +1287,7 @@
         "Audit_ID",
         "Audited_Part_No",
         "Audit_Type",
-        "Lead_Auditor",
+        "Auditor_PSL_Inspector",
         "Audit_Score",
         "Major_NCs",
         "Minor_NCs",
@@ -1430,7 +1434,7 @@
                 time: String(obj.Time_Slot || "10:00").trim(),
                 auditId: String(obj.Audit_ID || "").trim(),
                 auditType: String(obj.Audit_Type || "Process Audit 製程稽核").trim(),
-                auditor: String(obj.Lead_Auditor || "Simon Cheung").trim(),
+                auditor: String(obj.Auditor_PSL_Inspector || obj.Lead_Auditor || "Simon Cheung").trim(),
                 score: parseInt(obj.Audit_Score || 85, 10) || 0,
                 majorNc: parseInt(obj.Major_NCs || 0, 10) || 0,
                 minorNc: parseInt(obj.Minor_NCs || 0, 10) || 0,
@@ -1471,7 +1475,7 @@
   <script>
     window.HYD_SQM_PANEL.init({
       panelName: "On-Site Audit & PSI Panel",
-      allowedRoles: ["Auditor", "Lead_Auditor", "On-site_Inspector", "QM"]
+      allowedRoles: ["Auditor", "Auditor_PSL_Inspector", "On-site_Inspector", "QM"]
     });
   </script>
 </body>
