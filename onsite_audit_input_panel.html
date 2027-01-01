@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%230f172a' stroke='%2338bdf8' stroke-width='4'/%3E%3C/svg%3E" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HYD Manufacturing Company — On-Site Supplier Audit &amp; Inspection Panel 供應商現場稽核與檢驗數據錄入面板</title>
@@ -1009,6 +1010,44 @@
       resetFormDefaults();
     }
 
+    function issueScarFromAuditRecord(uid) {
+      const rec = records.find(function (r) { return r.uid === uid; });
+      if (!rec) return;
+      const isPsi = Number(rec.psiSampleQty || 0) > 0 && (String(rec.psiResult || "").toLowerCase().indexOf("reject") !== -1 || Number(rec.psiDefectQty || 0) > 0);
+      const sourceStage = isPsi
+        ? "Day 2 On-Site PSI 出貨前檢驗異常"
+        : "Day 2 On-Site Audit 現場稽核缺失";
+      const severity = (Number(rec.majorNc || 0) > 0 || isPsi)
+        ? "Major 主要 (AQL Reject)"
+        : "Minor 次要 (Audit / Doc NC)";
+      const rtvDisp = isPsi
+        ? "RTV — Pre-Shipment Hold & Re-screen 出貨前凍結與全檢"
+        : "No RTV — QMS / Process Audit CAPA Only 僅需稽核缺失改善";
+      const defectSummary = (isPsi
+        ? ("PSI Reject: Lot " + (rec.psiLotQty || 0) + ", Sample " + rec.psiSampleQty + ", Defects " + (rec.psiDefectQty || 0) + " (" + Number(rec.psiDefectRate || 0).toFixed(2) + "%). ")
+        : ("Audit Score " + Number(rec.score || 0).toFixed(1) + "% (" + rec.rating + "): Major NC " + (rec.majorNc || 0) + ", Minor NC " + (rec.minorNc || 0) + ". ")) + (rec.notes || "");
+
+      const prefill = {
+        issueDate: rec.date || "",
+        supplier: rec.supplier || "",
+        partNo: rec.partNo || "ALL-COMMODITY",
+        sourceStage: sourceStage,
+        sourceRef: rec.auditId || "",
+        owner: rec.auditor || "Jacky Chow",
+        lotQty: rec.psiLotQty || 0,
+        severity: severity,
+        rtvDisposition: rtvDisp,
+        defectDesc: defectSummary.trim()
+      };
+
+      if (window.HYD_SCAR_BRIDGE && typeof window.HYD_SCAR_BRIDGE.openScarPanelWithRecord === "function") {
+        window.HYD_SCAR_BRIDGE.openScarPanelWithRecord(prefill);
+      } else {
+        const params = new URLSearchParams(prefill);
+        window.location.href = "scar_rtv_capa_input_panel.html?" + params.toString();
+      }
+    }
+
     function editRecord(uid) {
       const rec = records.find(function (r) { return r.uid === uid; });
       if (!rec) return;
@@ -1147,8 +1186,9 @@
           '<td style="white-space:nowrap;font-size:11.5px;">' + r.capaDue + '</td>' +
           '<td>' + (r.psiSampleQty > 0 ? '<div style="font-size:11px;color:#065f46;font-weight:800;margin-bottom:2px;">PSI: Lot ' + (r.psiLotQty || 0) + ' · Sample ' + r.psiSampleQty + ' · Def ' + (r.psiDefectQty || 0) + ' (' + Number(r.psiDefectRate || 0).toFixed(2) + '%) · ' + (r.psiResult || 'Accept') + (r.psiScarRtv ? ' · ' + r.psiScarRtv : '') + '</div>' : '') + (r.notes || "-") + '</td>' +
           '<td style="white-space:nowrap;">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="editRecord('' + r.uid + '')">Edit</button> ' +
-            '<button type="button" class="btn btn-rose btn-sm" onclick="deleteRecord('' + r.uid + '')">Del</button>' +
+            '<button type="button" class="btn btn-amber btn-sm" onclick="issueScarFromAuditRecord(\'' + r.uid + '\')" title="Open SCAR / RTV / CAPA Panel pre-filled with this record">🚨 SCAR</button> ' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="editRecord(\'' + r.uid + '\')">Edit</button> ' +
+            '<button type="button" class="btn btn-rose btn-sm" onclick="deleteRecord(\'' + r.uid + '\')">Del</button>' +
           '</td>' +
         '</tr>';
       }).join("");
@@ -1167,22 +1207,14 @@
         ["Auto-Captured Daily at Scheduled Time-Slot | One Worksheet Per Supplier (SUP-001 to SUP-005) | ISO 9001:2026"],
         [],
         [
-          "Supplier ID
-供應商編號",
-          "Supplier Name
-供應商名稱",
-          "Commodity
-物料類別",
-          "Total Audits
-稽核總次數",
-          "Average Audit Score
-平均稽核總分",
-          "Total Major NCs
-嚴重缺失總數",
-          "Total Minor NCs
-次要缺失總數",
-          "Audit Rating Tier
-稽核評級判定"
+          "Supplier ID\n供應商編號",
+          "Supplier Name\n供應商名稱",
+          "Commodity\n物料類別",
+          "Total Audits\n稽核總次數",
+          "Average Audit Score\n平均稽核總分",
+          "Total Major NCs\n嚴重缺失總數",
+          "Total Minor NCs\n次要缺失總數",
+          "Audit Rating Tier\n稽核評級判定"
         ]
       ];
 
@@ -1215,28 +1247,17 @@
       XLSX.utils.book_append_sheet(wb, wsSummary, "Audit_KPI_Summary");
 
       const colHeaders = [
-        "Audit Date
-稽核日期",
-        "Time Slot
-稽核時段",
-        "Audit ID
-稽核編號",
-        "Audit Type
-稽核類型",
-        "Auditor / PSL Inspector
-稽核員 / 出貨前檢驗員",
-        "Audit Score
-稽核總分 (0-100)",
-        "Major NCs
-嚴重缺失數",
-        "Minor NCs
-次要缺失數",
-        "Audit Verdict
-稽核判定",
-        "CAPA Due Date
-缺失改善期限",
-        "Audit Findings & Follow-Up Actions
-稽核結論與追蹤要求"
+        "Audit Date\n稽核日期",
+        "Time Slot\n稽核時段",
+        "Audit ID\n稽核編號",
+        "Audit Type\n稽核類型",
+        "Auditor / PSL Inspector\n稽核員 / 出貨前檢驗員",
+        "Audit Score\n稽核總分 (0-100)",
+        "Major NCs\n嚴重缺失數",
+        "Minor NCs\n次要缺失數",
+        "Audit Verdict\n稽核判定",
+        "CAPA Due Date\n缺失改善期限",
+        "Audit Findings & Follow-Up Actions\n稽核結論與追蹤要求"
       ];
 
       SUPPLIERS.forEach(function (sup) {
@@ -1301,8 +1322,7 @@
 
       const esc = function (val) {
         const str = String(val == null ? "" : val);
-        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("
-") !== -1) {
+        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("\n") !== -1) {
           return '"' + str.replace(/"/g, '""') + '"';
         }
         return str;
@@ -1332,8 +1352,7 @@
         ].map(esc).join(","));
       });
 
-      return "﻿" + lines.join("
-");
+      return "\uFEFF" + lines.join("\r\n");
     }
 
     function triggerBlobDownload(blob, filename) {
@@ -1471,6 +1490,7 @@
       resetFormDefaults();
     })();
   </script>
+  <script src="sqm_scar_portal_bridge.js?v=20261231"></script>
   <script src="sqm_panel_session.js?v=20261231"></script>
   <script>
     window.HYD_SQM_PANEL.init({
